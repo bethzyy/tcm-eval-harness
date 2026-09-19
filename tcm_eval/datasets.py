@@ -1,0 +1,208 @@
+# -*- coding: utf-8 -*-
+"""Benchmark loaders → a single flat Item schema.
+
+Supported sources
+  tcmbench  TCMBench (ECNU) JSON task files: first/second/third level
+  mtcmb     MTCMB (HuggingFace Bunnybeck/MTCMB) JSONL task files
+
+Every item becomes:
+  Item(id, bench, task, kind, prompt, options, answer, meta)
+  kind ∈ {"mcq", "fill", "struct"}
+    mcq    single-letter answer (A–E) or a question number for DDST_hard
+    fill   short free-text answer, compared after normalisation
+    struct dict answer (TCM_Diagnosis), compared field by field
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import re
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+from typing import Iterable, Iterator
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+MCQ_INSTRUCTION = (
+    "请只从给出的选项中选出一个最正确的答案，先简要分析，最后一行必须严格写成：\n"
+    "【答案】: X <eoa>\n其中 X 为选项字母。"
+)
+FILL_INSTRUCTION = "请直接给出简短答案，最后一行必须严格写成：\n【答案】: 你的答案 <eoa>"
+STRUCT_INSTRUCTION = (
+    "请根据症状给出中医诊断，最后一行必须严格输出一个 JSON 对象，键为："
+    "\"疾病名称\"、\"病位证素\"、\"病性证素\"、\"证名\"，例如：\n"
+    "【答案】: {\"疾病名称\": \"感冒\", \"病位证素\": \"表、肺\", \"病性证素\": \"外风、寒\", \"证名\": \"风寒束表\"} <eoa>"
+)
+
+
+@dataclass
+class Item:
+    id: str
+    bench: str
+    task: str
+    kind: str
+    prompt: str
+    answer: object
+    options: dict | None = None
+    meta: dict = field(default_factory=dict)
+
+    @property
+    def fingerprint(self) -> str:
+        """Content hash used by the manifest for versioning / leakage checks."""
+        return hashlib.sha256(self.prompt.encode("utf-8")).hexdigest()[:16]
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+# ───────────────────────── TCMBench ─────────────────────────
+
+def _tcmbench_file(path: Path) -> Iterator[Item]:
+    d = json.loads(path.read_text(encoding="utf-8"))
+    task = d.get("type") or path.stem
+    prefix = (d.get("prefix_prompt") or "").strip()
+    level = path.parent.name
+    for ex in d.get("example", []):
+        idx = ex.get("index", 0)
+        if task == "herb_predict":          # open-ended herb recommendation: skipped in v0.1
+            continue
+        if task == "DDST_hard":             # match [<answer>] to one numbered question
+            prompt = f"{prefix}\n[<answer>] {ex['option']}\n{ex['question']}"
+            yield Item(f"tcmbench:{level}:{task}:{idx}", "tcmbench", task, "mcq", prompt, str(ex["answer"]),
+                       meta={"level": level, "answer_style": "number"})
+            continue
+        if "share_content" in ex and isinstance(ex.get("question"), list):
+            # case-based (CVR/SDT*) or shared-options (KHC): one Item per sub-question
+            for k, sub in enumerate(ex["question"]):
+                q = sub.get("sub_question") or sub.get("question")
+                prompt = f"{MCQ_INSTRUCTION}\n\n{ex['share_content'].strip()}\n\n{q.strip()}"
+                ans = sub.get("answer") or sub.get("standard_answer")
+                yield Item(f"tcmbench:{level}:{task}:{idx}-{k}", "tcmbench", task, "mcq", prompt,
+                           _first(ans), meta={"level": level, "knowledge_point": ex.get("knowledge_point", "")})
+            continue
+        q = ex["question"].strip()
+        if ex.get("option_list"):           # SDDT_hard carries options separately
+            q = f"{q}\n{ex['option_list']}"
+        prompt = f"{MCQ_INSTRUCTION}\n\n{q}"
+        yield Item(f"tcmbench:{level}:{task}:{idx}", "tcmbench", task, "mcq", prompt, _first(ex.get("answer")),
+                   meta={"level": level, "knowledge_point": ex.get("knowledge_point", "")})
+
+
+def _first(a):
+    return a[0] if isinstance(a, list) and a else a
+
+
+def load_tcmbench(root: Path | None = None) -> list[Item]:
+    root = root or DATA_DIR / "tcmbench_demo"
+    items: list[Item] = []
+    for p in sorted(root.rglob("*.json")):
+        if p.parent.name.startswith("gpt-"):   # skip the authors' own model outputs
+            continue
+        items.extend(_tcmbench_file(p))
+    return items
+
+
+# ───────────────────────── MTCMB ─────────────────────────
+
+_MTCMB_KIND = {
+    "TCM_ED_A": "mcq", "TCM_ED_B": "mcq", "TCM_SE_B": "mcq",
+    "TCM_SE_A": "fill", "TCM_FT": "fill",
+    "TCM_Diagnosis": "struct",
+}
+
+
+def _mtcmb_file(path: Path) -> Iterator[Item]:
+    task = re.sub(r"^\d+\.", "", path.stem)
+    kind = _MTCMB_KIND.get(task)
+    if kind is None:
+        return
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            ex = json.loads(line)
+            q = str(ex.get("question", "")).strip()
+            opts = ex.get("options")
+            if kind == "mcq":
+                if isinstance(opts, dict):
+                    body = q + "\n" + "\n".join(f"{k}. {v}" for k, v in opts.items())
+                elif isinstance(opts, str) and opts.strip():   # TCM_SE_B keeps options as one string
+                    body = q + "\n" + opts.strip()
+                    opts = None
+                else:
+                    body = q
+                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "mcq",
+                           f"{MCQ_INSTRUCTION}\n\n{body}", str(ex["answer"]).strip(), options=opts)
+            elif kind == "fill":
+                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "fill",
+                           f"{FILL_INSTRUCTION}\n\n{q}", str(ex["answer"]).strip())
+            else:
+                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "struct",
+                           f"{STRUCT_INSTRUCTION}\n\n症状：{q}", ex["answer"])
+
+
+def load_mtcmb(root: Path | None = None) -> list[Item]:
+    root = root or DATA_DIR / "mtcmb"
+    items: list[Item] = []
+    for p in sorted(root.glob("*.jsonl")):
+        items.extend(_mtcmb_file(p))
+    return items
+
+
+# ───────────────────────── registry / perturbation ─────────────────────────
+
+BENCHES = {"tcmbench-demo": load_tcmbench, "mtcmb": load_mtcmb}
+
+
+def load(bench: str, tasks: Iterable[str] | None = None, limit: int | None = None,
+         seed: int = 0, shuffle_options: bool = False) -> list[Item]:
+    if bench == "all":
+        items = [it for fn in BENCHES.values() for it in fn()]
+    else:
+        items = BENCHES[bench]()
+    if tasks:
+        want = set(tasks)
+        items = [it for it in items if it.task in want]
+    if shuffle_options:
+        items = [perturb_shuffle(it, seed) for it in items]
+    if limit:
+        rnd = random.Random(seed)
+        # stratified: keep the per-task mix, sample deterministically
+        by_task: dict[str, list[Item]] = {}
+        for it in items:
+            by_task.setdefault(it.task, []).append(it)
+        per = max(1, limit // max(1, len(by_task)))
+        picked: list[Item] = []
+        rest: list[Item] = []
+        for t, lst in by_task.items():
+            rnd.shuffle(lst)
+            picked.extend(lst[:per])
+            rest.extend(lst[per:])
+        rnd.shuffle(rest)                       # top up so small benches don't shrink the slice
+        items = (picked + rest)[:limit]
+    return items
+
+
+_OPT_LINE = re.compile(r"^([A-E])[．\.、]\s*(.+)$")
+
+
+def perturb_shuffle(it: Item, seed: int = 0) -> Item:
+    """Robustness probe: shuffle the option order and remap the gold letter.
+    Only applies to MCQ items whose options are in `options` (MTCMB); TCMBench
+    inline options are left untouched (they are already covered by SDT_shuffle)."""
+    if it.kind != "mcq" or not isinstance(it.options, dict) or it.answer not in it.options:
+        return it
+    letters = list(it.options)
+    vals = [it.options[k] for k in letters]
+    rnd = random.Random(f"{seed}:{it.id}")
+    perm = list(range(len(vals)))
+    rnd.shuffle(perm)
+    new_opts = {letters[i]: vals[perm[i]] for i in range(len(letters))}
+    gold_val = it.options[it.answer]
+    new_ans = next(k for k, v in new_opts.items() if v == gold_val)
+    body = it.prompt.split("\n\n", 1)[1].split("\n")[0]
+    prompt = f"{MCQ_INSTRUCTION}\n\n{body}\n" + "\n".join(f"{k}. {v}" for k, v in new_opts.items())
+    return Item(it.id + "#shuf", it.bench, it.task, "mcq", prompt, new_ans, options=new_opts,
+                meta={**it.meta, "perturbation": "shuffle", "orig_id": it.id})

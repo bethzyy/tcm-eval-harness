@@ -1,0 +1,101 @@
+# -*- coding: utf-8 -*-
+"""python -m tcm_eval <command>
+
+  list      show benches / tasks / item counts
+  run       evaluate a bench slice on one provider → results/<run>.json + .md
+  compare   baseline vs candidate regression report (exit 1 on regression)
+  manifest  write data/manifest.json (fingerprints + cross-bench duplicates)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import datasets, report
+from .providers import get_provider
+from .runner import RESULTS_DIR, run
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="tcm_eval", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("list")
+
+    r = sub.add_parser("run")
+    r.add_argument("--bench", default="tcmbench-demo", choices=[*datasets.BENCHES, "all"])
+    r.add_argument("--tasks", nargs="*")
+    r.add_argument("--limit", type=int)
+    r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--shuffle-options", action="store_true", help="robustness probe: permute MCQ options")
+    r.add_argument("--provider", required=True)
+    r.add_argument("--model")
+    r.add_argument("--run-id")
+    r.add_argument("--label", default="")
+    r.add_argument("--workers", type=int, default=4)
+    r.add_argument("--no-cache", action="store_true")
+
+    c = sub.add_parser("compare")
+    c.add_argument("baseline")
+    c.add_argument("candidate")
+    c.add_argument("--threshold", type=float, default=0.05)
+    c.add_argument("--out")
+
+    sub.add_parser("manifest")
+
+    a = ap.parse_args(argv)
+
+    if a.cmd == "list":
+        for name in datasets.BENCHES:
+            items = datasets.load(name)
+            tasks: dict[str, int] = {}
+            for it in items:
+                tasks[it.task] = tasks.get(it.task, 0) + 1
+            print(f"{name}: {len(items)} items")
+            for t, n in tasks.items():
+                print(f"   {t:16s} {n}")
+        return 0
+
+    if a.cmd == "run":
+        items = datasets.load(a.bench, a.tasks, a.limit, a.seed, a.shuffle_options)
+        if not items:
+            sys.exit("no items selected")
+        prov = get_provider(a.provider, a.model)
+        print(f"{len(items)} items → {prov.tag}", file=sys.stderr)
+        out = run(items, prov, run_id=a.run_id, workers=a.workers, use_cache=not a.no_cache, label=a.label)
+        md = report.run_markdown(out)
+        out.with_suffix(".md").write_text(md, encoding="utf-8")
+        print(md)
+        print(f"→ {out}")
+        return 0
+
+    if a.cmd == "compare":
+        md, ok = report.compare(_res(a.baseline), _res(a.candidate), a.threshold)
+        print(md)
+        if a.out:
+            Path(a.out).write_text(md, encoding="utf-8")
+        return 0 if ok else 1
+
+    if a.cmd == "manifest":
+        m = report.manifest(datasets.load("all"))
+        p = datasets.DATA_DIR / "manifest.json"
+        p.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"{m['n']} items, per bench {m['per_bench']}, cross-bench duplicates {len(m['cross_bench_duplicates'])} → {p}")
+        return 0
+    return 2
+
+
+def _res(s: str) -> Path:
+    p = Path(s)
+    if p.exists():
+        return p
+    q = RESULTS_DIR / f"{s}.json"
+    if q.exists():
+        return q
+    sys.exit(f"result not found: {s}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

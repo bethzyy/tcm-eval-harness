@@ -1,0 +1,29 @@
+name: tcm-eval regression
+on:
+  pull_request:
+  schedule:
+    - cron: "0 22 * * 0"   # weekly, Sunday 22:00 UTC (Monday 06:00 Beijing)
+  workflow_dispatch:
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: restore response cache
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: tcm-eval-cache-${{ hashFiles('data/manifest.json') }}
+      - name: manifest must be up to date
+        run: python -m tcm_eval manifest && git diff --exit-code data/manifest.json
+      - name: candidate run (small deterministic slice)
+        env: { ZHIPU_API_KEY: "${{ secrets.ZHIPU_API_KEY }}" }
+        run: python -m tcm_eval run --bench all --limit 60 --provider glm --run-id candidate --label "CI candidate"
+      - name: regression gate vs committed baseline
+        run: python -m tcm_eval compare results/baseline.json results/candidate.json --threshold 0.05 --out results/compare.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: tcm-eval-results, path: results/ }
