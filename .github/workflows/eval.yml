@@ -1,12 +1,30 @@
-name: tcm-eval regression
+name: tcm-eval
+
 on:
   pull_request:
   schedule:
     - cron: "0 22 * * 0"   # weekly, Sunday 22:00 UTC (Monday 06:00 Beijing)
   workflow_dispatch:
+
 jobs:
-  eval:
+  # The unit tests need no network and no API key, so they run on every push and
+  # are the check that actually protects the scorers.
+  tests:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest tests/ -q
+      - name: manifest must be up to date
+        run: python -m tcm_eval manifest && git diff --exit-code data/manifest.json
+
+  gate:
+    runs-on: ubuntu-latest
+    # Without a key there is nothing to evaluate; skip rather than fail red on
+    # forks, where secrets are not available.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,13 +35,32 @@ jobs:
         with:
           path: .cache
           key: tcm-eval-cache-${{ hashFiles('data/manifest.json') }}
-      - name: manifest must be up to date
-        run: python -m tcm_eval manifest && git diff --exit-code data/manifest.json
-      - name: candidate run (small deterministic slice)
+      # MTCMB only: it is Apache-2.0. TCMBench ships no licence file, so it is
+      # not run in CI. See data/ATTRIBUTION.md.
+      - name: candidate run
         env: { ZHIPU_API_KEY: "${{ secrets.ZHIPU_API_KEY }}" }
-        run: python -m tcm_eval run --bench all --limit 60 --provider glm --run-id candidate --label "CI candidate"
-      - name: regression gate vs committed baseline
-        run: python -m tcm_eval compare results/baseline.json results/candidate.json --threshold 0.05 --out results/compare.md
+        run: >
+          python -m tcm_eval run --bench mtcmb --limit 800 --provider glm
+          --run-id candidate --label "CI candidate"
+      # Exit 0 PASS, 1 FAIL, 2 INCONCLUSIVE. INCONCLUSIVE is a stop: it means the
+      # slice could not rule out a regression, which is not the same as passing.
+      - name: non-inferiority gate vs committed baseline
+        run: >
+          python -m tcm_eval compare results/baseline.json results/candidate.json
+          --delta 0.03 --out results/compare.md
+      - name: publish the gate report on the PR
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('results/compare.md', 'utf8');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            });
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tcm-eval-results, path: results/ }

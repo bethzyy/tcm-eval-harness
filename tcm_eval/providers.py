@@ -26,6 +26,21 @@ class ProviderError(RuntimeError):
 
 
 @dataclass
+class Completion:
+    """What came back, not just the text.
+
+    `model` is the id the *server* reported. Provider aliases like `glm-4.7`
+    are moving pointers: the weights behind them can change without the config
+    file changing, and a comparison that silently spans that change is not a
+    comparison. Recording the served id makes the drift visible.
+    """
+    text: str
+    model: str = ""
+    finish_reason: str = ""
+    usage: dict | None = None
+
+
+@dataclass
 class Provider:
     name: str
     kind: str                # openai | anthropic
@@ -38,7 +53,27 @@ class Provider:
     extra: dict | None = None
 
     # ── public ──
-    def complete(self, prompt: str, system: str | None = None, retries: int = 6) -> str:
+    def request_body(self, prompt: str, system: str | None = None) -> dict:
+        """The exact payload that will be sent.
+
+        The cache is keyed on this. v0.1 hashed only model, temperature,
+        max_tokens and prompt, so turning `thinking` on in providers.yaml — or
+        editing the system prompt — hit the cache on every item, spent zero
+        tokens, and reported "no change". The request body is the only thing
+        that fully determines the response, so it is the only honest key.
+        """
+        if self.kind == "anthropic":
+            body = {"model": self.model, "max_tokens": self.max_tokens,
+                    "temperature": self.temperature,
+                    "messages": [{"role": "user", "content": prompt}], **(self.extra or {})}
+            if system:
+                body["system"] = system
+            return body
+        msgs = ([{"role": "system", "content": system}] if system else []) +                [{"role": "user", "content": prompt}]
+        return {"model": self.model, "messages": msgs, "temperature": self.temperature,
+                "max_tokens": self.max_tokens, **(self.extra or {})}
+
+    def complete(self, prompt: str, system: str | None = None, retries: int = 6) -> Completion:
         last: Exception | None = None
         for attempt in range(retries):
             try:
@@ -64,29 +99,29 @@ class Provider:
         return f"{self.name}:{self.model}"
 
     # ── wire formats ──
-    def _openai(self, prompt: str, system: str | None) -> str:
-        msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
-        body = {"model": self.model, "messages": msgs, "temperature": self.temperature,
-                "max_tokens": self.max_tokens, **(self.extra or {})}
+    def _openai(self, prompt: str, system: str | None) -> Completion:
+        body = self.request_body(prompt, system)
         r = httpx.post(f"{self.base_url.rstrip('/')}/chat/completions", json=body, timeout=self.timeout,
                        headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
         r.raise_for_status()
         d = r.json()
-        msg = d["choices"][0]["message"]
+        ch = d["choices"][0]
+        msg = ch["message"]
         # GLM/Qwen reasoning models may put the visible text after a reasoning block
-        return (msg.get("content") or "").strip() or (msg.get("reasoning_content") or "").strip()
+        text = (msg.get("content") or "").strip() or (msg.get("reasoning_content") or "").strip()
+        return Completion(text=text, model=str(d.get("model") or self.model),
+                          finish_reason=str(ch.get("finish_reason") or ""), usage=d.get("usage"))
 
-    def _anthropic(self, prompt: str, system: str | None) -> str:
-        body = {"model": self.model, "max_tokens": self.max_tokens, "temperature": self.temperature,
-                "messages": [{"role": "user", "content": prompt}], **(self.extra or {})}
-        if system:
-            body["system"] = system
+    def _anthropic(self, prompt: str, system: str | None) -> Completion:
+        body = self.request_body(prompt, system)
         r = httpx.post(f"{self.base_url.rstrip('/')}/messages", json=body, timeout=self.timeout,
                        headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01",
                                 "Content-Type": "application/json"})
         r.raise_for_status()
         d = r.json()
-        return "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text").strip()
+        text = "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text").strip()
+        return Completion(text=text, model=str(d.get("model") or self.model),
+                          finish_reason=str(d.get("stop_reason") or ""), usage=d.get("usage"))
 
 
 # ── config loading ──

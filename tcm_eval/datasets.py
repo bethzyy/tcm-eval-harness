@@ -28,6 +28,12 @@ MCQ_INSTRUCTION = (
     "请只从给出的选项中选出一个最正确的答案，先简要分析，最后一行必须严格写成：\n"
     "【答案】: X <eoa>\n其中 X 为选项字母。"
 )
+# Asking for one answer when the gold has several is a bug in the prompt, not a
+# failure of the model, so multi-answer items get their own instruction.
+MCQ_MULTI_INSTRUCTION = (
+    "本题为多选题，请选出所有正确的选项，先简要分析，最后一行必须严格写成：\n"
+    "【答案】: X Y Z <eoa>\n其中每个字母为一个选项，字母之间用空格分隔。"
+)
 FILL_INSTRUCTION = "请直接给出简短答案，最后一行必须严格写成：\n【答案】: 你的答案 <eoa>"
 STRUCT_INSTRUCTION = (
     "请根据症状给出中医诊断，最后一行必须严格输出一个 JSON 对象，键为："
@@ -52,6 +58,18 @@ class Item:
         """Content hash used by the manifest for versioning / leakage checks."""
         return hashlib.sha256(self.prompt.encode("utf-8")).hexdigest()[:16]
 
+    @property
+    def cluster(self) -> str:
+        """The unit that was actually sampled independently.
+
+        Five sub-questions about one clinical case are one draw, not five: a
+        model that misreads the case misses all of them. Every statistic in the
+        harness resamples clusters, so anything that shares a case body — and a
+        perturbed copy of an item together with its original — has to report the
+        same cluster id here.
+        """
+        return str(self.meta.get("cluster_id") or self.id)
+
     def to_dict(self) -> dict:
         return asdict(self)
 
@@ -73,24 +91,47 @@ def _tcmbench_file(path: Path) -> Iterator[Item]:
                        meta={"level": level, "answer_style": "number"})
             continue
         if "share_content" in ex and isinstance(ex.get("question"), list):
-            # case-based (CVR/SDT*) or shared-options (KHC): one Item per sub-question
+            # Case-based (CVR/SDT*) or shared-options (KHC): one Item per
+            # sub-question, but all of them belong to one cluster because they
+            # rest on the same case body.
+            cid = f"tcmbench:{level}:{task}:{idx}"
             for k, sub in enumerate(ex["question"]):
                 q = sub.get("sub_question") or sub.get("question")
-                prompt = f"{MCQ_INSTRUCTION}\n\n{ex['share_content'].strip()}\n\n{q.strip()}"
                 ans = sub.get("answer") or sub.get("standard_answer")
-                yield Item(f"tcmbench:{level}:{task}:{idx}-{k}", "tcmbench", task, "mcq", prompt,
-                           _first(ans), meta={"level": level, "knowledge_point": ex.get("knowledge_point", "")})
+                kind, gold = _answer_kind(ans)
+                head = MCQ_MULTI_INSTRUCTION if kind == "mcq_multi" else MCQ_INSTRUCTION
+                prompt = f"{head}\n\n{ex['share_content'].strip()}\n\n{q.strip()}"
+                yield Item(f"{cid}-{k}", "tcmbench", task, kind, prompt, gold,
+                           meta={"level": level, "cluster_id": cid,
+                                 "knowledge_point": ex.get("knowledge_point", "")})
             continue
         q = ex["question"].strip()
         if ex.get("option_list"):           # SDDT_hard carries options separately
             q = f"{q}\n{ex['option_list']}"
-        prompt = f"{MCQ_INSTRUCTION}\n\n{q}"
-        yield Item(f"tcmbench:{level}:{task}:{idx}", "tcmbench", task, "mcq", prompt, _first(ex.get("answer")),
+        kind, gold = _answer_kind(ex.get("answer"))
+        prompt = f"{MCQ_MULTI_INSTRUCTION if kind == 'mcq_multi' else MCQ_INSTRUCTION}\n\n{q}"
+        yield Item(f"tcmbench:{level}:{task}:{idx}", "tcmbench", task, kind, prompt, gold,
                    meta={"level": level, "knowledge_point": ex.get("knowledge_point", "")})
 
 
-def _first(a):
-    return a[0] if isinstance(a, list) and a else a
+def _answer_kind(a) -> tuple[str, object]:
+    """Classify a gold answer as single- or multiple-choice, keeping the set.
+
+    v0.1 took ``a[0]``, so a gold of ``["A","C"]`` became ``"A"`` while the
+    extractor returned whichever letter it saw first. Those items were scoring
+    noise and still counted towards the mean. Multi-answer questions now get
+    their own kind and their own set-based metric.
+    """
+    if isinstance(a, list):
+        letters = [str(x).strip().upper() for x in a if str(x).strip()]
+        if len(letters) > 1:
+            return "mcq_multi", sorted(set(letters))
+        return "mcq", (letters[0] if letters else "")
+    s = str(a or "").strip().upper()
+    # Some banks write a multi-answer gold as one run of letters: "BCDE".
+    if len(s) > 1 and all(c in "ABCDE" for c in s):
+        return "mcq_multi", sorted(set(s))
+    return "mcq", s
 
 
 def load_tcmbench(root: Path | None = None) -> list[Item]:
@@ -133,8 +174,10 @@ def _mtcmb_file(path: Path) -> Iterator[Item]:
                     opts = None
                 else:
                     body = q
-                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "mcq",
-                           f"{MCQ_INSTRUCTION}\n\n{body}", str(ex["answer"]).strip(), options=opts)
+                kind, gold = _answer_kind(ex["answer"])
+                head = MCQ_MULTI_INSTRUCTION if kind == "mcq_multi" else MCQ_INSTRUCTION
+                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, kind,
+                           f"{head}\n\n{body}", gold, options=opts)
             elif kind == "fill":
                 yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "fill",
                            f"{FILL_INSTRUCTION}\n\n{q}", str(ex["answer"]).strip())
@@ -202,7 +245,15 @@ def perturb_shuffle(it: Item, seed: int = 0) -> Item:
     new_opts = {letters[i]: vals[perm[i]] for i in range(len(letters))}
     gold_val = it.options[it.answer]
     new_ans = next(k for k, v in new_opts.items() if v == gold_val)
-    body = it.prompt.split("\n\n", 1)[1].split("\n")[0]
-    prompt = f"{MCQ_INSTRUCTION}\n\n{body}\n" + "\n".join(f"{k}. {v}" for k, v in new_opts.items())
-    return Item(it.id + "#shuf", it.bench, it.task, "mcq", prompt, new_ans, options=new_opts,
-                meta={**it.meta, "perturbation": "shuffle", "orig_id": it.id})
+    # Rebuild the stem by dropping the old option lines. v0.1 took only the
+    # first line after the instruction, which silently truncated every
+    # multi-line case body — so the "same question, shuffled options" probe was
+    # really asking a shorter, different question, and the only contamination
+    # signal the harness had was measuring nothing.
+    head, _, rest = it.prompt.partition("\n\n")
+    stem = "\n".join(ln for ln in rest.split("\n") if not _OPT_LINE.match(ln.strip())).rstrip()
+    prompt = f"{head}\n\n{stem}\n" + "\n".join(f"{k}. {v}" for k, v in new_opts.items())
+    return Item(it.id + "#shuf", it.bench, it.task, it.kind, prompt, new_ans, options=new_opts,
+                # An item and its permutation are one observation, not two.
+                meta={**it.meta, "perturbation": "shuffle", "orig_id": it.id,
+                      "cluster_id": it.cluster})

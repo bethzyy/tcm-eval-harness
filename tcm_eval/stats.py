@@ -1,0 +1,321 @@
+# -*- coding: utf-8 -*-
+"""Uncertainty, so the gate stops crying wolf.
+
+A 48-item slice spread over 17 tasks leaves several tasks with n=1. On such a
+task a single flipped item is a -1.000 delta, and v0.1 painted that red. That is
+noise wearing a regression's clothes. Three tools fix it:
+
+  wilson()    a confidence interval for a proportion that behaves at small n
+              and at rates near 0 and 1, where the textbook normal interval
+              famously does not (Brown, Cai & DasGupta 2001).
+  mcnemar()   the right test for paired binary outcomes: two models scored on
+              the *same* items. Only the disagreements carry information, so
+              an exact binomial on (b, c) is both correct and cheap.
+  bootstrap_delta()  paired percentile interval for the change in mean score,
+              which also covers partial credit (fill / struct) where McNemar's
+              binary framing does not apply.
+
+No SciPy: everything here is stdlib math so the harness stays installable
+anywhere, including a locked-down CI runner.
+"""
+from __future__ import annotations
+
+import math
+import random
+from typing import Sequence
+
+# Two-sided z for the default 95% level; kept explicit so the report can say so.
+Z95 = 1.959963984540054
+
+
+def wilson(successes: float, n: int, z: float = Z95) -> tuple[float, float]:
+    """Wilson score interval for a proportion. Accepts fractional successes so
+    partial-credit tasks can reuse it as an approximation."""
+    if n <= 0:
+        return (0.0, 1.0)
+    p = successes / n
+    d = 1.0 + z * z / n
+    centre = p + z * z / (2 * n)
+    half = z * math.sqrt(max(p * (1 - p) / n + z * z / (4 * n * n), 0.0))
+    return (max(0.0, (centre - half) / d), min(1.0, (centre + half) / d))
+
+
+def _binom_cdf(k: int, n: int, p: float = 0.5) -> float:
+    return sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k + 1))
+
+
+def mcnemar(b: int, c: int) -> float:
+    """Exact two-sided p-value for paired binary outcomes.
+
+    b = items the baseline got right and the candidate got wrong
+    c = items the candidate got right and the baseline got wrong
+
+    Ties tell us nothing, which is the whole point: 500 items both models ace
+    do not make a 3-vs-1 disagreement significant.
+    """
+    n = b + c
+    if n == 0:
+        return 1.0
+    k = min(b, c)
+    return min(1.0, 2.0 * _binom_cdf(k, n))
+
+
+def bootstrap_delta(pairs: Sequence[tuple[float, float]], iters: int = 5000,
+                    seed: int = 0, level: float = 0.95) -> tuple[float, float, float]:
+    """Paired percentile bootstrap over per-item (baseline, candidate) scores.
+
+    Returns (delta, lo, hi). Resampling *items* (not runs) is what respects the
+    pairing: both models saw the same questions, so the same resample must be
+    applied to both.
+    """
+    n = len(pairs)
+    if n == 0:
+        return (0.0, 0.0, 0.0)
+    delta = sum(c - b for b, c in pairs) / n
+    rng = random.Random(seed)
+    deltas = []
+    for _ in range(iters):
+        acc = 0.0
+        for _ in range(n):
+            b, c = pairs[rng.randrange(n)]
+            acc += c - b
+        deltas.append(acc / n)
+    deltas.sort()
+    lo_i = int((1 - level) / 2 * iters)
+    hi_i = min(iters - 1, int((1 + level) / 2 * iters))
+    return (delta, deltas[lo_i], deltas[hi_i])
+
+
+def min_n_for_half_width(half_width: float, p: float = 0.5, z: float = Z95) -> int:
+    """How many items a task needs before its score means anything.
+
+    Worst case p=0.5: ±10 points needs ~96 items, ±5 points needs ~385. This is
+    the number that should govern how a benchmark slice is sized — and the
+    reason `compare` must never paint an n=1 task red.
+    """
+    if half_width <= 0:
+        return 0
+    return math.ceil(z * z * p * (1 - p) / (half_width * half_width))
+
+
+# ─────────────────────── clustering ───────────────────────
+#
+# Several benchmarks ask three or five questions about one case. Those answers
+# are not independent draws: a model that misreads the case misses all of them.
+# Treating them as independent items inflates the apparent sample size and
+# shrinks every interval, so the harness resamples *cases*, not questions.
+
+
+def _phi(z: float) -> float:
+    """Standard normal CDF via the error function."""
+    return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def _t_crit(df: int, level: float = 0.95) -> float:
+    """Two-sided critical value for Student's t.
+
+    Written out rather than imported because the harness keeps a zero-dependency
+    install. The table covers the range where t and z actually differ; past
+    df=200 the normal value is accurate to better than half a percent.
+    """
+    if df <= 0:
+        return float("inf")
+    table = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365,
+             8: 2.306, 9: 2.262, 10: 2.228, 12: 2.179, 15: 2.131, 20: 2.086,
+             25: 2.060, 30: 2.042, 40: 2.021, 50: 2.009, 60: 2.000, 80: 1.990,
+             100: 1.984, 150: 1.976, 200: 1.972}
+    if df in table:
+        return table[df]
+    keys = sorted(table)
+    if df > keys[-1]:
+        return Z95
+    lo = max(k for k in keys if k < df)
+    hi = min(k for k in keys if k > df)
+    w = (df - lo) / (hi - lo)
+    return table[lo] * (1 - w) + table[hi] * w
+
+
+def cluster_mean_ci(values: Sequence[float], clusters: Sequence[str] | None = None,
+                    level: float = 0.95) -> tuple[float, float, float]:
+    """(mean, lo, hi) with a cluster-robust standard error.
+
+    V = G/(G-1) x (1/N^2) x sum_g (sum_i e_gi)^2, with e the residual from the
+    overall mean. The critical value uses df = G-1, because precision is
+    governed by how many independent *cases* there are, not how many questions
+    were asked about them.
+    """
+    n = len(values)
+    if n == 0:
+        return (0.0, 0.0, 0.0)
+    mean = sum(values) / n
+    if clusters is None:
+        clusters = [str(i) for i in range(n)]
+    groups: dict[str, list[float]] = {}
+    for v, c in zip(values, clusters):
+        groups.setdefault(c, []).append(v)
+    g = len(groups)
+    if g < 2:
+        return (mean, 0.0, 1.0)
+    ss = sum(sum(v - mean for v in vs) ** 2 for vs in groups.values())
+    var = (g / (g - 1)) * ss / (n * n)
+    half = _t_crit(g - 1, level) * math.sqrt(max(var, 0.0))
+    return (mean, max(0.0, mean - half), min(1.0, mean + half))
+
+
+def icc_and_design_effect(values: Sequence[float],
+                          clusters: Sequence[str]) -> tuple[float, float, float]:
+    """(ICC, design effect, effective n) by one-way ANOVA.
+
+    DEFF = 1 + (n_kish - 1) x ICC says how much of the nominal sample size the
+    clustering costs. A slice of 800 questions drawn from 200 cases with an ICC
+    of 0.3 is worth about 420 independent questions, and the report should print
+    that number instead of 800.
+    """
+    n = len(values)
+    groups: dict[str, list[float]] = {}
+    for v, c in zip(values, clusters):
+        groups.setdefault(c, []).append(v)
+    g = len(groups)
+    if n == 0 or g < 2 or g == n:
+        return (0.0, 1.0, float(n))
+    grand = sum(values) / n
+    msb = sum(len(v) * (sum(v) / len(v) - grand) ** 2 for v in groups.values()) / (g - 1)
+    if n - g <= 0:
+        return (0.0, 1.0, float(n))
+    msw = sum(sum((x - sum(v) / len(v)) ** 2 for x in v) for v in groups.values()) / (n - g)
+    n0 = (n - sum(len(v) ** 2 for v in groups.values()) / n) / (g - 1)
+    denom = msb + (n0 - 1) * msw
+    rho = 0.0 if denom <= 0 else max(0.0, min(1.0, (msb - msw) / denom))
+    n_kish = sum(len(v) ** 2 for v in groups.values()) / n
+    deff = max(1.0, 1 + (n_kish - 1) * rho)
+    return (rho, deff, n / deff)
+
+
+def cluster_bootstrap_delta(pairs: Sequence[tuple[float, float]],
+                            clusters: Sequence[str] | None = None,
+                            iters: int = 20000, seed: int = 0,
+                            level: float = 0.95) -> tuple[float, float, float]:
+    """Paired bootstrap that resamples whole clusters.
+
+    This is the single highest-value correction in the statistics layer. It
+    absorbs within-case correlation without anyone having to estimate an ICC,
+    and it degrades exactly to the item bootstrap when every item is its own
+    cluster. Twenty thousand iterations rather than five, because the gate
+    thresholds a quantile and the Monte-Carlo wobble of a 2.5% quantile at
+    B=5,000 is enough on its own to flip a borderline build.
+    """
+    n = len(pairs)
+    if n == 0:
+        return (0.0, 0.0, 0.0)
+    delta = sum(c - b for b, c in pairs) / n
+    if clusters is None:
+        clusters = [str(i) for i in range(n)]
+    groups: dict[str, list[tuple[float, float]]] = {}
+    for p, c in zip(pairs, clusters):
+        groups.setdefault(c, []).append(p)
+    keys = list(groups)
+    g = len(keys)
+    rng = random.Random(seed)
+    deltas = []
+    for _ in range(iters):
+        tot, cnt = 0.0, 0
+        for _ in range(g):
+            for b, c in groups[keys[rng.randrange(g)]]:
+                tot += c - b
+                cnt += 1
+        deltas.append(tot / cnt if cnt else 0.0)
+    deltas.sort()
+    lo_i = max(0, math.floor((iters + 1) * (1 - level) / 2) - 1)
+    hi_i = min(iters - 1, math.ceil((iters + 1) * (1 + level) / 2) - 1)
+    return (delta, deltas[lo_i], deltas[hi_i])
+
+
+def clustered_mcnemar(pairs: Sequence[tuple[float, float]],
+                      clusters: Sequence[str]) -> float:
+    """McNemar for clustered paired binary data (Durkalski et al., 2003).
+
+    Discordances are summed inside a cluster before the variance is taken, so a
+    case whose five sub-questions all flip counts as one strong observation
+    rather than five independent ones.
+    """
+    groups: dict[str, list[tuple[float, float]]] = {}
+    for p, c in zip(pairs, clusters):
+        groups.setdefault(c, []).append(p)
+    diffs = [sum(1 for b, c in v if b > c) - sum(1 for b, c in v if c > b)
+             for v in groups.values()]
+    x = sum(diffs)
+    var = sum(d * d for d in diffs)
+    if var == 0:
+        return 1.0
+    return max(0.0, min(1.0, 2.0 * (1.0 - _phi(abs(x) / math.sqrt(var)))))
+
+
+def benjamini_hochberg(pvalues: Sequence[float], q: float = 0.10) -> list[bool]:
+    """Which hypotheses survive at false-discovery rate q.
+
+    Per-task results are diagnostics that say where to look, not verdicts.
+    Controlling the false-discovery rate is the right trade for that job;
+    Bonferroni across seventeen tasks would be so conservative that nothing is
+    ever flagged and the diagnostic stops earning its place.
+    """
+    m = len(pvalues)
+    if m == 0:
+        return []
+    order = sorted(range(m), key=lambda i: pvalues[i])
+    cutoff = 0
+    for rank, i in enumerate(order, start=1):
+        if pvalues[i] <= q * rank / m:
+            cutoff = rank
+    keep = [False] * m
+    for rank, i in enumerate(order, start=1):
+        if rank <= cutoff:
+            keep[i] = True
+    return keep
+
+
+def noninferiority(pairs: Sequence[tuple[float, float]], delta: float,
+                   clusters: Sequence[str] | None = None,
+                   alpha: float = 0.05, iters: int = 20000,
+                   seed: int = 0) -> tuple[str, float, float, float]:
+    """Decide PASS / FAIL / INCONCLUSIVE for a candidate against a baseline.
+
+    The question a CI gate has to answer is not "did we manage to prove a
+    regression?" but "have we shown there isn't one?". On a small slice the
+    first question always answers no, which is exactly why a threshold-only gate
+    waves everything through. So the burden of proof moves to the candidate:
+
+        PASS          lower confidence bound > -delta   non-inferiority shown
+        FAIL          upper bound            < -delta   regression shown
+        INCONCLUSIVE  the interval straddles -delta     the slice is too small
+
+    INCONCLUSIVE blocks by default. Absence of evidence is not evidence of
+    absence, and no build should ship on the difference.
+    """
+    d, lo, hi = cluster_bootstrap_delta(pairs, clusters, iters=iters, seed=seed,
+                                        level=1 - 2 * alpha)
+    if lo > -delta:
+        return ("PASS", d, lo, hi)
+    if hi < -delta:
+        return ("FAIL", d, lo, hi)
+    return ("INCONCLUSIVE", d, lo, hi)
+
+
+def paired_n_for_noninferiority(delta: float, discordance: float = 0.20,
+                                alpha: float = 0.05, power: float = 0.80) -> int:
+    """How many paired items a non-inferiority claim needs.
+
+    n = (z_{1-alpha} + z_{1-beta})^2 x psi / delta^2, with psi the share of items
+    on which the two models disagree. At delta=0.03 and 20% discordance this is
+    about 1,370 items, which is the number that should govern how a gate slice is
+    sized. A 48-item smoke slice cannot support the claim at any delta, and the
+    report says so rather than pretending.
+    """
+    if delta <= 0:
+        return 0
+    z_a = 1.6448536269514722          # one-sided 0.05
+    z_b = 0.8416212335729143          # power 0.80
+    if abs(alpha - 0.05) > 1e-9:
+        z_a = Z95
+    if abs(power - 0.80) > 1e-9:
+        z_b = 1.2815515655446004      # power 0.90
+    return math.ceil((z_a + z_b) ** 2 * discordance / (delta * delta))
