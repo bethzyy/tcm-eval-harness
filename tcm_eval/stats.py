@@ -111,12 +111,42 @@ def _phi(z: float) -> float:
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
-def _t_crit(df: int, level: float = 0.95) -> float:
-    """Two-sided critical value for Student's t.
+def _z(p: float) -> float:
+    """Inverse standard normal CDF, by bisection on erf.
+
+    Written out because the harness keeps a zero-dependency install; sixty
+    bisections on [-10, 10] land inside 1e-16, far past what a sample-size
+    estimate needs.
+
+    It replaces a two-branch lookup that mapped *every* non-default alpha to the
+    same z, so alpha=0.10 (which needs fewer items) and alpha=0.01 (which needs
+    more) both returned 1745, and power=0.50 returned the power-0.90 answer. A
+    planning function that ignores the arguments it was given is worse than no
+    planning function.
+    """
+    if not 0.0 < p < 1.0:
+        raise ValueError(f"p must be in (0, 1), got {p}")
+    lo, hi = -10.0, 10.0
+    for _ in range(60):
+        mid = (lo + hi) / 2.0
+        if _phi(mid) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+def _t_crit(df: int) -> float:
+    """Two-sided 95% critical value for Student's t.
 
     Written out rather than imported because the harness keeps a zero-dependency
     install. The table covers the range where t and z actually differ; past
     df=200 the normal value is accurate to better than half a percent.
+
+    It takes no `level`: the table holds 95% values only. It used to accept one
+    and ignore it, so `cluster_mean_ci(..., level=0.99)` returned a 95% interval
+    labelled 99%. An API that silently answers a different question than the one
+    asked is worse than one that refuses.
     """
     if df <= 0:
         return float("inf")
@@ -137,13 +167,21 @@ def _t_crit(df: int, level: float = 0.95) -> float:
 
 def cluster_mean_ci(values: Sequence[float], clusters: Sequence[str] | None = None,
                     level: float = 0.95) -> tuple[float, float, float]:
-    """(mean, lo, hi) with a cluster-robust standard error.
+    """(mean, lo, hi) with a cluster-robust standard error. 95% only.
+
+    `level` exists so the argument list reads honestly, but anything other than
+    0.95 raises: the t table backing this is 95%. For other levels use
+    `cluster_bootstrap_delta`, which takes a level and means it.
 
     V = G/(G-1) x (1/N^2) x sum_g (sum_i e_gi)^2, with e the residual from the
     overall mean. The critical value uses df = G-1, because precision is
     governed by how many independent *cases* there are, not how many questions
     were asked about them.
     """
+    if abs(level - 0.95) > 1e-9:
+        raise ValueError(
+            f"cluster_mean_ci implements the 95% interval only (asked for {level}). "
+            "Use cluster_bootstrap_delta for other levels.")
     n = len(values)
     if n == 0:
         return (0.0, 0.0, 0.0)
@@ -158,7 +196,7 @@ def cluster_mean_ci(values: Sequence[float], clusters: Sequence[str] | None = No
         return (mean, 0.0, 1.0)
     ss = sum(sum(v - mean for v in vs) ** 2 for vs in groups.values())
     var = (g / (g - 1)) * ss / (n * n)
-    half = _t_crit(g - 1, level) * math.sqrt(max(var, 0.0))
+    half = _t_crit(g - 1) * math.sqrt(max(var, 0.0))   # 95% only; enforced at the top
     return (mean, max(0.0, mean - half), min(1.0, mean + half))
 
 
@@ -230,6 +268,51 @@ def cluster_bootstrap_delta(pairs: Sequence[tuple[float, float]],
     return (delta, deltas[lo_i], deltas[hi_i])
 
 
+def bootstrap_asl(pairs: Sequence[tuple[float, float]],
+                  clusters: Sequence[str] | None = None,
+                  iters: int = 20000, seed: int = 0) -> float:
+    """Two-sided achieved significance level from the same cluster bootstrap.
+
+    McNemar needs binary outcomes, so partial-credit tasks (`fill`, `struct`)
+    have no exact test. They used to be given a sentinel instead: 0.0 when the
+    bootstrap interval excluded zero, 1.0 otherwise. Benjamini–Hochberg always
+    admits 0.0 and never admits 1.0, so the multiplicity correction the report
+    advertises did nothing at all for those tasks — a 1-point drop was printed
+    at "p = 0.000" and flagged, with no control of the false-discovery rate, and
+    the sentinel zero also pushed the BH cutoff rank around for the binary ones.
+
+    This is the honest version: resample, then ask how much of the resample
+    distribution sits on the other side of zero. Floored at 1/iters because a
+    bootstrap cannot resolve a p below its own resolution, and reporting 0.0
+    claims a precision that 20,000 draws do not have.
+    """
+    n = len(pairs)
+    if n == 0:
+        return 1.0
+    if clusters is None:
+        clusters = [str(i) for i in range(n)]
+    groups: dict[str, list[tuple[float, float]]] = {}
+    for pr, c in zip(pairs, clusters):
+        groups.setdefault(c, []).append(pr)
+    keys = list(groups)
+    g = len(keys)
+    rng = random.Random(seed)
+    le = ge = 0
+    for _ in range(iters):
+        tot, cnt = 0.0, 0
+        for _ in range(g):
+            for b, c in groups[keys[rng.randrange(g)]]:
+                tot += c - b
+                cnt += 1
+        d = tot / cnt if cnt else 0.0
+        if d <= 0.0:
+            le += 1
+        if d >= 0.0:
+            ge += 1
+    asl = 2.0 * min(le, ge) / iters
+    return max(1.0 / iters, min(1.0, asl))
+
+
 def clustered_mcnemar(pairs: Sequence[tuple[float, float]],
                       clusters: Sequence[str]) -> float:
     """McNemar for clustered paired binary data (Durkalski et al., 2003).
@@ -273,10 +356,21 @@ def benjamini_hochberg(pvalues: Sequence[float], q: float = 0.10) -> list[bool]:
     return keep
 
 
+#: Below this many independent units the percentile bootstrap has nothing to
+#: resample: the distribution of the statistic is coarse, and when every
+#: per-cluster difference happens to be equal it collapses to a point mass, so
+#: the interval has zero width and the gate reaches a verdict on no evidence at
+#: all. Four items where the candidate is better on one used to come back PASS,
+#: in the same report that said the claim needs about 1,374. Thirty is the
+#: conventional floor for a percentile interval to mean anything; it is a
+#: parameter so a caller can lower it, but it should take a written reason.
+MIN_CLUSTERS_FOR_VERDICT = 30
+
+
 def noninferiority(pairs: Sequence[tuple[float, float]], delta: float,
                    clusters: Sequence[str] | None = None,
-                   alpha: float = 0.05, iters: int = 20000,
-                   seed: int = 0) -> tuple[str, float, float, float]:
+                   alpha: float = 0.05, iters: int = 20000, seed: int = 0,
+                   min_clusters: int = MIN_CLUSTERS_FOR_VERDICT) -> tuple[str, float, float, float]:
     """Decide PASS / FAIL / INCONCLUSIVE for a candidate against a baseline.
 
     The question a CI gate has to answer is not "did we manage to prove a
@@ -291,8 +385,18 @@ def noninferiority(pairs: Sequence[tuple[float, float]], delta: float,
     INCONCLUSIVE blocks by default. Absence of evidence is not evidence of
     absence, and no build should ship on the difference.
     """
+    if not pairs:
+        return ("INCONCLUSIVE", 0.0, 0.0, 0.0)
     d, lo, hi = cluster_bootstrap_delta(pairs, clusters, iters=iters, seed=seed,
                                         level=1 - 2 * alpha)
+    # Two runs that agree on every single item are the one case where a tiny
+    # slice still settles the question, because the evidence is not statistical:
+    # nothing moved, so nothing regressed. Everything else has to clear the bar.
+    identical = all(a == b for a, b in pairs)
+    if not identical:
+        k = len(set(clusters)) if clusters else len(pairs)
+        if k < min_clusters or (hi - lo) < 1e-12:
+            return ("INCONCLUSIVE", d, lo, hi)
     if lo > -delta:
         return ("PASS", d, lo, hi)
     if hi < -delta:
@@ -312,10 +416,6 @@ def paired_n_for_noninferiority(delta: float, discordance: float = 0.20,
     """
     if delta <= 0:
         return 0
-    z_a = 1.6448536269514722          # one-sided 0.05
-    z_b = 0.8416212335729143          # power 0.80
-    if abs(alpha - 0.05) > 1e-9:
-        z_a = Z95
-    if abs(power - 0.80) > 1e-9:
-        z_b = 1.2815515655446004      # power 0.90
+    z_a = _z(1.0 - alpha)             # one-sided
+    z_b = _z(power)
     return math.ceil((z_a + z_b) ** 2 * discordance / (delta * delta))

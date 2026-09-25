@@ -4,6 +4,7 @@ __pycache__/
 !results/README.md
 results/*.json
 !results/baseline.json
+!results/candidate.json
 __pycache__/
 *.pyc
 .pytest_cache/

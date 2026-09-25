@@ -19,6 +19,12 @@ jobs:
       - run: python -m pytest tests/ -q
       - name: manifest must be up to date
         run: python -m tcm_eval manifest && git diff --exit-code data/manifest.json
+      # The offline demo is the only thing most readers will ever run, so it is
+      # checked on every push — with no key in the environment, so a regression
+      # that makes it need the network fails here rather than in someone's clone.
+      - name: offline demo must reach a verdict without a key
+        env: { ZHIPU_API_KEY: "", DASHSCOPE_API_KEY: "", ANTHROPIC_API_KEY: "" }
+        run: python -m tcm_eval demo
 
   gate:
     runs-on: ubuntu-latest

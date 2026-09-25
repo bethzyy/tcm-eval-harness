@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -72,11 +73,23 @@ def _ask(p: Provider, prompt: str, system: str | None, use_cache: bool) -> tuple
     t0 = time.time()
     comp = p.complete(prompt, system=system)
     dt = time.time() - t0
-    cp.parent.mkdir(parents=True, exist_ok=True)
-    cp.write_text(json.dumps({"raw": comp.text, "served_model": comp.model,
+    # The write is gated too, not just the read. `--no-cache` and `selfcheck`
+    # exist precisely to measure re-run variance with the cache out of the way;
+    # if they still populate it, the next cached run silently inherits a
+    # self-check response and the noise floor it measured becomes unrepeatable.
+    if use_cache:
+        cp.parent.mkdir(parents=True, exist_ok=True)
+        payload = json.dumps({"raw": comp.text, "served_model": comp.model,
                               "finish_reason": comp.finish_reason, "usage": comp.usage,
                               "at": datetime.now(timezone.utc).isoformat(),
-                              "latency_s": round(dt, 2)}, ensure_ascii=False), encoding="utf-8")
+                              "latency_s": round(dt, 2)}, ensure_ascii=False)
+        # Temp file + replace: a Ctrl-C partway through write_text used to leave
+        # truncated JSON that the next run hit as a decode error. That was caught
+        # and recorded as a provider error row, so the slice quietly shrank and
+        # the report showed a clean run over fewer items.
+        tmp = cp.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(payload, encoding="utf-8")
+        os.replace(tmp, cp)
     return comp, False, dt
 
 
@@ -130,9 +143,15 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
             r = f.result()
             rows.append(r)
             hits += r["cached"]
-            shown = "ERR" if r.get("error") else f"{r['score']:.1f}"
-            print(f"\r  {n}/{len(items)}  cache={hits}  last={r['task']} {shown}", end="", file=sys.stderr)
-    print(file=sys.stderr)
+            # The carriage return only overwrites on a terminal. Piped into a file
+            # or a CI log it emits one line per item, which buries the report the
+            # command exists to print — so outside a tty it stays quiet.
+            if sys.stderr.isatty():
+                shown = "ERR" if r.get("error") else f"{r['score']:.1f}"
+                print(f"\r  {n}/{len(items)}  cache={hits}  last={r['task']} {shown}",
+                      end="", file=sys.stderr)
+    if sys.stderr.isatty():
+        print(file=sys.stderr)
     rows.sort(key=lambda r: r["id"])
     served = sorted({r["served_model"] for r in rows if r.get("served_model")})
     doc = {"run_id": run_id, "label": label, "provider": provider.name, "model": provider.model,

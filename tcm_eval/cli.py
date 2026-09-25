@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """python -m tcm_eval <command>
 
+  demo       offline, no key: replay two real runs and print the gate verdict
   list       show benches / tasks / item counts
   run        evaluate a bench slice on one provider → results/<run>.json + .md
   compare    baseline vs candidate non-inferiority gate
@@ -28,6 +29,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tcm_eval", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    d = sub.add_parser(
+        "demo",
+        help="offline end to end: replay two runs that actually happened, score them, and "
+             "print the gate verdict. No API key, no network.")
+    d.add_argument("--delta", type=float, default=report.DEFAULT_DELTA)
+    d.add_argument("--limit", type=int, default=200)
 
     sub.add_parser("list")
 
@@ -74,6 +82,26 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("manifest")
 
     a = ap.parse_args(argv)
+
+    if a.cmd == "demo":
+        # The point of the demo is the verdict, so it runs the real pipeline over
+        # recorded answers: same loaders, same scorers, same cluster-robust
+        # statistics. Cache off, because replay *is* the cache and a hit would
+        # hide whether the fixture actually covers the slice.
+        items = datasets.load("mtcmb", None, a.limit, 0, False)
+        print(f"offline demo · {len(items)} MTCMB items · replaying two recorded runs "
+              f"(glm-4.5-air → glm-4.7)\n", file=sys.stderr)
+        base = run(items, get_provider("replay-air"), run_id="demo-baseline",
+                   workers=8, use_cache=False, label="replay · glm-4.5-air")
+        cand = run(items, get_provider("replay-glm"), run_id="demo-candidate",
+                   workers=8, use_cache=False, label="replay · glm-4.7")
+        md, verdict = report.compare(base, cand, delta=a.delta)
+        print(md)
+        errs = json.loads(cand.read_text(encoding="utf-8"))["summary"]["errors"]
+        print(f"\nexit {EXIT[verdict]} ({verdict}). {errs} candidate items are error rows: "
+              f"that run really did hit {errs} provider failures, and they are excluded from "
+              f"every mean rather than scored as zero.", file=sys.stderr)
+        return EXIT[verdict]
 
     if a.cmd == "list":
         for name in datasets.BENCHES:

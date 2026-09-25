@@ -25,7 +25,7 @@ import json
 from pathlib import Path
 
 from .datasets import Item
-from .stats import (benjamini_hochberg, cluster_bootstrap_delta, cluster_mean_ci,
+from .stats import (benjamini_hochberg, bootstrap_asl, cluster_bootstrap_delta, cluster_mean_ci,
                     clustered_mcnemar, icc_and_design_effect, mcnemar,
                     noninferiority, paired_n_for_noninferiority, wilson)
 
@@ -187,8 +187,12 @@ def compare(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
         mb = sum(p[0] for p in pairs) / n
         mc = sum(p[1] for p in pairs) / n
         binary = all(x in (0.0, 1.0) for pair in pairs for x in pair)
+        # Binary tasks get the exact clustered McNemar; partial-credit tasks get
+        # the bootstrap's achieved significance level. Both are real p-values, so
+        # Benjamini–Hochberg below now corrects something. The previous sentinel
+        # 0.0/1.0 made the correction inert for every fill and struct task.
         pv = clustered_mcnemar(pairs, cls) if binary else \
-            (0.0 if cluster_bootstrap_delta(pairs, cls, iters=2000)[2] < 0 else 1.0)
+            bootstrap_asl(pairs, cls, iters=2000)
         task_rows.append((k, n, mb, mc, mc - mb))
         pvals.append(pv)
     flagged = benjamini_hochberg(pvals, FDR_Q)

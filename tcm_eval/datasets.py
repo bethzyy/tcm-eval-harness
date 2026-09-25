@@ -174,9 +174,12 @@ def _mtcmb_file(path: Path) -> Iterator[Item]:
                     opts = None
                 else:
                     body = q
-                kind, gold = _answer_kind(ex["answer"])
-                head = MCQ_MULTI_INSTRUCTION if kind == "mcq_multi" else MCQ_INSTRUCTION
-                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, kind,
+                # 用单独的名字：早先这里直接写回 kind，于是文件里出现第一道多选题之后，
+                # 后面每一行都既不是 mcq 也不是 fill，全部掉进 else 分支变成结构化诊断题
+                # ——提示词错、评分器错、分数必然接近零，而且一声不响。
+                item_kind, gold = _answer_kind(ex["answer"])
+                head = MCQ_MULTI_INSTRUCTION if item_kind == "mcq_multi" else MCQ_INSTRUCTION
+                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, item_kind,
                            f"{head}\n\n{body}", gold, options=opts)
             elif kind == "fill":
                 yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "fill",

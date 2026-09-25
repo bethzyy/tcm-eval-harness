@@ -34,7 +34,10 @@ import re
 
 from .datasets import Item
 
-_ANS_TAG = re.compile(r"【答案】\s*[:：]?\s*(.+?)\s*(?:<eoa>|$)", re.S)
+# 锚在答案所在的那一行。带 re.S 时，缺了 <eoa> 的回答会让非贪婪组一路吃到文末，
+# 于是「【答案】: A」后面跟一句解析就变成格式失败——而它的格式明明是对的。
+# 同一个回答不该因为有没有 <eoa> 落进两种完全不同的结果。
+_ANS_TAG = re.compile(r"【答案】\s*[:：]?\s*(.+?)\s*(?:<eoa>|\n|$)")
 _LETTER = re.compile(r"\b([A-E])\b")
 _NUMBER = re.compile(r"\[?(\d+)\]?")
 _JSON = re.compile(r"\{.*\}", re.S)
@@ -112,7 +115,12 @@ def polarity_conflict(gold: str, pred: str) -> bool:
         if p == neg + g or p.startswith(neg) and g in p:
             return True
     for a, b in POLARITY_PAIRS:
-        if (a in g and b in p and a not in p) or (b in g and a in p and b not in p):
+        # 金标必须只含其中一极，才谈得上「答反了」。阴阳两虚、寒热错杂、表里同病、
+        # 上热下寒都同时含两极——对它们答「阴虚」是答得不全，不是把治则弄反了，
+        # 不该记进 critical_error_rate。
+        if a in g and b not in g and b in p and a not in p:
+            return True
+        if b in g and a not in g and a in p and b not in p:
             return True
     return False
 
