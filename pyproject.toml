@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tcm-eval-harness"
-version = "0.3.0.dev0"
+version = "0.4.0.dev0"
 description = "A regression gate for Traditional Chinese Medicine LLM benchmarks — one that can say \"I don't know yet\" and mean it."
 readme = "README.md"
 license = { file = "LICENSE" }

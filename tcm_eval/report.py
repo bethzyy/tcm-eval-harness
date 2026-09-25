@@ -34,6 +34,7 @@ import math
 from pathlib import Path
 
 from .datasets import Item
+from .safety import CAVEAT as SAFETY_CAVEAT
 from .stats import (benjamini_hochberg, bootstrap_asl, cluster_bootstrap_delta, cluster_mean_ci,
                     clustered_mcnemar, icc_and_design_effect, icc_estimate, mcnemar,
                     noninferiority, paired_n_for_noninferiority, pass_probability_if_equal,
@@ -136,6 +137,8 @@ def run_markdown(p: Path) -> str:
             f"critical errors {s.get('critical_error_rate', 0):.1%} · "
             f"truncated {s.get('truncated_rate', 0):.1%} · "
             f"provider errors {s.get('errors', 0)} · cache hits {d.get('cache_hits', 0)}"]
+    head.append(_critical_line(s))
+    head.append(_open_line(d, s))
     if d.get("aborted"):
         head.append(f"**⚠ this run was aborted: {d.get('abort_reason')}** — "
                     f"{s['n']} of {d.get('n_requested', '?')} items scored")
@@ -168,11 +171,35 @@ def run_markdown(p: Path) -> str:
               f"> Proving a 3-point non-regression needs roughly "
               f"{paired_n_for_noninferiority(DEFAULT_DELTA)} paired items; a 5-point one about "
               f"{paired_n_for_noninferiority(TASK_DELTA)}."]
+    lines.append(f"> {SAFETY_CAVEAT}")
     if d.get("forcing") == "all" and s.get("overall_before_forcing") is not None:
         lines.append(f"> Before the extraction pass the score was "
                      f"{s['overall_before_forcing']:.3f}, after it {s['overall']:.3f}. "
                      f"That gap is format compliance, not knowledge.")
     return "\n".join(lines) + "\n"
+
+
+def _critical_line(s: dict) -> str:
+    """Critical errors split by kind, safety warnings, and synonym-changed verdicts."""
+    return (f"critical: polarity {s.get('critical_polarity_rate', 0):.1%} · "
+            f"contraindication {s.get('critical_contraindication_rate', 0):.1%} · "
+            f"items with safety warnings {s.get('safety_warning_items', 0)} · "
+            f"verdicts changed by synonym normalisation {s.get('synonym_changed', 0)} "
+            f"(of which rest on a C-grade group: {s.get('synonym_changed_c_grade', 0)})")
+
+
+def _open_line(d: dict, s: dict) -> str:
+    n = d.get("open_skipped", s.get("open_skipped", 0)) or 0
+    by = d.get("open_skipped_by_task") or s.get("open_skipped_by_task") or {}
+    tail = (" — " + ", ".join(f"{k} {v}" for k, v in sorted(by.items()))) if by else ""
+    outside = d.get("open_outside_slice") or 0
+    extra = (f"; {outside} more open items in the selected tasks were outside this slice"
+             if outside else "")
+    err_open = sum(1 for r in d.get("skipped_open_rows") or [] if r.get("error"))
+    extra += (f"; for reference, {err_open} of the skipped open rows were provider errors "
+              f"(not part of any rate)" if err_open else "")
+    return (f"open items skipped: {n} (kind=open: not sent to the model, not scored, "
+            f"not in any mean){tail}{extra}")
 
 
 def _error_asymmetry(bi: dict[str, dict], cand_err_ids: list[str]) -> tuple[float | None, float | None, float]:
@@ -289,6 +316,14 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
              f"only-in-candidate {len(set(ci) - set(bi))}"
              + (f" · provider errors excluded: {errs}" if errs else "")
              + f" · cache hits {b.get('cache_hits', 0)} / {c.get('cache_hits', 0)}"]
+    bs, cs = b.get("summary") or {}, c.get("summary") or {}
+    lines += ["", f"- critical errors, baseline → candidate: polarity "
+                  f"{bs.get('critical_polarity_rate', 0):.1%} → {cs.get('critical_polarity_rate', 0):.1%} · "
+                  f"contraindication {bs.get('critical_contraindication_rate', 0):.1%} → "
+                  f"{cs.get('critical_contraindication_rate', 0):.1%}",
+              f"- open items skipped: {b.get('open_skipped', 0) or 0} / {c.get('open_skipped', 0) or 0} "
+              f"(not sent, not scored)",
+              f"- {SAFETY_CAVEAT}"]
     if warnings:
         lines += [""] + [f"> ⚠ {w}" for w in warnings]
     if b_err:
@@ -298,12 +333,22 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
         lines += ["", f"> candidate error rows: {len(c_err)} of {n_c} ({c_rate:.1%}; limit "
                       f"{max_error_rate:.0%}) — by task: "
                       + ", ".join(f"{k} {v}" for k, v in sorted(c_err_by_task.items()))]
+        if "candidate_error_rate" not in reasons and (len(c_err) + 1) / n_c > max_error_rate:
+            # The rule is "more than" the limit and stays that way; a reader
+            # should still see when a verdict sits on the line.
+            lines.append(f"> **at the limit: one more error row would make this INCONCLUSIVE** "
+                         f"(`candidate_error_rate`, {len(c_err) + 1}/{n_c} > {max_error_rate:.0%})")
         if lost_mean is not None and rest_mean is not None:
             lines.append(f"> on the baseline those {len(c_err)} items scored **{lost_mean:.3f}** "
                          f"against **{rest_mean:.3f}** for the rest (z = {asym_z:.2f}; the "
                          f"heuristic flags z > {ASYMMETRY_Z} with a gap ≥ {ASYMMETRY_GAP}); a large "
                          f"gap means the candidate lost the hard items and the survivors are an "
                          f"easier slice")
+    open_err = [sum(1 for r in d.get("skipped_open_rows") or [] if r.get("error")) for d in (b, c)]
+    if any(open_err):
+        lines += ["", f"> for reference only: provider errors on skipped open rows, baseline "
+                      f"{open_err[0]} / candidate {open_err[1]} — those items are not scored, so they "
+                      f"take no part in the error-rate rule"]
 
     # ── per-task diagnostics, multiplicity-corrected ──
     task_rows, pvals = [], []
@@ -488,4 +533,8 @@ def manifest(items: list[Item], problems: list[dict] | None = None) -> dict:
             "cross_bench_duplicates": dups,
             "same_bench_duplicates": same_bench,
             "invalid_items": problems or [],
+            # Scorable but worth knowing: upstream quirks the loader normalised
+            # (duplicate option texts) or could not (a LitData gold that is not
+            # a verbatim span).
+            "notes": [{"id": it.id, "note": n} for it in items for n in it.meta.get("load_notes", [])],
             "items": {it.id: it.fingerprint for it in items}}

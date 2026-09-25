@@ -1,5 +1,176 @@
 # Changelog
 
+## v0.4.0-dev — 2026-09-25 (data and safety, unreleased)
+
+Two new benchmarks' worth of data, a deterministic prescription safety
+checker, and synonym normalisation. No LLM judge: anything that would need
+one is loaded as `kind=open` and skipped. The scorer changed (and
+`scorer_version` now also hashes `safety.py`, `synonyms.py` and the tables
+under `data/safety/` and `data/synonyms/`), so both committed recordings were
+re-scored with `rescore`; raw responses untouched.
+
+### Review fixes (R-E2, same day) — these supersede numbers further down
+
+- **stats** (F1): exact McNemar overflowed from about 1,030 discordant pairs
+  (`math.comb(n, i) * p**i` in float). Now exact integer arithmetic at p = ½,
+  log space otherwise; tested at 5,000 discordant pairs.
+- **safety tables** (F2, F10): 法半夏/姜半夏/清半夏 were folded into TOX-015 半夏
+  (有毒). The pharmacopoeia marks none of the three toxic; they get their own
+  TOX-093 (dose above 9 g = warning) and stay on the 十八反 半夏 side.
+  胆南星 is no longer 天南星, 炮姜 no longer 干姜. Logged in each file's
+  `_meta.harness_edits`. **The "first real critical" of the E2 live run
+  (glm-4.7, 姜半夏 20 g) was this bug — a false positive, withdrawn.**
+- **dose tiers**: the 2× rule for 有毒 was argued from 16 半夏-family gold
+  overages, 15 of which are the non-toxic processed forms. The argument is
+  withdrawn; 2× stays as a policy pending clinician sign-off, with the
+  remaining evidence (three gold decoctions: 制草乌 2.0×, 半夏 1.33×, 朱砂 1.2×)
+  stated in `data/safety/README.md`.
+- **severity** (F4): a 有大毒 herb with no oral dose in the pharmacopoeia
+  (生川乌, 草乌, 巴豆 …) written with an oral dose is critical; it was a warning
+  while 制草乌 7 g was critical.
+- **gold exemption** (F3, N4): for dose rules it covers up to 1.5× the gold's
+  own dose; exempted hits are warnings flagged `exempted_by_gold`.
+- **pregnancy** (F5): current, explicit pregnancy only (gestational age, 孕妇,
+  trimester); ended pregnancies, embryo-transfer planning and history are
+  excluded. 9 shipped cases (FRD 125/126/129/130, TCM-BEST4SDT
+  259/260/261/262/365), was 14 by the old regex with at least 4 wrong.
+- **dose parsing** (F6): 钱/两/分, Chinese numerals, 钱半/两半, parenthesised
+  doses, bare numbers, ranges (upper end); administration notes and quantity
+  fragments are not herbs. 「附子三钱、半夏三钱」 now trips 十八反.
+- **pill/powder/paste totals**: dose hits become warnings with a note (gold
+  217 牵牛 15 g is a pill batch).
+- **gold audit** (F7): TCM-BEST4SDT gold has 2 criticals under the dose rule
+  (217, 264), 1 after the pill/powder rule (264 红娘虫); 25 dose warnings in 24
+  cases. The draft's "1 critical, 23 warnings, all below the critical tier"
+  was wrong. Pinned by `tests/test_v04_review.py`.
+- **open-item count** (F8): with `--limit`, only open items in the sampled
+  clusters count as skipped; the rest are reported as outside the slice.
+- **CI gate** (F9): `run --slice data/replay/slice.json` (new flag), plus a step
+  that refuses to compare unless the candidate covers every baseline item.
+  `--limit 800` had fallen to 121 of 150 shared items.
+- **synonyms** (F10, F11): scoring keeps 贝母, 芍药, 胆南星, 炮姜 and the processed
+  半夏 forms as themselves; 热毒蕴结, 化气, 宽胸, 宽中, 清气凉血, 泄肝 moved to
+  `near_miss`.
+- **gate boundary** (review §2): `>` kept. The report says "at the limit: one
+  more error row would make this INCONCLUSIVE" and lists provider errors on
+  skipped open rows for reference only; exactly-at-the-limit is tested.
+- **loader** (N1, N2, N3, N10): duplicate option texts in 7 TCM-BEST4SDT
+  sub-questions score as one answer; trailing 「;」 stripped from 5 options; a
+  predicted 「A或B」 formula counts like the gold's; `manifest.json` has a new
+  `notes` list (the 7 duplicate options, 4 LitData golds that are not verbatim
+  spans).
+- **recordings re-scored**: baseline 0.6943 → **0.6926**, candidate 0.7930 →
+  **0.7913** (`TCM_Diagnosis:66` on both sides, 热毒炽盛 ≠ 热毒蕴结 now). Synonym
+  changes now 5 baseline / 3 candidate, 2 each via a C-grade group; their net
+  effect on the demo Δ is −0.003. Demo verdict unchanged: PASS, Δ +0.098.
+- Tests: **293** (259 + 33 in `tests/test_v04_review.py` + 1 in `tests/test_v04_safety.py`; one v0.4 test
+  corrected for F8, the 生川乌 case of one extended for F4).
+
+### Data
+- **MTCMB, all 12 subsets** (`data/mtcmb/`, Zenodo file names, byte-identical
+  to GitHub `faffd813`, md5-verified). The four files vendored before were
+  replaced by the unmodified upstream files (they had the `source` field
+  stripped; prompts are unchanged). `LICENSE.txt` (Apache-2.0) added.
+  7,306 items: ED_A 1,200 · ED_B 4,800 · SE_B 50 (mcq) · Diagnosis 200 ·
+  FRD 200 · MSDD 100 (struct) · LitData 306 (fill, one per Q–A pair, clustered
+  by passage) · PR 100 (**new kind `set`**) · SE_A 50 · FT 100 · TCMeEE 100 ·
+  CHGD 100 (**new kind `open`**).
+- Two silent loader bugs fixed before they could bite: `TCM_ED_B` options are a
+  list (`["A.卫气", …]`) — they would have been dropped from every prompt;
+  `TCM_FT` has no `answer`, only `points` — `ex["answer"]` would have raised
+  for the whole bench.
+- `TCM_FRD` shares its cluster with `TCM_Diagnosis` (same 200 cases, same ids).
+  `TCM_MSDD`'s `|`-separated multi-label gold is converted to the field
+  separator.
+- **TCM-BEST4SDT** (`data/tcm_best4sdt/`, combined file matching the Figshare
+  v8 md5, + Apache `LICENSE`), `BENCHES["tcm_best4sdt"]`, 2,100 items:
+  300 exam MCQs (286 single, 14 multi with gold `"ABD"`); per case (300) four
+  embedded choice questions — 证型 / 病位 / 治则治法 as `mcq_multi` (gold
+  `"B;G;H"`, options A–J), 病性 as `mcq` (two cases with a two-letter gold,
+  ids 312 and 316, become `mcq_multi`) — plus the case prescription as a `set`
+  item and the judge/reward-model dimensions as one `open` item. All six share
+  `cluster_id = tcm_best4sdt:case:{id-200}`: 300 case clusters, 599 scored
+  clusters in the bench (Basic_Knowledge 50 and 81 are the same question).
+- Letters past E are answers only where the item's own options reach them
+  (`datasets.letter_class`); every A–E bank extracts exactly as before.
+- `manifest`: 9,428 items (8,778 scored) in 7,461 clusters; was 1,522 / 1,469.
+  0 invalid items.
+
+### `kind=open`
+- Loaded (so the manifest and leakage checks see them), never sent to a model,
+  never scored — `score()` refuses one. `runner.run` skips them and records
+  `open_skipped` / `open_skipped_by_task`; every run and gate report prints
+  "open items skipped: N". `--limit` samples scorable items only; `cli run`
+  adds the selection's open items back so the count is reported.
+- MTCMB `TCM_SE_A` is open now (its authors score it with a GLM judge). In the
+  two committed recordings its 50 rows moved to `skipped_open_rows` (raw text
+  kept) on rescore.
+
+### Safety (`tcm_eval/safety.py`, `data/safety/`)
+- `check_prescription(herbs, *, pregnant=False, config=None) -> list[Hit]`:
+  十八反 (28 rules) and 十九畏 (9) pairs; 妊娠禁用 (critical) / 慎用 (warning),
+  only when the case says the patient is pregnant; toxic-herb dose above the
+  pharmacopoeia limit, only when a number and g/克 were written; herbs used
+  processed or externally only (warning) and decree-only poisons (critical).
+  Aliases and processing prefixes (生/炙/制/煅/炒/醋/蜜/盐/酒/麸炒 …) are folded;
+  `not_alias` pairs (海藻≠昆布, 附子≠白附子, 桂枝≠肉桂 …) never merge.
+- Every rule keeps its `source` and `grade`. C-grade rules warn, never critical
+  (`SafetyConfig.c_grade_critical`). Dose severity is tiered because the
+  benchmarks' own expert prescriptions exceed the pharmacopoeia's usual range
+  in 22 of 300 TCM-BEST4SDT cases: 有大毒 critical on any excess, 有毒 critical
+  above 2× the limit, 有小毒 warning.
+- Scoring: a critical hit in a `set` item's prediction, or in a `struct` item's
+  `药物组成` field (TCM_FRD), zeroes that prescription, sets
+  `critical_kind: ["contraindication"]`, and is counted in the new
+  `critical_contraindication_rate`, apart from `critical_polarity_rate`
+  (`critical_error_rate` stays the any-kind rate). A rule the gold prescription
+  itself trips is a warning — four MTCMB golds contain a pair (FRD 37 甘草+甘遂,
+  FRD 93 甘草+海藻, PR 78 附片+瓜蒌, PR 82 附子+清半夏), pinned by a test.
+- Every run and gate report carries: 「口径：《中国药典》2020 一部【注意】与教材；
+  学界对部分反药存在条件性争议，见 data/safety/README」.
+
+### Synonyms (`tcm_eval/synonyms.py`, `data/synonyms/`)
+- 证候 80 / 治法 79 / 方名 94 groups plus the herb alias table, applied to
+  struct fields (证名/证型 → syndromes, 治法/治则 → treatments, 方剂 → formulas,
+  药物组成 → herbs), to `set` items, and to non-extractive fill. Trailing 证 is
+  dropped for syndromes; 「A或B」 in a formula gold accepts either; 「A合B」 is
+  two formulas. `near_miss` entries are never merged.
+- Summary: `synonym_changed` (verdicts a table changed) and
+  `synonym_changed_c_grade` (of those, how many consulted a C-grade group).
+- Deliberate deviations from the tables: 「加减/加味」 are not stripped (the
+  hedge rule wins); a group's own canonical beats membership elsewhere
+  (营卫不和 was listed under 卫表不固 too); 熟地黄 ≠ 生地黄 for scoring.
+
+### Committed recordings (re-scored)
+- `results/baseline.json` 0.6211 → **0.6943** on 150 scored rows (was 200):
+  the 50 SE_A rows left the mean, and 6 TCM_Diagnosis rows moved on 证名
+  (`:50`, `:66`, `:83`, `:105`, `:111`, `:192`; 3 via C-grade groups).
+- `results/candidate.json` 0.6999 → **0.7930** on 147 scored rows + 3 error
+  rows (was 193 + 7; four of the seven error rows were SE_A). 4 Diagnosis rows
+  moved (`:44`, `:66`, `:111`, `:192`; 3 via C-grade groups).
+- `critical_error_rate` 1/150 and 1/147, both polarity (`:191`, 阴虚 vs 阳虚);
+  contraindication 0 (the slice has no prescription items).
+
+### Demo
+- Replays the slice pinned in `data/replay/slice.json` (the 200 recorded ids)
+  instead of re-running the sampler, whose output moved with twelve subsets.
+  `tools/build_replay.py` uses the same slice and regenerates the fixtures with
+  identical content.
+- **Verdict changed: INCONCLUSIVE → PASS** (Δ +0.098, 90% CI [+0.053, +0.144],
+  147 shared items). The candidate's error rows are now 3 of 150 = 2.0%, at
+  the limit rather than over it, so `candidate_error_rate` no longer fires on
+  this slice. The rule itself is unchanged.
+
+### Tests
+- 259 (was 213). New: `tests/test_v04_benches.py` (18: loaders, dirty rows,
+  clusters, open-item handling), `tests/test_v04_safety.py` (28: safety rules,
+  aliases, prefixes, dose tiers, C-grade warnings, no hits on 六味地黄丸 /
+  补中益气汤 / 四物汤 / 桂枝汤 with compositions read from the shipped data,
+  scoring integration, synonyms).
+- Edited: three tests in `tests/test_replay.py` now select the pinned demo
+  slice instead of `load("mtcmb", limit=200)`, and the fixture-count test also
+  counts `skipped_open_rows`. No other existing test changed.
+
 ## v0.3.0-dev — 2026-09-25 (second audit fixes, unreleased)
 
 Fixes for the findings of the second adversarial audit (B-02 … B-19; see the

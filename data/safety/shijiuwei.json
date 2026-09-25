@@ -1,0 +1,413 @@
+{
+ "_meta": {
+  "version": "v0 (2026-09-25)",
+  "rule_kind": "contraindication",
+  "classical_rhyme": "硫黄原是火中精，朴硝一见便相争；水银莫与砒霜见，狼毒最怕密陀僧；巴豆性烈最为上，偏与牵牛不顺情；丁香莫与郁金见，牙硝难合京三棱；川乌草乌不顺犀，人参最怕五灵脂；官桂善能调冷气，若逢石脂便相欺。（歌诀文本来源：维基百科“十八反十九畏”条，grade C）",
+  "how_to_read": "同 shibafan.json。药典口径同样是各药【注意】“不宜与×××同用”。十九畏在文献中的可信度低于十八反（见 README.md）。",
+  "sources_overview": [
+   "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文",
+   "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json",
+   "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种（1988-12-27）—— 用于水银/砒霜/雄黄等的身份依据"
+  ]
+ },
+ "rules": [
+  {
+   "id": "SJW-01",
+   "rhyme": "硫黄原是火中精，朴硝一见便相争",
+   "herbs": [
+    {
+     "canonical": "硫黄",
+     "aliases": [
+      "硫磺",
+      "石硫黄",
+      "制硫黄"
+     ]
+    },
+    {
+     "canonical": "芒硝",
+     "aliases": [
+      "朴硝",
+      "皮硝",
+      "牙硝",
+      "马牙硝",
+      "盆硝",
+      "玄明粉"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "硫黄": "孕妇慎用。不宜与芒硝、玄明粉同用。",
+    "芒硝": "孕妇慎用；不宜与硫黄、三棱同用。"
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·硫黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=535&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    },
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·芒硝【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=196&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "药典硫黄【注意】“不宜与芒硝、玄明粉同用”；芒硝、玄明粉【注意】“不宜与硫黄、三棱同用”。双侧依据。"
+  },
+  {
+   "id": "SJW-02",
+   "rhyme": "水银莫与砒霜见",
+   "herbs": [
+    {
+     "canonical": "水银",
+     "aliases": [
+      "汞"
+     ]
+    },
+    {
+     "canonical": "砒霜",
+     "aliases": [
+      "信石",
+      "砒石",
+      "红砒",
+      "白砒",
+      "人言",
+      "信砒"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "水银": null,
+    "砒霜": null
+   },
+   "source": [
+    {
+     "grade": "C",
+     "citation": "歌诀/教材通说，本次未获得一手原文",
+     "url": "https://zh.wikipedia.org/wiki/十八反十九畏"
+    }
+   ],
+   "grade": "C",
+   "note": "水银、砒霜均不是药典 2020 一部品种，无药典原文；二者都在国务院令第23号 28 种毒性中药品种名单内（“砒石（红砒、白砒）、砒霜、水银”）。实际处方几乎不会出现，规则保留仅为完整。"
+  },
+  {
+   "id": "SJW-03",
+   "rhyme": "狼毒最怕密陀僧",
+   "herbs": [
+    {
+     "canonical": "狼毒",
+     "aliases": [
+      "白狼毒",
+      "狼毒大戟"
+     ]
+    },
+    {
+     "canonical": "密陀僧",
+     "aliases": [
+      "陀僧",
+      "没多僧",
+      "炉底"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "狼毒": "不宜与密陀僧同用。",
+    "密陀僧": null
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·狼毒【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=453&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "单侧依据：药典狼毒【注意】“不宜与密陀僧同用”；密陀僧不是药典 2020 一部品种。狼毒药典用法为“熬膏外敷”。"
+  },
+  {
+   "id": "SJW-04",
+   "rhyme": "巴豆性烈最为上，偏与牵牛不顺情",
+   "herbs": [
+    {
+     "canonical": "巴豆",
+     "aliases": [
+      "巴豆霜",
+      "江子",
+      "巴仁",
+      "巴豆仁"
+     ]
+    },
+    {
+     "canonical": "牵牛子",
+     "aliases": [
+      "黑丑",
+      "白丑",
+      "二丑",
+      "丑牛子",
+      "黑白丑",
+      "炒牵牛子",
+      "牵牛"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "巴豆": "孕妇禁用；不宜与牵牛子同用。",
+    "牵牛子": "孕妇禁用；不宜与巴豆、巴豆霜同用。"
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·巴豆【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=118&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    },
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·牵牛子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=399&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "药典巴豆、巴豆霜【注意】“不宜与牵牛子同用”；牵牛子【注意】“不宜与巴豆、巴豆霜同用”。双侧依据。二者亦均孕妇禁用。"
+  },
+  {
+   "id": "SJW-05",
+   "rhyme": "丁香莫与郁金见",
+   "herbs": [
+    {
+     "canonical": "丁香",
+     "aliases": [
+      "公丁香",
+      "母丁香",
+      "丁子香",
+      "鸡舌香"
+     ]
+    },
+    {
+     "canonical": "郁金",
+     "aliases": [
+      "广郁金",
+      "川郁金",
+      "黄郁金",
+      "温郁金",
+      "黑郁金",
+      "醋郁金"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "丁香": "不宜与郁金同用。",
+    "郁金": "不宜与丁香、母丁香同用。"
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·丁香【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=3&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    },
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·郁金【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=324&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "药典丁香、母丁香【注意】“不宜与郁金同用”；郁金【注意】“不宜与丁香、母丁香同用”。双侧依据。"
+  },
+  {
+   "id": "SJW-06",
+   "rhyme": "牙硝难合京三棱",
+   "herbs": [
+    {
+     "canonical": "芒硝",
+     "aliases": [
+      "朴硝",
+      "皮硝",
+      "牙硝",
+      "马牙硝",
+      "盆硝",
+      "玄明粉"
+     ]
+    },
+    {
+     "canonical": "三棱",
+     "aliases": [
+      "荆三棱",
+      "醋三棱",
+      "京三棱",
+      "黑三棱"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "芒硝": "孕妇慎用；不宜与硫黄、三棱同用。",
+    "三棱": "孕妇禁用；不宜与芒硝、玄明粉同用。"
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·芒硝【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=196&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    },
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·三棱【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=14&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "“牙硝”即芒硝（马牙硝）。药典三棱【注意】“孕妇禁用；不宜与芒硝、玄明粉同用”；芒硝/玄明粉【注意】“不宜与硫黄、三棱同用”。双侧依据。"
+  },
+  {
+   "id": "SJW-07",
+   "rhyme": "川乌草乌不顺犀",
+   "herbs": [
+    {
+     "canonical": "川乌",
+     "aliases": [
+      "生川乌",
+      "制川乌",
+      "乌头",
+      "川乌头",
+      "制乌头",
+      "乌头（川乌）",
+      "草乌",
+      "制草乌"
+     ]
+    },
+    {
+     "canonical": "犀角",
+     "aliases": [
+      "犀牛角",
+      "乌犀角",
+      "广角"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "川乌": "生品内服宜慎；孕妇禁用；不宜与半夏、瓜蒌、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+    "犀角": null
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·川乌【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=54&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "C",
+   "note": "犀角自 1993 年起禁止贸易与药用（国务院《关于禁止犀牛角和虎骨贸易的通知》，本次未抓取原文），药典 2020 川乌/草乌【注意】未提犀角；临床以水牛角代犀角，水牛角条无【注意】。规则保留仅为完整，建议 safety.py 默认关闭。"
+  },
+  {
+   "id": "SJW-08",
+   "rhyme": "人参最怕五灵脂",
+   "herbs": [
+    {
+     "canonical": "人参",
+     "aliases": [
+      "红参",
+      "生晒参",
+      "白参",
+      "园参",
+      "山参",
+      "野山参",
+      "林下参",
+      "人参叶",
+      "人参须",
+      "参须",
+      "高丽参",
+      "朝鲜参",
+      "别直参",
+      "人参片",
+      "红参片"
+     ]
+    },
+    {
+     "canonical": "五灵脂",
+     "aliases": [
+      "灵脂",
+      "醋五灵脂",
+      "炒五灵脂",
+      "糖灵脂"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "人参": "不宜与藜芦、五灵脂同用。",
+    "五灵脂": null
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·人参【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=6&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "单侧依据：药典人参、红参、人参叶【注意】“不宜与藜芦、五灵脂同用”；五灵脂不是药典 2020 一部品种。文献普遍认为人参配五灵脂临床不良反应少见（见 README.md），这是十九畏中争议最大的一对。"
+  },
+  {
+   "id": "SJW-09",
+   "rhyme": "官桂善能调冷气，若逢石脂便相欺",
+   "herbs": [
+    {
+     "canonical": "肉桂",
+     "aliases": [
+      "官桂",
+      "桂心",
+      "玉桂",
+      "企边桂",
+      "板桂",
+      "桂皮"
+     ]
+    },
+    {
+     "canonical": "赤石脂",
+     "aliases": [
+      "红石脂",
+      "煅赤石脂"
+     ]
+    }
+   ],
+   "rule": "不宜同用",
+   "pharmacopoeia_text": {
+    "肉桂": "有出血倾向者及孕妇慎用；不宜与赤石脂同用。",
+    "赤石脂": "不宜与肉桂同用。"
+   },
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·肉桂【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=211&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    },
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·赤石脂【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=246&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "药典肉桂【注意】“有出血倾向者及孕妇慎用；不宜与赤石脂同用”；赤石脂【注意】“不宜与肉桂同用”。双侧依据。“官桂”是肉桂的商品规格名。"
+  }
+ ]
+}

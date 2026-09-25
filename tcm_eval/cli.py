@@ -93,6 +93,9 @@ def _main(argv: list[str] | None = None) -> int:
     r.add_argument("--bench", default="tcmbench-demo", choices=[*datasets.BENCHES, "all"])
     r.add_argument("--tasks", nargs="*")
     r.add_argument("--limit", type=int)
+    r.add_argument("--slice", help="run exactly the ids listed in this JSON file ({\"ids\": [...]}), "
+                                   "e.g. data/replay/slice.json — what the CI gate uses so its sample always "
+                                   "contains every item of the committed baseline")
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--shuffle-options", action="store_true",
                    help="robustness probe: permute MCQ options and remap the gold letter")
@@ -162,9 +165,13 @@ def _main(argv: list[str] | None = None) -> int:
         # statistics. Cache off, because replay *is* the cache and a hit would
         # hide whether the fixture actually covers the slice. Output goes to a
         # temp directory: a demo should not leave files in the repo's results/.
-        items = datasets.load("mtcmb", None, a.limit, 0, False)
-        print(f"offline demo · {len(items)} MTCMB items · replaying two recorded runs "
-              f"(glm-4.5-air → glm-4.7)\n", file=sys.stderr)
+        # The recorded slice, by id (data/replay/slice.json). Re-running the
+        # sampler would pick different items now that all twelve MTCMB subsets
+        # are vendored, and the recordings only cover the original 200.
+        items = datasets.demo_slice()[:a.limit] if a.limit else datasets.demo_slice()
+        n_open = sum(1 for it in items if it.kind == "open")
+        print(f"offline demo · {len(items)} MTCMB items ({n_open} kind=open, skipped) · replaying "
+              f"two recorded runs (glm-4.5-air → glm-4.7)\n", file=sys.stderr)
         ctx = (contextlib.nullcontext(tempfile.mkdtemp(prefix="tcm-eval-demo-")) if a.keep
                else tempfile.TemporaryDirectory(prefix="tcm-eval-demo-"))
         with ctx as tmpdir:
@@ -182,7 +189,7 @@ def _main(argv: list[str] | None = None) -> int:
         print(f"\nexit {EXIT[verdict]} ({verdict}). {errs} candidate items are error rows: "
               f"that run really did hit {errs} provider failures, and they are excluded from "
               f"every mean rather than scored as zero"
-              + (f" — but {errs}/{len(items)} is over the {report.MAX_ERROR_RATE:.0%} limit, so "
+              + (f" — but {errs}/{len(items) - n_open} is over the {report.MAX_ERROR_RATE:.0%} limit, so "
                  f"the gate refuses to call the survivors a fair sample "
                  f"(reason codes: {', '.join(res['reasons'])})." if res["reasons"] else ".")
               + (f"\nrun files kept in: {tmpdir}" if a.keep else ""), file=sys.stderr)
@@ -194,20 +201,42 @@ def _main(argv: list[str] | None = None) -> int:
             tasks: dict[str, int] = {}
             for it in items:
                 tasks[it.task] = tasks.get(it.task, 0) + 1
+            kinds: dict[str, set[str]] = {}
+            for it in items:
+                kinds.setdefault(it.task, set()).add(it.kind)
             print(f"{name}: {len(items)} items, {len({i.cluster for i in items})} clusters")
             for t, n in tasks.items():
-                print(f"   {t:16s} {n}")
+                print(f"   {t:18s} {n:5d}  {'/'.join(sorted(kinds[t]))}")
         return 0
 
     if a.cmd == "run":
-        items = datasets.load(a.bench, a.tasks, a.limit, a.seed, a.shuffle_options)
-        if not items:
-            sys.exit("no items selected")
+        open_outside = 0
+        if a.slice:
+            ids = json.loads(Path(a.slice).read_text(encoding="utf-8"))["ids"]
+            by_id = {it.id: it for it in datasets.load(a.bench, a.tasks, None, a.seed, a.shuffle_options)}
+            missing = [i for i in ids if i not in by_id]
+            if missing:
+                sys.exit(f"--slice: {len(missing)} ids not in bench {a.bench}, e.g. {missing[:3]}")
+            items = [by_id[i] for i in ids]
+        else:
+            items = datasets.load(a.bench, a.tasks, a.limit, a.seed, a.shuffle_options)
+        if a.limit and not a.slice:
+            # A slice samples only scorable items. Open items that belong to a
+            # sampled cluster (a TCM-BEST4SDT case's SDT_open) go back in so the
+            # run can say how much *of this slice* was not scored; the rest of
+            # the selection's open items are counted separately, not as skipped.
+            picked = {it.cluster for it in items}
+            opened = [it for it in datasets.load(a.bench, a.tasks) if it.kind == "open"]
+            items += [it for it in opened if it.cluster in picked]
+            open_outside = sum(1 for it in opened if it.cluster not in picked)
+        if not any(it.kind != "open" for it in items):
+            sys.exit("no scorable items selected")
         prov = get_provider(a.provider, a.model)
-        print(f"{len(items)} items → {prov.tag}", file=sys.stderr)
+        print(f"{sum(it.kind != 'open' for it in items)} items → {prov.tag} "
+              f"({sum(it.kind == 'open' for it in items)} open items skipped)", file=sys.stderr)
         try:
             out = run(items, prov, run_id=a.run_id, workers=a.workers, use_cache=not a.no_cache,
-                      label=a.label, forcing=a.forcing)
+                      label=a.label, forcing=a.forcing, open_outside_slice=open_outside)
         except RunAborted as e:
             print(f"ERROR: {e}", file=sys.stderr)
             md = report.run_markdown(e.path)

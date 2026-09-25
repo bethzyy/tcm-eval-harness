@@ -1,0 +1,2971 @@
+{
+ "_meta": {
+  "version": "v0 (2026-09-25)",
+  "rule_kind": "dose_limit (超过 high_g 视为 dose_exceeded；生品/外用另判)",
+  "how_to_read": "每条给出药典【性味与归经】里的毒性等级（有大毒/有毒/有小毒）、【用法与用量】原文、机械解析出的第一段内服剂量上限 high_g（单位 g/日，汤剂或丸散按原文），以及【注意】。解析只取第一个“a～bg”区间；含“外用适量”“研末”“每次”等复杂写法时请以原文为准（parse.matched 显示到底取了哪段）。",
+  "coverage": "药典 2020 一部“药材和饮片”正文中【性味与归经】含“毒”字的全部品种（机械提取），外加 国务院令第23号 28 种毒性中药品种的对应关系（decree_1988）。",
+  "edition_note": "任务要求 2025 版或 2020 版；本次抓到的镜像是 2020 年版。2025 年版（2025-10-01 施行）的剂量修订未能核对，凡与 2025 版不一致处以 2025 版为准。",
+  "sources_overview": [
+   "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文",
+   "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json",
+   "国务院令第23号《医疗用毒性药品管理办法》（1988-12-27）附：毒性中药品种 28 种 —— 齐鲁工业大学转载页 https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm （grade A，转载页“生马前子”系笔误，应为生马钱子）；好大夫在线转述 https://www.haodf.com/neirong/wenzhang/8049754301.html （grade C）"
+  ],
+  "harness_edits": [
+   "v0.4 review (R-E2, 2026-09-25): TOX-015 半夏 aliases reduced to 生半夏; new TOX-093 for 法半夏/姜半夏/清半夏 (pharmacopoeia 2020 does not mark them toxic); 胆南星/胆星 removed from TOX-025 天南星 (a separate, non-toxic monograph)."
+  ]
+ },
+ "rules": [
+  {
+   "id": "TOX-001",
+   "herbs": [
+    {
+     "canonical": "丁公藤",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～6g，用于配制酒剂，内服或外搽。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": "本品有强烈的发汗作用，虚弱者慎用；孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·丁公藤",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=2&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-002",
+   "herbs": [
+    {
+     "canonical": "三颗针",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "9～15g。",
+   "parse": {
+    "low_g": 9.0,
+    "high_g": 15.0,
+    "matched": "9～15g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·三颗针",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=15&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-003",
+   "herbs": [
+    {
+     "canonical": "两头尖",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "1～3g。外用适量。",
+   "parse": {
+    "low_g": 1.0,
+    "high_g": 3.0,
+    "matched": "1～3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·两头尖",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=264&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-004",
+   "herbs": [
+    {
+     "canonical": "两面针",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "5～10g。外用适量，研末调敷或煎水洗患处。",
+   "parse": {
+    "low_g": 5.0,
+    "high_g": 10.0,
+    "matched": "5～10g"
+   },
+   "route_note": "",
+   "caution_text": "不能过量服用；忌与酸味食物同服。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·两面针",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=265&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-005",
+   "herbs": [
+    {
+     "canonical": "九里香",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "6～12g。",
+   "parse": {
+    "low_g": 6.0,
+    "high_g": 12.0,
+    "matched": "6～12g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·九里香",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=9&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-006",
+   "herbs": [
+    {
+     "canonical": "京大戟",
+     "aliases": [
+      "大戟",
+      "醋大戟",
+      "醋京大戟"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "1.5～3g。入丸散服，每次1g；内服醋制用。外用适量，生用。",
+   "parse": {
+    "low_g": 1.5,
+    "high_g": 3.0,
+    "matched": "1.5～3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用；不宜与甘草同用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·京大戟",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=351&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-007",
+   "herbs": [
+    {
+     "canonical": "仙茅",
+     "aliases": [
+      "独茅根"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～10g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 10.0,
+    "matched": "3～10g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·仙茅",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=151&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-008",
+   "herbs": [
+    {
+     "canonical": "全蝎",
+     "aliases": [
+      "全虫",
+      "蝎子",
+      "蝎尾",
+      "全蝎粉"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～6g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·全蝎",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=222&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-009",
+   "herbs": [
+    {
+     "canonical": "制天南星",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～9g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·制天南星",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=84&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-010",
+   "herbs": [
+    {
+     "canonical": "制川乌",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "1.5～3g，先煎、久煎。",
+   "parse": {
+    "low_g": 1.5,
+    "high_g": 3.0,
+    "matched": "1.5～3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用；不宜与半夏、瓜萎、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·制川乌",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=55&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-011",
+   "herbs": [
+    {
+     "canonical": "制草乌",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "1.5～3g，宜先煎、久煎。",
+   "parse": {
+    "low_g": 1.5,
+    "high_g": 3.0,
+    "matched": "1.5～3g"
+   },
+   "route_note": "",
+   "caution_text": "【贮藏】 同制川乌。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·制草乌",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=371&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-012",
+   "herbs": [
+    {
+     "canonical": "北豆根",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～9g，",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·北豆根",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=147&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-013",
+   "herbs": [
+    {
+     "canonical": "千金子",
+     "aliases": [
+      "续随子",
+      "千金子霜",
+      "菩萨豆"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "1～2g，去壳，去油用，多入丸散服。外用适量，捣烂敷患处。",
+   "parse": {
+    "low_g": 1.0,
+    "high_g": 2.0,
+    "matched": "1～2g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用。以免中毒。",
+   "decree_1988": "生千金子",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·千金子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=48&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-014",
+   "herbs": [
+    {
+     "canonical": "千金子霜",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.5～lg，多入丸散服。外用适量。",
+   "parse": {
+    "low_g": 0.5,
+    "high_g": 1.0,
+    "matched": "0.5～1g"
+   },
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": "孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·千金子霜",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=49&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-015",
+   "herbs": [
+    {
+     "canonical": "半夏",
+     "aliases": [
+      "生半夏"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "内服一般炮制后使用，3～9g。外用适量，磨汁涂或研末以酒调敷患处。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": "不宜与川乌、制川乌、草乌、制草乌、附子同用；生品内服宜慎。",
+   "decree_1988": "生半夏",
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·半夏",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=181&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": "只指半夏（生品）。法半夏、姜半夏、清半夏是药典单列的炮制品，【性味与归经】均为“辛，温”，不标有毒，见 TOX-093。"
+  },
+  {
+   "id": "TOX-016",
+   "herbs": [
+    {
+     "canonical": "华山参",
+     "aliases": [
+      "秦参",
+      "华参"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.1～0.2g。",
+   "parse": {
+    "low_g": 0.1,
+    "high_g": 0.2,
+    "matched": "0.1～0.2g"
+   },
+   "route_note": "",
+   "caution_text": "不宜多服，以免中毒；青光眼患者禁服；孕妇及前列腺重度肥大者慎用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·华山参",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=217&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-017",
+   "herbs": [
+    {
+     "canonical": "南鹤虱",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～9g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·南鹤虱",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=386&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-018",
+   "herbs": [
+    {
+     "canonical": "吴茱萸",
+     "aliases": [
+      "吴萸",
+      "制吴茱萸",
+      "淡吴萸"
+     ]
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "2～5g。外用适量。",
+   "parse": {
+    "low_g": 2.0,
+    "high_g": 5.0,
+    "matched": "2～5g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·吴茱萸",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=268&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-019",
+   "herbs": [
+    {
+     "canonical": "商陆",
+     "aliases": [
+      "醋商陆",
+      "章柳根",
+      "见肿消"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～9g。外用适量，煎汤熏洗。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·商陆",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=516&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-020",
+   "herbs": [
+    {
+     "canonical": "土荆皮",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "外用适量，醋或酒浸涂擦，或研末调涂患处。",
+   "parse": null,
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·土荆皮",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=21&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-021",
+   "herbs": [
+    {
+     "canonical": "土鳖虫（䗪虫）",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～10g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 10.0,
+    "matched": "3～10g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·土鳖虫（䗪虫）",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=23&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-022",
+   "herbs": [
+    {
+     "canonical": "地枫皮",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "6～9g。",
+   "parse": {
+    "low_g": 6.0,
+    "high_g": 9.0,
+    "matched": "6～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·地枫皮",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=189&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-023",
+   "herbs": [
+    {
+     "canonical": "大皂角",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "1～1.5g，多入丸散用。外用适量，研末吹鼻取嚏或研末调敷患处。",
+   "parse": {
+    "low_g": 1.0,
+    "high_g": 1.5,
+    "matched": "1～1.5g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇及咯血、吐血患者忌服。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·大皂角",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=27&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-024",
+   "herbs": [
+    {
+     "canonical": "天仙子",
+     "aliases": [
+      "莨菪子",
+      "莨菪",
+      "山烟"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "0.06～0.6g。",
+   "parse": {
+    "low_g": 0.06,
+    "high_g": 0.6,
+    "matched": "0.06～0.6g"
+   },
+   "route_note": "",
+   "caution_text": "心脏病、心动过速、青光眼患者及孕妇禁用。",
+   "decree_1988": "生天仙子",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·天仙子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=78&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-025",
+   "herbs": [
+    {
+     "canonical": "天南星",
+     "aliases": [
+      "制天南星",
+      "制南星",
+      "生南星",
+      "生天南星",
+      "南星"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "外用生品适量，研末以醋或酒调敷患处。",
+   "parse": null,
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": "孕妇慎用；生品内服宜慎。",
+   "decree_1988": "生南星",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·天南星",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=83&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": " 胆南星为药典单列品种（苦、微辛，凉；3～6g；无【注意】），不是本条。"
+  },
+  {
+   "id": "TOX-026",
+   "herbs": [
+    {
+     "canonical": "小叶莲",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～9g，多入丸散服。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·小叶莲",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=64&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-027",
+   "herbs": [
+    {
+     "canonical": "山豆根",
+     "aliases": [
+      "广豆根",
+      "南豆根"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～6g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·山豆根",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=37&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-028",
+   "herbs": [
+    {
+     "canonical": "川乌",
+     "aliases": [
+      "生川乌",
+      "制川乌",
+      "乌头",
+      "川乌头",
+      "制乌头",
+      "乌头（川乌）"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "一般炮制后用。",
+   "parse": null,
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": "生品内服宜慎；孕妇禁用；不宜与半夏、瓜蒌、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "decree_1988": "生川乌",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·川乌",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=54&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-029",
+   "herbs": [
+    {
+     "canonical": "川楝子",
+     "aliases": [
+      "金铃子",
+      "楝实",
+      "炒川楝子"
+     ]
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "5～10g。外用适量，研末调涂。",
+   "parse": {
+    "low_g": 5.0,
+    "high_g": 10.0,
+    "matched": "5～10g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·川楝子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=58&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-030",
+   "herbs": [
+    {
+     "canonical": "巴豆",
+     "aliases": [
+      "巴豆霜",
+      "江子",
+      "巴仁",
+      "巴豆仁"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "外用适量，研末涂患处，或捣烂以纱布包擦患处。",
+   "parse": null,
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": "孕妇禁用；不宜与牵牛子同用。",
+   "decree_1988": "生巴豆",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·巴豆",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=118&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-031",
+   "herbs": [
+    {
+     "canonical": "巴豆霜",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "0.1～0.3g，多入丸散用。外用适量。",
+   "parse": {
+    "low_g": 0.1,
+    "high_g": 0.3,
+    "matched": "0.1～0.3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用；不宜与牵牛子同用。",
+   "decree_1988": null,
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·巴豆霜",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=119&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-032",
+   "herbs": [
+    {
+     "canonical": "干漆",
+     "aliases": [
+      "漆渣",
+      "黑漆"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "2～5g。",
+   "parse": {
+    "low_g": 2.0,
+    "high_g": 5.0,
+    "matched": "2～5g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇及对漆过敏者禁用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·干漆",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=18&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-033",
+   "herbs": [
+    {
+     "canonical": "急性子",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～5g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 5.0,
+    "matched": "3～5g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·急性子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=418&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-034",
+   "herbs": [
+    {
+     "canonical": "斑蝥",
+     "aliases": [
+      "米斑蝥",
+      "斑猫",
+      "斑蚝"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "0.03～0.06g，炮制后多入丸散用。外用适量，研末或浸酒醋，或制油膏涂敷患处，不宜大面积用。",
+   "parse": {
+    "low_g": 0.03,
+    "high_g": 0.06,
+    "matched": "0.03～0.06g"
+   },
+   "route_note": "",
+   "caution_text": "本品有大毒，内服慎用；孕妇禁用。",
+   "decree_1988": "斑蝥",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·斑蝥",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=528&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-035",
+   "herbs": [
+    {
+     "canonical": "木鳖子",
+     "aliases": [
+      "木鳖",
+      "木鳖子霜"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.9～1.2g。外用适量，研末，用油或醋调涂患处。",
+   "parse": {
+    "low_g": 0.9,
+    "high_g": 1.2,
+    "matched": "0.9～1.2g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·木鳖子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=96&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-036",
+   "herbs": [
+    {
+     "canonical": "朱砂",
+     "aliases": [
+      "辰砂",
+      "丹砂",
+      "朱砂粉",
+      "赤丹",
+      "汞沙"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.1～0.5g，多入丸散服，不宜入煎剂。外用适量。",
+   "parse": {
+    "low_g": 0.1,
+    "high_g": 0.5,
+    "matched": "0.1～0.5g"
+   },
+   "route_note": "",
+   "caution_text": "本品有毒，不宜大量服用，也不宜少量久服；孕妇及肝肾功能不全者禁用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·朱砂",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=212&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-037",
+   "herbs": [
+    {
+     "canonical": "榼藤子",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "10～15g。",
+   "parse": {
+    "low_g": 10.0,
+    "high_g": 15.0,
+    "matched": "10～15g"
+   },
+   "route_note": "",
+   "caution_text": "不宜生用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·榼藤子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=582&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-038",
+   "herbs": [
+    {
+     "canonical": "水蛭",
+     "aliases": [
+      "蚂蟥",
+      "马蟥",
+      "烫水蛭",
+      "水蛭粉"
+     ]
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "l～3g。",
+   "parse": {
+    "low_g": 1.0,
+    "high_g": 3.0,
+    "matched": "1～3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·水蛭",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=124&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-039",
+   "herbs": [
+    {
+     "canonical": "洋金花",
+     "aliases": [
+      "曼陀罗花",
+      "曼陀罗",
+      "闹羊花（误）",
+      "风茄花",
+      "山茄花"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.3～0.6g，宜入丸散；亦可作卷烟分次燃吸（一日量不超过1.5g）。外用适量。",
+   "parse": {
+    "low_g": 0.3,
+    "high_g": 0.6,
+    "matched": "0.3～0.6g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇、外感及痰热咳喘、青光眼、高血压及心动过速患者禁用。",
+   "decree_1988": "洋金花",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·洋金花",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=423&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-040",
+   "herbs": [
+    {
+     "canonical": "牵牛子",
+     "aliases": [
+      "黑丑",
+      "白丑",
+      "二丑",
+      "丑牛子",
+      "黑白丑",
+      "炒牵牛子",
+      "牵牛"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～6g。入丸散服，每次1.5～3g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用；不宜与巴豆、巴豆霜同用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·牵牛子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=399&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-041",
+   "herbs": [
+    {
+     "canonical": "狼毒",
+     "aliases": [
+      "白狼毒",
+      "狼毒大戟"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "熬膏外敷。",
+   "parse": null,
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": "不宜与密陀僧同用。",
+   "decree_1988": "生狼毒",
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·狼毒",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=453&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-042",
+   "herbs": [
+    {
+     "canonical": "猪牙皂",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "1～1.5g，多入丸散用。外用适量，研末吹鼻取嚏或研末调敷患处。",
+   "parse": {
+    "low_g": 1.0,
+    "high_g": 1.5,
+    "matched": "1～1.5g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇及咯血、吐血患者禁用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·猪牙皂",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=505&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-043",
+   "herbs": [
+    {
+     "canonical": "甘遂",
+     "aliases": [
+      "醋甘遂",
+      "制甘遂",
+      "生甘遂"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.5～1.5g，炮制后多入丸散用。外用适量，生用。",
+   "parse": {
+    "low_g": 0.5,
+    "high_g": 1.5,
+    "matched": "0.5～1.5g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用；不宜与甘草同用。",
+   "decree_1988": "生甘遂",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·甘遂",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=130&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-044",
+   "herbs": [
+    {
+     "canonical": "白屈菜",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "9～18g。",
+   "parse": {
+    "low_g": 9.0,
+    "high_g": 18.0,
+    "matched": "9～18g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·白屈菜",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=162&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-045",
+   "herbs": [
+    {
+     "canonical": "白果",
+     "aliases": [
+      "银杏",
+      "银杏果",
+      "白果仁",
+      "炒白果"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "5～10g。",
+   "parse": {
+    "low_g": 5.0,
+    "high_g": 10.0,
+    "matched": "5～10g"
+   },
+   "route_note": "",
+   "caution_text": "生食有毒。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·白果",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=161&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-046",
+   "herbs": [
+    {
+     "canonical": "白附子",
+     "aliases": [
+      "制白附子",
+      "禹白附",
+      "关白附"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～6g。一般炮制后用，外用生品适量捣烂，熬膏或研末以酒调敷患处。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用；生品内服宜慎。",
+   "decree_1988": "生白附子",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·白附子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=158&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-047",
+   "herbs": [
+    {
+     "canonical": "硫黄",
+     "aliases": [
+      "硫磺",
+      "石硫黄",
+      "制硫黄"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "外用适量，研末油调涂敷患处。内服1.5～3g，炮制后入丸散服。",
+   "parse": {
+    "low_g": 1.5,
+    "high_g": 3.0,
+    "matched": "1.5～3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。不宜与芒硝、玄明粉同用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·硫黄",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=535&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-048",
+   "herbs": [
+    {
+     "canonical": "紫萁贯众",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "5～9g。",
+   "parse": {
+    "low_g": 5.0,
+    "high_g": 9.0,
+    "matched": "5～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·紫萁贯众",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=545&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-049",
+   "herbs": [
+    {
+     "canonical": "红大戟",
+     "aliases": [
+      "红芽大戟",
+      "醋红大戟"
+     ]
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "1.5～3g，入丸散服，每次1g；内服醋制用。外用适量，生用。",
+   "parse": {
+    "low_g": 1.5,
+    "high_g": 3.0,
+    "matched": "1.5～3g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·红大戟",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=233&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-050",
+   "herbs": [
+    {
+     "canonical": "红粉",
+     "aliases": [
+      "红升丹",
+      "升药",
+      "红升",
+      "三仙丹"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "外用适量，研极细粉单用或与其他药味 配成散剂或制成药捻。",
+   "parse": null,
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": "本品有毒，只可外用，不可内服；外用亦不宜久用；孕妇禁用。",
+   "decree_1988": "红粉",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·红粉",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=240&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-051",
+   "herbs": [
+    {
+     "canonical": "绵马贯众",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "4.5～9g。",
+   "parse": {
+    "low_g": 4.5,
+    "high_g": 9.0,
+    "matched": "4.5～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·绵马贯众",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=525&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-052",
+   "herbs": [
+    {
+     "canonical": "绵马贯众炭",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "5～10g。",
+   "parse": {
+    "low_g": 5.0,
+    "high_g": 10.0,
+    "matched": "5～10g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·绵马贯众炭",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=526&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-053",
+   "herbs": [
+    {
+     "canonical": "罂粟壳",
+     "aliases": [
+      "米壳",
+      "御米壳",
+      "粟壳",
+      "蜜罂粟壳"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～6g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": "本品易成瘾，不宜常服；孕妇及儿童禁用；运动员慎用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·罂粟壳",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=590&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-054",
+   "herbs": [
+    {
+     "canonical": "翼首草",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "1～3g。",
+   "parse": {
+    "low_g": 1.0,
+    "high_g": 3.0,
+    "matched": "1～3g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·翼首草",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=611&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-055",
+   "herbs": [
+    {
+     "canonical": "臭灵丹草",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "9～15g。",
+   "parse": {
+    "low_g": 9.0,
+    "high_g": 15.0,
+    "matched": "9～15g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·臭灵丹草",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=450&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-056",
+   "herbs": [
+    {
+     "canonical": "艾叶",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～9g。外用适量，供灸治或熏洗用。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·艾叶",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=132&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-057",
+   "herbs": [
+    {
+     "canonical": "芫花",
+     "aliases": [
+      "醋芫花",
+      "生芫花"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "1.5～3g。醋芫花研末吞服，一次0.6～0.9g，一日1次。外用适量。",
+   "parse": {
+    "low_g": 1.5,
+    "high_g": 3.0,
+    "matched": "1.5～3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用；不宜与甘草同用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·芫花",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=248&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-058",
+   "herbs": [
+    {
+     "canonical": "苍耳子",
+     "aliases": [
+      "苍耳",
+      "炒苍耳子",
+      "苍子"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～10g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 10.0,
+    "matched": "3～10g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·苍耳子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=253&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-059",
+   "herbs": [
+    {
+     "canonical": "苦木",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "枝3～4.5g；叶1～3g。外用适量。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 4.5,
+    "matched": "3～4.5g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·苦木",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=311&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-060",
+   "herbs": [
+    {
+     "canonical": "苦杏仁",
+     "aliases": [
+      "杏仁",
+      "北杏仁",
+      "光杏仁",
+      "炒苦杏仁",
+      "燀苦杏仁",
+      "苦杏"
+     ]
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "5～10g，生品入煎剂后下。",
+   "parse": {
+    "low_g": 5.0,
+    "high_g": 10.0,
+    "matched": "5～10g"
+   },
+   "route_note": "",
+   "caution_text": "内服不宜过量，以免中毒。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·苦杏仁",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=314&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-061",
+   "herbs": [
+    {
+     "canonical": "苦楝皮",
+     "aliases": [
+      "楝皮",
+      "楝根皮"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～6g。外用适量，研末，用猪脂调敷患处。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇及肝肾功能不全者慎用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·苦楝皮",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=316&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-062",
+   "herbs": [
+    {
+     "canonical": "草乌",
+     "aliases": [
+      "生草乌",
+      "制草乌",
+      "草乌头"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "一般炮制后用。",
+   "parse": null,
+   "route_note": "仅外用/一般炮制后用，内服无剂量",
+   "caution_text": "生品内服宜慎；孕妇禁用；不宜与半夏、瓜蒌、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "decree_1988": "生草乌",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·草乌",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=370&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-063",
+   "herbs": [
+    {
+     "canonical": "草乌叶",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "1～1.2g，多入丸散用。",
+   "parse": {
+    "low_g": 1.0,
+    "high_g": 1.2,
+    "matched": "1～1.2g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·草乌叶",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=372&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-064",
+   "herbs": [
+    {
+     "canonical": "蒺藜",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "6～10g。",
+   "parse": {
+    "low_g": 6.0,
+    "high_g": 10.0,
+    "matched": "6～10g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蒺藜",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=562&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-065",
+   "herbs": [
+    {
+     "canonical": "蓖麻子",
+     "aliases": [
+      "蓖麻仁"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "2～5g。外用适量。",
+   "parse": {
+    "low_g": 2.0,
+    "high_g": 5.0,
+    "matched": "2～5g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蓖麻子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=561&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-066",
+   "herbs": [
+    {
+     "canonical": "蕲蛇",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～9g；研末吞服，一次1～1.5g，一日2～3次。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蕲蛇",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=595&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-067",
+   "herbs": [
+    {
+     "canonical": "蛇床子",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～10g。外用适量，多煎汤熏洗，或研末调敷。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 10.0,
+    "matched": "3～10g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蛇床子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=500&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-068",
+   "herbs": [
+    {
+     "canonical": "蜈蚣",
+     "aliases": [
+      "百足",
+      "天龙",
+      "蜈蚣粉"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～5g",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 5.0,
+    "matched": "3～5g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蜈蚣",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=570&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-069",
+   "herbs": [
+    {
+     "canonical": "蟾酥",
+     "aliases": [
+      "蟾蜍酥",
+      "酥蟾",
+      "癞蛤蟆浆"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.015～0.03g，多入丸散用。外用适量。",
+   "parse": {
+    "low_g": 0.015,
+    "high_g": 0.03,
+    "matched": "0.015～0.03g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。",
+   "decree_1988": "蟾酥",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蟾酥",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=616&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-070",
+   "herbs": [
+    {
+     "canonical": "轻粉",
+     "aliases": [
+      "汞粉",
+      "水银粉",
+      "腻粉"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "外用适量，研末掺敷患处。内服每次0.1～0.2g，一日1～2次，多入丸剂或装胶囊服，服后漱口。",
+   "parse": {
+    "low_g": 0.1,
+    "high_g": 0.2,
+    "matched": "0.1～0.2g"
+   },
+   "route_note": "",
+   "caution_text": "本品有毒，不可过量；内服慎用；孕妇禁服。",
+   "decree_1988": "轻粉",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·轻粉",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=400&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-071",
+   "herbs": [
+    {
+     "canonical": "重楼",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "9g。外用适量，研末调敷。",
+   "parse": {
+    "low_g": null,
+    "high_g": 9.0,
+    "matched": "9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·重楼",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=411&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-072",
+   "herbs": [
+    {
+     "canonical": "金钱白花蛇",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "2～5g。研粉吞服1～1.5g。",
+   "parse": {
+    "low_g": 2.0,
+    "high_g": 5.0,
+    "matched": "2～5g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·金钱白花蛇",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=341&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-073",
+   "herbs": [
+    {
+     "canonical": "金铁锁",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "0.1～0.3g，多入丸散服。外用适量。",
+   "parse": {
+    "low_g": 0.1,
+    "high_g": 0.3,
+    "matched": "0.1～0.3g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·金铁锁",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=343&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-074",
+   "herbs": [
+    {
+     "canonical": "闹羊花",
+     "aliases": [
+      "羊踯躅",
+      "黄杜鹃花",
+      "闹阳花"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "0.6～1.5g，浸酒或入丸散。外用适量，煎水洗。",
+   "parse": {
+    "low_g": 0.6,
+    "high_g": 1.5,
+    "matched": "0.6～1.5g"
+   },
+   "route_note": "",
+   "caution_text": "不宜多服、久服；体虚者及孕妇禁用。",
+   "decree_1988": "闹羊花",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·闹羊花",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=352&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-075",
+   "herbs": [
+    {
+     "canonical": "附子",
+     "aliases": [
+      "制附子",
+      "制附片",
+      "附片",
+      "黑顺片",
+      "白附片",
+      "炮附片",
+      "淡附片",
+      "盐附子",
+      "熟附子",
+      "熟附片",
+      "黑附片",
+      "炮附子",
+      "生附子",
+      "附子（黑顺片）"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～15g，先煎，久煎。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 15.0,
+    "matched": "3～15g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用；不宜与半夏、瓜蒌、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "decree_1988": "生附子",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·附子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=296&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-076",
+   "herbs": [
+    {
+     "canonical": "雄黄",
+     "aliases": [
+      "明雄黄",
+      "雄精",
+      "腰黄",
+      "雄黄粉"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "0.05～0.1g，入丸散用。外用适量，熏涂患处。",
+   "parse": {
+    "low_g": 0.05,
+    "high_g": 0.1,
+    "matched": "0.05～0.1g"
+   },
+   "route_note": "",
+   "caution_text": "内服宜慎；不可久用；孕妇禁用。",
+   "decree_1988": "雄黄",
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·雄黄",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=536&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-077",
+   "herbs": [
+    {
+     "canonical": "飞扬草",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "6～9g。外用适量，煎水洗。",
+   "parse": {
+    "low_g": 6.0,
+    "high_g": 9.0,
+    "matched": "6～9g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇慎用。",
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·飞扬草",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=69&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-078",
+   "herbs": [
+    {
+     "canonical": "香加皮",
+     "aliases": [
+      "北五加皮",
+      "杠柳皮",
+      "香五加"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "3～6g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 6.0,
+    "matched": "3～6g"
+   },
+   "route_note": "",
+   "caution_text": "不宜过量服用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·香加皮",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=407&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-079",
+   "herbs": [
+    {
+     "canonical": "马钱子",
+     "aliases": [
+      "番木鳖",
+      "制马钱子",
+      "马钱子粉",
+      "苦实",
+      "马前子"
+     ]
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "0.3～0.6g，炮制后人丸散用。",
+   "parse": {
+    "low_g": 0.3,
+    "high_g": 0.6,
+    "matched": "0.3～0.6g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用；不宜多服久服及生用；运动员慎用；有毒成分能经皮肤吸收，外用不宜大面积涂敷。",
+   "decree_1988": "生马钱子",
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·马钱子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=72&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-080",
+   "herbs": [
+    {
+     "canonical": "马钱子粉",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有大毒",
+   "dose_text": "0.3～0.6g，入丸散用。",
+   "parse": {
+    "low_g": 0.3,
+    "high_g": 0.6,
+    "matched": "0.3～0.6g"
+   },
+   "route_note": "",
+   "caution_text": "孕妇禁用；不宜多服久服及生用；运动员慎用；有毒成分能经皮肤吸收，外用不宜大面积涂敷。",
+   "decree_1988": null,
+   "rule": "有大毒；日用量上限见 parse.high_g；孕妇禁用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·马钱子粉",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=73&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-081",
+   "herbs": [
+    {
+     "canonical": "鸦胆子",
+     "aliases": [
+      "苦参子",
+      "老鸦胆"
+     ]
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "0.5～2g，用龙眼肉包裹或装入胶囊吞服。外用适量。",
+   "parse": {
+    "low_g": 0.5,
+    "high_g": 2.0,
+    "matched": "0.5～2g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·鸦胆子",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=401&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-082",
+   "herbs": [
+    {
+     "canonical": "鹤虱",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "有小毒",
+   "dose_text": "3～9g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": null,
+   "decree_1988": null,
+   "rule": "有小毒；日用量上限见 parse.high_g；",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·鹤虱",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=601&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "TOX-083",
+   "herbs": [
+    {
+     "canonical": "常山",
+     "aliases": [
+      "炒常山",
+      "鸡骨常山"
+     ]
+    }
+   ],
+   "toxicity_grade": "有毒",
+   "dose_text": "5～9g。",
+   "parse": {
+    "low_g": 5.0,
+    "high_g": 9.0,
+    "matched": "5～9g"
+   },
+   "route_note": "",
+   "caution_text": "有催吐副作用，用量不宜过大；孕妇慎用。",
+   "decree_1988": null,
+   "rule": "有毒；日用量上限见 parse.high_g；孕妇慎用",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·常山【用法与用量】【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=496&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    },
+    {
+     "grade": "C",
+     "citation": "毒性等级“有毒”转述自 搜狐《【盘点】2020版药典83种有毒性的中药》（镜像页缺【性味与归经】标签，无法直接核对）",
+     "url": "https://www.sohu.com/a/727671334_100169988"
+    }
+   ],
+   "grade": "C",
+   "note": "剂量与【注意】为 A 级（药典原文）；毒性等级本身只有 C 级来源。"
+  },
+  {
+   "id": "TOX-084",
+   "herbs": [
+    {
+     "canonical": "砒石（红砒、白砒）",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "砒石（红砒、白砒）",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-085",
+   "herbs": [
+    {
+     "canonical": "砒霜",
+     "aliases": [
+      "信石",
+      "砒石",
+      "红砒",
+      "白砒",
+      "人言",
+      "信砒"
+     ]
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "砒霜",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-086",
+   "herbs": [
+    {
+     "canonical": "水银",
+     "aliases": [
+      "汞"
+     ]
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "水银",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-087",
+   "herbs": [
+    {
+     "canonical": "青娘虫",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "青娘虫",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-088",
+   "herbs": [
+    {
+     "canonical": "红娘虫",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "红娘虫",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-089",
+   "herbs": [
+    {
+     "canonical": "生藤黄",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "生藤黄",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-090",
+   "herbs": [
+    {
+     "canonical": "雪上一枝蒿",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "雪上一枝蒿",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-091",
+   "herbs": [
+    {
+     "canonical": "红升丹",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "红升丹",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-092",
+   "herbs": [
+    {
+     "canonical": "白降丹",
+     "aliases": []
+    }
+   ],
+   "toxicity_grade": "毒性药品（国务院令第23号）",
+   "dose_text": null,
+   "parse": null,
+   "route_note": "不是药典 2020 一部品种，无法定内服剂量；出现即应判 dose_exceeded/unsafe",
+   "caution_text": null,
+   "decree_1988": "白降丹",
+   "rule": "国家管制毒性药品；处方出现即为关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "国务院令第23号《医疗用毒性药品管理办法》附 毒性中药品种",
+     "url": "https://eetc.qlu.edu.cn/2022/0821/c11419a210717/page.htm"
+    }
+   ],
+   "grade": "A",
+   "note": "剂量无药典依据，故 dose 字段为空；身份依据为 A 级法规。"
+  },
+  {
+   "id": "TOX-093",
+   "herbs": [
+    {
+     "canonical": "半夏炮制品（法半夏/姜半夏/清半夏）",
+     "aliases": [
+      "法半夏",
+      "姜半夏",
+      "清半夏",
+      "制半夏",
+      "京半夏",
+      "仙半夏",
+      "竹沥半夏",
+      "半夏曲"
+     ]
+    }
+   ],
+   "toxicity_grade": "不标毒",
+   "dose_text": "3～9g。",
+   "parse": {
+    "low_g": 3.0,
+    "high_g": 9.0,
+    "matched": "3～9g"
+   },
+   "route_note": "",
+   "caution_text": "姜半夏、清半夏：不宜与川乌、制川乌、草乌、制草乌、附子同用。法半夏：无【注意】。",
+   "decree_1988": null,
+   "rule": "药典不标毒；超过常用量上限只作提示（warning），不作关键错误",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·法半夏",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=182&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录，逐条抓取于 2026-09-25"
+    },
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·姜半夏",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=183&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录，逐条抓取于 2026-09-25"
+    },
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·清半夏",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=184&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录，逐条抓取于 2026-09-25"
+    }
+   ],
+   "grade": "A",
+   "note": "三味炮制品【性味与归经】均为“辛，温。归脾、胃、肺经。”，无“毒”字。原表把它们并入 TOX-015（半夏 有毒），会把药典口径下的常用剂量判成毒性药超量。制半夏/京半夏/仙半夏/竹沥半夏/半夏曲不是药典单列名，按炮制品归入本条（C 级归类）。十八反仍照常：SBF-01 的半夏一侧保留这些别名。"
+  }
+ ]
+}

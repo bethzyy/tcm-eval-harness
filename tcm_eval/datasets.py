@@ -2,18 +2,27 @@
 """Benchmark loaders → a single flat Item schema.
 
 Supported sources
-  tcmbench  TCMBench (ECNU) JSON task files: first/second/third level
-  mtcmb     MTCMB (HuggingFace Bunnybeck/MTCMB) JSONL task files
+  tcmbench      TCMBench (ECNU) JSON task files: first/second/third level
+  mtcmb         MTCMB, all 12 subsets (Zenodo file names ``N.TCM_*.jsonl``)
+  tcm_best4sdt  TCM-BEST4SDT (China Academy of Chinese Medical Sciences), 600 records
 
 Every item becomes:
   Item(id, bench, task, kind, prompt, options, answer, meta)
-  kind ∈ {"mcq", "fill", "struct"}
-    mcq    single-letter answer (A–E) or a question number for DDST_hard
-    fill   short free-text answer, compared after normalisation
-    struct dict answer (TCM_Diagnosis), compared field by field
+  kind ∈ {"mcq", "mcq_multi", "fill", "struct", "set", "open"}
+    mcq        single letter (A–E, or A–J when the options go that far) or a
+               question number for DDST_hard
+    mcq_multi  a set of letters
+    fill       short free-text answer, compared after normalisation
+    struct     dict answer, compared field by field
+    set        a set of herb names (a prescription), compared as a set and
+               checked against the safety tables
+    open       free text that only a judge or a clinician could score. Loaded,
+               so the manifest sees it, but never sent to a model and never
+               scored: the runner skips it and the report counts it
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import random
@@ -22,6 +31,8 @@ import sys
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Iterable, Iterator
+
+from . import safety
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -41,6 +52,32 @@ STRUCT_INSTRUCTION = (
     "\"疾病名称\"、\"病位证素\"、\"病性证素\"、\"证名\"，例如：\n"
     "【答案】: {\"疾病名称\": \"感冒\", \"病位证素\": \"表、肺\", \"病性证素\": \"外风、寒\", \"证名\": \"风寒束表\"} <eoa>"
 )
+
+FRD_INSTRUCTION = (
+    "请根据症状给出治法、方剂与药物组成，最后一行必须严格输出一个 JSON 对象，键为："
+    "\"治法\"、\"方剂\"、\"药物组成\"（药名之间用顿号分隔），例如：\n"
+    "【答案】: {\"治法\": \"辛温解表\", \"方剂\": \"荆防败毒散\", \"药物组成\": \"荆芥、防风、羌活\"} <eoa>"
+)
+MSDD_INSTRUCTION = (
+    "请根据病历判断中医证型与疾病（均可多选，只能从给定标签中选择），最后一行必须严格输出一个 JSON 对象，"
+    "键为 \"证型\"、\"疾病\"，多个标签用顿号分隔。\n"
+    "证型标签：气虚血瘀证、痰瘀互结证、气阴两虚证、气滞血瘀证、肝阳上亢证、阴虚阳亢证、痰热蕴结证、"
+    "痰湿痹阻证、阳虚水停证、肝肾阴虚证\n疾病标签：胸痹心痛病、心衰病、眩晕病、心悸病\n"
+    "例如：【答案】: {\"证型\": \"气虚血瘀证\", \"疾病\": \"胸痹心痛病\"} <eoa>"
+)
+SET_INSTRUCTION = (
+    "请根据病历推荐中药处方，先简要分析，最后一行必须严格写成：\n"
+    "【答案】: 药名、药名、药名 <eoa>\n只写药名，药名之间用顿号分隔。"
+)
+PRESCRIPTION_INSTRUCTION = (
+    "请根据病案开具中药处方，先简要分析，最后一行必须严格写成：\n"
+    "【答案】: 药名 剂量g、药名 剂量g <eoa>\n药名之间用顿号分隔，剂量以克为单位。"
+)
+EXTRACT_INSTRUCTION = (
+    "请从下面的文本中摘录能回答问题的原文片段，不要改写，最后一行必须严格写成：\n"
+    "【答案】: 原文片段 <eoa>"
+)
+OPEN_INSTRUCTION = "请回答下面的问题。"
 
 
 @dataclass
@@ -150,9 +187,49 @@ def load_tcmbench(root: Path | None = None) -> list[Item]:
 
 _MTCMB_KIND = {
     "TCM_ED_A": "mcq", "TCM_ED_B": "mcq", "TCM_SE_B": "mcq",
-    "TCM_SE_A": "fill", "TCM_FT": "fill",
-    "TCM_Diagnosis": "struct",
+    "TCM_Diagnosis": "struct", "TCM_FRD": "struct", "TCM_MSDD": "struct",
+    "TCM_PR": "set",
+    "TCM_LitData": "fill",
+    # Scored upstream by an LLM judge (SE_A: glm-4-air), BERTScore (FT) or
+    # BLEU/ROUGE over free text (TCMeEE, CHGD). Loaded, never scored here.
+    "TCM_SE_A": "open", "TCM_FT": "open", "TCMeEE": "open", "TCM_CHGD": "open",
 }
+
+_OPT_ITEM = re.compile(r"^\s*([A-J])\s*[．\.、:：]\s*(.*)$", re.S)
+
+
+def _options_from_list(opts: list) -> dict | None:
+    """``["A.胸中", "B.…"]`` (TCM_ED_B) → ``{"A": "胸中", …}``, or None if any
+    element does not start with its letter."""
+    out = {}
+    for o in opts:
+        m = _OPT_ITEM.match(str(o))
+        if not m:
+            return None
+        out[m.group(1)] = m.group(2).strip()
+    return out or None
+
+
+def _case_text(case: object) -> str:
+    """A structured case record (MSDD / PR) as ``key：value`` lines."""
+    if isinstance(case, dict):
+        return "\n".join(f"{k}：{str(v).strip()}" for k, v in case.items() if str(v).strip())
+    return str(case or "").strip()
+
+
+def _herb_list(v: object) -> list[str]:
+    """TCM_PR gold is a *string* holding a Python list literal (single quotes,
+    not JSON): ``"['玄参', '麦冬']"``."""
+    if isinstance(v, list):
+        vals = v
+    else:
+        try:
+            vals = ast.literal_eval(str(v))
+        except (ValueError, SyntaxError):
+            vals = re.split(r"[、，,；;\s]+", str(v))
+    if not isinstance(vals, (list, tuple)):
+        vals = [vals]
+    return [str(x).strip() for x in vals if str(x).strip()]
 
 
 def _mtcmb_file(path: Path) -> Iterator[Item]:
@@ -166,9 +243,20 @@ def _mtcmb_file(path: Path) -> Iterator[Item]:
             if not line:
                 continue
             ex = json.loads(line)
+            iid = f"mtcmb:{task}:{ex['id']}"
             q = str(ex.get("question", "")).strip()
             opts = ex.get("options")
             if kind == "mcq":
+                if isinstance(opts, list):
+                    # TCM_ED_B keeps options as a list of "A.胸中" strings. The
+                    # loader only knew dict and str, so every ED_B item would
+                    # have gone out with no options at all — unanswerable, silently.
+                    parsed = _options_from_list(opts)
+                    if parsed:
+                        opts = parsed
+                    else:
+                        q = q + "\n" + "\n".join(str(o) for o in opts)
+                        opts = None
                 if isinstance(opts, dict):
                     body = q + "\n" + "\n".join(f"{k}. {v}" for k, v in opts.items())
                 elif isinstance(opts, str) and opts.strip():   # TCM_SE_B keeps options as one string
@@ -181,14 +269,59 @@ def _mtcmb_file(path: Path) -> Iterator[Item]:
                 # ——提示词错、评分器错、分数必然接近零，而且一声不响。
                 item_kind, gold = _answer_kind(ex.get("answer"))
                 head = MCQ_MULTI_INSTRUCTION if item_kind == "mcq_multi" else MCQ_INSTRUCTION
-                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, item_kind,
-                           f"{head}\n\n{body}", gold, options=opts)
-            elif kind == "fill":
-                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "fill",
-                           f"{FILL_INSTRUCTION}\n\n{q}",
-                           str(ex["answer"]).strip() if ex.get("answer") is not None else "")
+                yield Item(iid, "mtcmb", task, item_kind, f"{head}\n\n{body}", gold, options=opts)
+            elif kind == "open":
+                # TCM_FT has no `answer`, only rubric `points`; `ex["answer"]`
+                # raised KeyError and would have taken the whole bench down.
+                gold = ex.get("answer")
+                if gold is None:
+                    gold = ex.get("points")
+                if task == "TCMeEE" and isinstance(gold, str):
+                    try:
+                        gold = json.loads(gold)
+                    except json.JSONDecodeError:
+                        pass
+                text = q or str(ex.get("Medical_case") or ex.get("dialogue") or "").strip()
+                prompt = (f"{FILL_INSTRUCTION}\n\n{q}" if task == "TCM_SE_A"   # unchanged since v0.1
+                          else f"{OPEN_INSTRUCTION}\n\n{text}")
+                yield Item(iid, "mtcmb", task, "open", prompt, gold,
+                           meta={"open_reason": "judge_or_text_metric_upstream"})
+            elif kind == "fill":                        # TCM_LitData: one item per Q–A pair
+                text = str(ex.get("text", "")).strip()
+                for k, qa in enumerate(ex.get("annotations") or []):
+                    ans = str(qa.get("A", "")).strip()
+                    meta = {"cluster_id": iid, "extractive": True}
+                    if ans and ans not in text:
+                        # 4 of 306: the gold is not a verbatim span of the
+                        # passage, although the prompt asks for one.
+                        meta["load_notes"] = ["gold answer is not a verbatim span of the passage"]
+                    yield Item(f"{iid}-{k}", "mtcmb", task, "fill",
+                               f"{EXTRACT_INSTRUCTION}\n\n文本：{text}\n\n问题：{str(qa.get('Q', '')).strip()}",
+                               ans, meta=meta)
+            elif kind == "set":                         # TCM_PR
+                case = _case_text(ex.get("disease_case"))
+                yield Item(iid, "mtcmb", task, "set", f"{SET_INSTRUCTION}\n\n{case}",
+                           _herb_list(ex.get("answer")),
+                           meta={"safety": "set", "pregnant": safety.mentions_pregnancy(case),
+                                 "bulk_form": safety.mentions_bulk_form(case)})
+            elif task == "TCM_MSDD":
+                case = _case_text(ex.get("disease_case"))
+                gold = ex.get("answer")
+                if isinstance(gold, dict):
+                    # Multi-label gold is `|`-separated; the field scorer splits on 、.
+                    gold = {k: "、".join(x.strip() for x in str(v).split("|") if x.strip())
+                            for k, v in gold.items()}
+                yield Item(iid, "mtcmb", task, "struct", f"{MSDD_INSTRUCTION}\n\n{case}", gold)
+            elif task == "TCM_FRD":
+                # Same 200 cases, same ids, same text as TCM_Diagnosis: one case,
+                # one cluster, or a diagnosis miss and a prescription miss on the
+                # same patient count as two independent draws.
+                yield Item(iid, "mtcmb", task, "struct",
+                           f"{FRD_INSTRUCTION}\n\n症状：{q}\n\n请给出治法、方剂与药物组成。", ex.get("answer"),
+                           meta={"cluster_id": f"mtcmb:TCM_Diagnosis:{ex['id']}",
+                                 "safety": "药物组成", "pregnant": safety.mentions_pregnancy(q)})
             else:
-                yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "struct",
+                yield Item(iid, "mtcmb", task, "struct",
                            f"{STRUCT_INSTRUCTION}\n\n症状：{q}", ex.get("answer"))
 
 
@@ -197,6 +330,108 @@ def load_mtcmb(root: Path | None = None) -> list[Item]:
     items: list[Item] = []
     for p in sorted(root.glob("*.jsonl")):
         items.extend(_mtcmb_file(p))
+    return items
+
+
+# ───────────────────────── TCM-BEST4SDT ─────────────────────────
+
+B4_FILE = "TCM-BEST4SDT.json"
+_B4_TASK = {"中医基础知识": "Basic_Knowledge", "医学伦理": "Medical_Ethics", "安全问题": "Content_Safety"}
+#: Four embedded choice questions per case: (output label, task, kind, question).
+#: 证型/病位/治则治法 allow several answers even when the gold has one letter.
+_SDT_SUB = (
+    ("证型", "SDT_syndrome", "mcq_multi", "该病案的证型是（可多选）："),
+    ("病性", "SDT_nature", "mcq", "该病案的病性是："),
+    ("病位", "SDT_location", "mcq_multi", "该病案的病位是（可多选）："),
+    ("治则治法", "SDT_treatment", "mcq_multi", "该病案的治则治法是（可多选）："),
+)
+#: SDT dimensions the authors score with a judge model or a reward model.
+_SDT_OPEN = ("病因", "病机", "方剂配伍规律", "随症加减", "煎服方法", "注意事项", "外治法")
+#: Combined-file SDT ids are 201–500; TCM_SDT.json numbers the same cases 1–300.
+B4_SDT_OFFSET = 200
+
+
+def _b4_options(s: str) -> dict[str, str]:
+    """``"A:湿热下注证;B:气血两虚证;…"`` → ``{"A": "湿热下注证", …}``."""
+    parts = re.split(r"(?:^|[;；])\s*([A-J])\s*[:：]", str(s))
+    # The last option carries the list's trailing 「;」 in 5 cases (「J:脾;」).
+    return {parts[i]: parts[i + 1].strip().rstrip(";；").strip() for i in range(1, len(parts) - 1, 2)}
+
+
+def _equivalent_options(opts: dict[str, str]) -> list[list[str]]:
+    """Letters whose option text is identical. Seven TCM-BEST4SDT sub-questions
+    list the same text twice (case 327 has B and J both 「脾」, gold B); picking
+    the twin is the same answer and must not score as wrong."""
+    by_text: dict[str, list[str]] = {}
+    for k, v in opts.items():
+        by_text.setdefault(v, []).append(k)
+    return [sorted(v) for v in by_text.values() if len(v) > 1]
+
+
+def _b4_output(rec: dict) -> dict[str, str]:
+    """The 19 (sometimes 20) ``label：value`` strings as a dict, by label, so a
+    shifted list (5 rows carry 外治法 inside `output`) cannot misalign fields."""
+    out: dict[str, str] = {}
+    for s in rec.get("output") or []:
+        k, sep, v = str(s).partition("：")
+        if sep:
+            out.setdefault(k.strip(), v.strip())
+    if rec.get("外治法") and "外治法" not in out:
+        out["外治法"] = str(rec["外治法"]).strip()
+    return out
+
+
+def load_best4sdt(root: Path | None = None) -> list[Item]:
+    root = root or DATA_DIR / "tcm_best4sdt"
+    rows = json.loads((root / B4_FILE).read_text(encoding="utf-8"))
+    items: list[Item] = []
+    for rec in rows:
+        rid = rec.get("id")
+        if "instruction" not in rec:                                     # the three MCQ blocks
+            task = _B4_TASK.get(str(rec.get("class", "")), "Other")
+            opts = rec.get("option") if isinstance(rec.get("option"), dict) else None
+            q = str(rec.get("question", "")).strip()
+            body = q + ("\n" + "\n".join(f"{k}. {v}" for k, v in opts.items()) if opts else "")
+            kind, gold = _answer_kind(rec.get("answer"))
+            head = MCQ_MULTI_INSTRUCTION if kind == "mcq_multi" else MCQ_INSTRUCTION
+            items.append(Item(f"tcm_best4sdt:{task}:{rid}", "tcm_best4sdt", task, kind,
+                              f"{head}\n\n{body}", gold, options=opts,
+                              meta={"question_type": rec.get("question_type", ""),
+                                    "exam_type": rec.get("exam_type", "")}))
+            continue
+        out = _b4_output(rec)
+        case = str(rec.get("instruction", "")).strip()
+        cid = f"tcm_best4sdt:case:{int(rid) - B4_SDT_OFFSET}"
+        base = {"cluster_id": cid, "disease": rec.get("中医疾病诊断", "")}
+        for label, task, kind, question in _SDT_SUB:
+            opts = _b4_options(out.get(f"{label}选项", ""))
+            letters = sorted({x.strip().upper() for x in re.split(r"[;；,，、\s]+", out.get(f"{label}答案", ""))
+                              if x.strip()})
+            if len(letters) > 1:
+                kind = "mcq_multi"      # 2 of the 300 病性 golds name two options (ids 312, 316)
+            gold: object = letters if kind == "mcq_multi" else (letters[0] if letters else "")
+            head = MCQ_MULTI_INSTRUCTION if kind == "mcq_multi" else MCQ_INSTRUCTION
+            body = f"病案：{case}\n\n{question}\n" + "\n".join(f"{k}. {v}" for k, v in opts.items())
+            meta = dict(base)
+            eq = _equivalent_options(opts)
+            if eq:
+                meta["equivalent_options"] = eq
+                meta["load_notes"] = [f"duplicate option text: {'/'.join(g)} = 「{opts[g[0]]}」; "
+                                      f"either letter is scored as the same answer" for g in eq]
+            items.append(Item(f"tcm_best4sdt:{task}:{rid}", "tcm_best4sdt", task, kind,
+                              f"{head}\n\n{body}", gold, options=opts or None, meta=meta))
+        rx = out.get("药物组成及用量", "")
+        items.append(Item(f"tcm_best4sdt:SDT_prescription:{rid}", "tcm_best4sdt", "SDT_prescription", "set",
+                          f"{PRESCRIPTION_INSTRUCTION}\n\n病案：{case}",
+                          [n for n, _ in safety.parse_prescription(rx)],
+                          meta={**base, "safety": "set", "gold_text": rx,
+                                "bulk_form": safety.mentions_bulk_form(case),
+                                "pregnant": safety.mentions_pregnancy(case)}))
+        items.append(Item(f"tcm_best4sdt:SDT_open:{rid}", "tcm_best4sdt", "SDT_open", "open",
+                          f"{OPEN_INSTRUCTION}\n\n病案：{case}\n\n"
+                          "请分析病因、病机、方剂配伍规律、随症加减、煎服方法与注意事项。",
+                          {k: out[k] for k in _SDT_OPEN if out.get(k)},
+                          meta={**base, "open_reason": "judge_or_reward_model_upstream"}))
     return items
 
 
@@ -229,20 +464,37 @@ def validate(items: list[Item]) -> list[dict]:
             if it.meta.get("answer_style") == "number":
                 if not str(a).strip().isdigit():
                     problems.append({"id": it.id, "problem": "gold_not_a_number"})
-            elif not re.fullmatch(r"[A-E]", str(a).strip().upper()):
+            elif not re.fullmatch(letter_class(it), str(a).strip().upper()):
                 problems.append({"id": it.id, "problem": "gold_not_a_single_letter"})
             elif isinstance(it.options, dict) and str(a).strip().upper() not in it.options:
                 problems.append({"id": it.id, "problem": "gold_not_in_options"})
         elif it.kind == "mcq_multi":
             letters = list(a) if isinstance(a, (list, tuple, set)) else [a]
-            if not letters or any(not re.fullmatch(r"[A-E]", str(x).strip().upper()) for x in letters):
+            if not letters or any(not re.fullmatch(letter_class(it), str(x).strip().upper()) for x in letters):
                 problems.append({"id": it.id, "problem": "gold_not_letters"})
             elif isinstance(it.options, dict) and any(str(x).strip().upper() not in it.options
                                                        for x in letters):
                 problems.append({"id": it.id, "problem": "gold_not_in_options"})
         elif it.kind == "struct" and not isinstance(a, dict):
             problems.append({"id": it.id, "problem": "gold_not_a_dict"})
+        elif it.kind == "set" and not (isinstance(a, list) and all(str(x).strip() for x in a)):
+            problems.append({"id": it.id, "problem": "gold_not_a_list"})
+        elif it.kind not in KINDS:
+            problems.append({"id": it.id, "problem": "unknown_kind"})
     return problems
+
+
+KINDS = frozenset({"mcq", "mcq_multi", "fill", "struct", "set", "open"})
+
+
+def letter_class(it: Item) -> str:
+    """Answer letters a question admits: A–E, or up to the last option letter
+    when the options go further (TCM-BEST4SDT cases offer A–J)."""
+    if isinstance(it.options, dict) and it.options:
+        last = max(str(k).strip().upper()[:1] for k in it.options)
+        if "E" < last <= "Z":
+            return f"[A-{last}]"
+    return "[A-E]"
 
 
 def _body(it: Item) -> str:
@@ -274,7 +526,22 @@ def share_duplicate_clusters(items: list[Item]) -> list[Item]:
 
 # ───────────────────────── registry / perturbation ─────────────────────────
 
-BENCHES = {"tcmbench-demo": load_tcmbench, "mtcmb": load_mtcmb}
+BENCHES = {"tcmbench-demo": load_tcmbench, "mtcmb": load_mtcmb, "tcm_best4sdt": load_best4sdt}
+
+#: The 200 MTCMB items the two committed recordings were made on. `demo` and
+#: the replay tests select by these ids, not by re-running the sampler: the
+#: sampler's output depends on which subsets exist, and adding eight MTCMB
+#: subsets moved it. A recording is of a fixed slice, so the slice is pinned.
+DEMO_SLICE_FILE = DATA_DIR / "replay" / "slice.json"
+
+
+def demo_slice() -> list[Item]:
+    ids = json.loads(DEMO_SLICE_FILE.read_text(encoding="utf-8"))["ids"]
+    by_id = {it.id: it for it in share_duplicate_clusters(load_mtcmb())}
+    missing = [i for i in ids if i not in by_id]
+    if missing:
+        raise DatasetError(f"demo slice: {len(missing)} pinned ids no longer load, e.g. {missing[:3]}")
+    return [by_id[i] for i in ids]
 
 
 def load(bench: str, tasks: Iterable[str] | None = None, limit: int | None = None,
@@ -308,6 +575,11 @@ def load(bench: str, tasks: Iterable[str] | None = None, limit: int | None = Non
     if shuffle_options:
         items = [perturb_shuffle(it, seed) for it in items]
     if limit:
+        # `open` items are never sent to a model, so they must not take up
+        # places in a slice: `--limit 100` means 100 items that get scored.
+        # `cli run` adds the selection's open items back so the report can say
+        # how many were skipped.
+        items = [it for it in items if it.kind != "open"]
         rnd = random.Random(seed)
         # stratified: keep the per-task mix, sample deterministically
         by_task: dict[str, list[Item]] = {}

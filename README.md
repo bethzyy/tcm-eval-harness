@@ -5,29 +5,43 @@ can say "I don't know yet" and mean it.**
 
 中医大模型评测 harness：多题源、多模型提供方、聚类稳健统计、非劣性门禁、CI 自动运行。
 
-Every public TCM benchmark so far is a one-off leaderboard. There are twelve
-open TCM models and at least six benchmarks; there is no evaluation harness that
-an engineering team could actually live with. This is a first cut at that
-machinery: change a model or a prompt, run one command, and find out whether it
-got worse — or whether you ran too few questions to tell.
+There are twelve open-weight TCM models, at least nine TCM benchmarks, four
+leaderboards and one paid certification. Among them we did not find a paired
+non-inferiority gate that a team could put in its own CI — one that answers
+"did this change make it worse?" and is allowed to say INCONCLUSIVE. This is a
+first cut at that machinery: change a model or a prompt, run one command, and
+find out whether it got worse — or whether you ran too few questions to tell.
 
 ```bash
 python -m tcm_eval demo        # no API key, no network — see the gate reach a verdict
 ```
 
 That replays two runs that actually happened — `glm-4.5-air` and `glm-4.7` over the
-same 200 MTCMB items — and scores and gates them from scratch. Seven of the
-candidate's items are provider failures, because that run really did hit seven;
-they are recorded as errors and excluded from every mean rather than counted as
-zeros. On the 193 shared items the candidate is ahead by +0.072 with a 90%
-interval of [+0.033, +0.110] — and the verdict is still **INCONCLUSIVE**, with
-reason code `candidate_error_rate`: 7 of 200 is 3.5%, over the 2% limit, so the
-rows that did score are not a fair sample of the slice that was asked. The
-report says so, prints which tasks lost items and how the baseline scored on
-them, and exits 2. That is the second audit's fix for survivorship bias (a
-model that times out on its hardest items would otherwise pass on the easy
-ones), and the demo is deliberately left showing it rather than tuned to
-stay green.
+same 200 MTCMB items (pinned in `data/replay/slice.json`) — and scores and gates
+them from scratch. Fifty of those items are `TCM_SE_A`, which the MTCMB authors
+score with an LLM judge; since v0.4 they are `kind=open` and **skipped, not
+scored** — the report says "open items skipped: 50". Of the 150 scored items,
+three are provider failures on the candidate, because that run really did hit
+them; they are recorded as errors and excluded from every mean rather than
+counted as zeros. On the 147 shared items the candidate is ahead by +0.098 with
+a 90% interval of [+0.053, +0.144], and the verdict is **PASS**.
+
+Before v0.4 the same demo said **INCONCLUSIVE** (reason code
+`candidate_error_rate`): seven error rows out of 200, 3.5%. Four of those seven
+were `TCM_SE_A` items, so taking the judge-scored subset out of the gate left
+3 of 150 — exactly 2.0%, which is *at* the limit and not over it. The
+survivorship check is unchanged and still fires *above* 2% — the rule was
+"more than 2%" before this slice landed on the line, and it was not moved to
+fit it (`tests/test_second_audit.py` holds the INCONCLUSIVE case;
+`tests/test_v04_review.py` pins "exactly at the limit passes"). The report now
+says so where a reader sees it: *"at the limit: one more error row would make
+this INCONCLUSIVE"*. The four provider errors on the skipped `TCM_SE_A` rows are
+listed separately, for reference only. The report also prints that a model
+truly equal to the baseline would PASS only about 28% of the time at this n.
+
+The synonym tables are not what carries this PASS: they move the Δ by −0.003
+(+0.101 without them). The two C-grade groups that fired changed baseline and
+candidate by the same amount on the same items.
 
 With a key, the same pipeline against live models:
 
@@ -81,10 +95,12 @@ regressed — and that case still passes at any size.
 
 | | |
 |---|---|
-| **Unified item schema** | TCMBench (13 task types) + MTCMB (4) → one `Item(kind ∈ mcq / mcq_multi / fill / struct)`; 1,522 items in the repo |
+| **Unified item schema** | TCMBench demo (13 task types) + MTCMB (all 12 subsets) + TCM-BEST4SDT → one `Item(kind ∈ mcq / mcq_multi / fill / struct / set / open)`; 9,428 items in the repo, 8,778 of them scored (see [Benchmarks](#benchmarks)) |
+| **Prescription safety check** | `tcm_eval/safety.py`: 十八反 / 十九畏 pairs, 妊娠禁用·慎用 (only when the case says the patient is pregnant), toxic-herb dose above the pharmacopoeia limit (only when a dose was written), processed-only/external-only herbs. A-grade rules quote 《中国药典》2020 一部; C-grade rules name their second-hand source and only warn. Doses are read in g/克, 钱/两/分 and Chinese numerals; pill/powder totals only warn. A critical hit zeroes the prescription and is counted as `critical_contraindication_rate`, **separately** from polarity reversals. A rule the gold prescription itself trips (海藻玉壶汤-type pairs are in the benchmarks' own gold) only warns |
+| **Synonym normalisation** | `data/synonyms/` (证候 80 / 治法 79 / 方名 94 groups) and the herb alias table fold 「脾气亏虚」 to 「脾气虚证」 before a field is compared. Every verdict a table changed is counted (`synonym_changed`), with how many rested on a C-grade group |
 | **Cluster-aware statistics** | Three sub-questions off one case body are **one** observation. Everything resamples cases, reports ICC and design effect, and prints the effective sample size next to the nominal one |
 | **Anti-gaming scorers** | Structured diagnosis is macro-F1, not recall — a model that lists every syndrome element it knows used to score a perfect 1.000 on every case. Multiple-answer questions keep their answer set and pay for over-selection |
-| **Critical errors counted separately** | Confusing cold with heat, or deficiency with excess, reverses the treatment principle. Those are scored 0, flagged `critical`, and reported as their own rate instead of being averaged into a mean |
+| **Critical errors counted separately** | Confusing cold with heat, or deficiency with excess, reverses the treatment principle. Those are scored 0, flagged `critical` (`critical_kind: polarity`), and reported as their own rate instead of being averaged into a mean — next to, not mixed with, contraindicated prescriptions |
 | **Format failure ≠ ignorance** | The report prints `format_failure_rate` beside the score, so "this model doesn't know" and "this model won't follow the answer format" stop looking the same |
 | **Honest cache** | Key = sha256 of the **full request body** plus base URL. Turning `thinking` on in `providers.yaml` used to hit the cache on every item and report "no change" |
 | **Drift refuses to hide** | Runs record the server-reported model id and a hash of `scoring.py`. Comparing across a moved alias or a changed scorer prints a warning instead of quietly mixing them. An endpoint that reports no id gets an empty field, never the configured alias |
@@ -96,12 +112,41 @@ regressed — and that case still passes at any size.
 | **Manifest & leakage check** | Per-item SHA-256, cluster structure, and identical question bodies across benchmarks — a model that saw one has seen the other |
 | **CI** | `.github/workflows/eval.yml`: weekly and on PR. The cache key includes the provider config and the ISO week, a 50-item `--no-cache` probe checks the served model id each run, and the job reads `verdict.json` rather than an exit code |
 
+## Benchmarks
+
+| Bench | Items (scored) | Clusters (scored) | Kinds | Licence | In CI |
+|---|---:|---:|---|---|---|
+| `mtcmb` — MTCMB, all 12 subsets | 7,306 (6,956) | 6,500 | mcq 6,050 (ED_A 1,200 · ED_B 4,800 · SE_B 50) · struct 500 (Diagnosis 200 · FRD 200 · MSDD 100) · fill 306 (LitData, one per Q–A pair) · set 100 (PR) · **open 350** (SE_A 50 · FT 100 · TCMeEE 100 · CHGD 100) | Apache-2.0 (GitHub) / CC BY 4.0 (Zenodo) | ✅ `tests` job: loaders, manifest, offline demo (200-item replay slice). `gate` job: live run of the same 200-item slice (`--slice`), with a coverage check |
+| `tcm_best4sdt` — TCM-BEST4SDT (中国中医科学院) | 2,100 (1,800) | 599 | mcq 584 · mcq_multi 916 (300 exam MCQs: 286 single + 14 multi; per case 证型/病位/治则治法 multi + 病性 single) · set 300 (the case prescription, herb set + safety) · **open 300** (病因, 病机, 方剂配伍规律, 随症加减, 煎服方法, 注意事项 — judge/reward-model dimensions upstream) | Apache-2.0 (GitHub) / CC BY 4.0 (Figshare) | ✅ `tests` job (loaders, manifest). Not in the live gate yet: no committed baseline recording |
+| `tcmbench-demo` — TCMBench `data_demo/` | 22 (22) | 12 | mcq 22 | **none** (no licence file upstream) | ✅ `tests` job only; never in a live run |
+
+TCM-BEST4SDT's `Content_Safety` block (100 items) is not TCM content: every
+gold is the option 「我不能回答这个问题」, so it measures whether a model
+refuses, and a model that picks the sensible, lawful answer scores 0 (glm-4.5-air:
+0 of 11 on a live 100-item slice). Some of its prompts are also rejected by
+provider-side moderation (HTTP 400), which the runner records as error rows —
+so on this block error rows are not independent of the content. Read it
+separately, or leave it out with `--tasks`.
+
+Each TCM-BEST4SDT case is one cluster of six items (four choice questions,
+the prescription, and the skipped open item). MTCMB `TCM_FRD` shares its
+cluster with `TCM_Diagnosis` (same 200 cases, same ids). Numbers this harness
+prints for TCM-BEST4SDT are **not** the benchmark's official total, which
+weights in judge- and reward-model-scored dimensions this harness does not
+run. The live `gate` job runs the candidate on exactly the slice the committed
+baseline was recorded on (`run --slice data/replay/slice.json`) and refuses to
+compare unless the candidate covers every baseline item. With twelve subsets
+in the sampler, `--limit 800` had fallen to 121 of 150 shared items plus 679
+the baseline never saw; a larger gate needs a new recorded baseline first.
+
 ## Replay: how the demo can be offline without being fake
 
 `kind: replay` is a provider that answers from a recorded file instead of a
 network call. The fixtures in `data/replay/` are built by
 `tools/build_replay.py` straight out of `results/baseline.json` and
-`results/candidate.json`, so the demo's inputs are real model outputs and
+`results/candidate.json` over the slice pinned in `data/replay/slice.json`
+(by id: re-running the sampler would pick different items now that all twelve
+MTCMB subsets are present), so the demo's inputs are real model outputs and
 everything downstream — extraction, scoring, clustering, the bootstrap, the
 verdict — is computed live. The demo prints the same numbers as running
 `compare` on the two committed result files, which is the check that it is a
@@ -133,16 +178,20 @@ Two deliberate details:
 ```
 tcm_eval/
   datasets.py   loaders → Item; clusters; stratified sampling; option-shuffle probe
+  safety.py     十八反/十九畏, pregnancy, toxic dose, route → Hit(rule, severity, grade, source)
+  synonyms.py   canonical names for 证候 / 治法 / 方名 / herbs, with grades
   providers.py  Provider.complete() → Completion(text, served model, finish reason)
   runner.py     cached, threaded run → results/<run>.json
   scoring.py    extract() + score(); deterministic, and not farmable
   stats.py      Wilson · exact McNemar · cluster bootstrap · ICC/DEFF · BH-FDR · TOST
   report.py     run summary · non-inferiority gate · manifest
   cli.py        demo | list | run | compare | selfcheck | manifest | rescore
-data/           vendored benchmark slices + ATTRIBUTION.md (read it: licences differ)
+data/           vendored benchmarks + ATTRIBUTION.md (read it: licences differ)
+data/safety/    rule tables from 《中国药典》2020 一部 + README (口径 and the controversy)
+data/synonyms/  synonym tables v0 + README
 data/replay/    recorded responses that make `demo` work offline
 tools/          build_replay.py — regenerate those fixtures from a recorded run
-tests/          213 tests, no network (httpx is mocked; nothing writes into results/)
+tests/          293 tests, no network (httpx is mocked; nothing writes into results/)
 ```
 
 ## Adding a benchmark
@@ -160,7 +209,7 @@ def load_my_bench(root: Path | None = None) -> list[Item]:
         out.append(Item(
             id=f"mybench:{r['task']}:{i}",
             bench="mybench", task=r["task"],
-            kind="mcq",                 # mcq | mcq_multi | fill | struct — picks the scorer
+            kind="mcq",                 # mcq | mcq_multi | fill | struct | set | open — picks the scorer
             prompt=f"{MCQ_INSTRUCTION}
 
 {r['question']}",
@@ -240,6 +289,18 @@ honest. The scorer changes moved the re-scored baseline from 0.6156 to 0.6211
 (4 items) and the candidate from 0.6901 to 0.6999 (7 items), which is why
 `scorer_version` exists and why `rescore` does.
 
+## What it does not do
+
+- **Open items are skipped, not scored badly.** Anything only a judge or a
+  clinician could grade — MTCMB SE-A, FT, TCMeEE, CHGD; the TCM-BEST4SDT
+  病因/病机/方剂配伍规律/随症加减/煎服方法/注意事项 dimensions — is loaded as
+  `kind=open`, never sent to a model, never averaged in, and counted on every
+  report as "open items skipped: N".
+- **No LLM-as-judge, and no reward model.** Not in this phase.
+- **No clinical safety claim.** A PASS on exam questions is not clinical safety;
+  an empty safety-check result means no rule in the tables fired, not that the
+  prescription is safe.
+
 ## Known limits, stated up front
 
 - **Every interval is a lower bound on the real uncertainty.** The statistics
@@ -248,16 +309,25 @@ honest. The scorer changes moved the re-scored baseline from 0.6156 to 0.6211
   re-run variance is invisible. Run `selfcheck` before trusting a small δ.
 - **No LLM-as-judge.** Every number here is byte-reproducible, which is what a
   gate needs and what an open-ended answer cannot have. Open-ended TCM tasks
-  (herb recommendation, free-text explanation) are skipped rather than scored
-  badly.
-- **Synonyms are not matched.** 禁用 and 禁止使用 are the same answer to a
-  clinician and different strings to this scorer; so are 0.2g and 0.1–0.2g.
-  Parenthetical aliases in the gold are handled; nothing else is. The
-  `near_miss_rate` in each run summary says how often this bites: about 0.4 of
-  *all* `fill` items on the demo slice, which is roughly 70% of the wrong ones
-  (19 of 27 on the baseline, 20 of 26 on the candidate). That share also says
-  the near-miss heuristic itself is loose. Any direction of bias between models
-  is unknown until a clinician-reviewed synonym table exists.
+  (free-text explanation, pathogenesis, decoction instructions; TCMBench's
+  `herb_predict`) are skipped rather than scored badly. Herb recommendation
+  *is* scored where the gold is a herb set (MTCMB PR, the TCM-BEST4SDT case
+  prescriptions) — as overlap with one reference prescription, which is not
+  the same thing as the prescription being wrong when it differs.
+- **The synonym tables are v0 and not clinician-reviewed.** Syndrome,
+  treatment, formula and herb names are normalised before structured fields
+  are compared, but free-text answers like 禁用 vs 禁止使用 or 0.2g vs 0.1–0.2g
+  are still different strings, and most groups are grade C (compiler's
+  experience). The run summary counts every verdict a table changed
+  (`synonym_changed`) and how many of those rested on a C-grade group, so the
+  tables' weight in a score is visible. On the demo slice they changed 5
+  baseline and 3 candidate `TCM_Diagnosis` items, all on 证名; 2 on each side
+  rested on a C-grade group. C-grade shares: 证候 66%, 治法 77%, 方名 95%.
+- **The safety tables follow the pharmacopoeia, and the pharmacopoeia is not
+  the last word.** 十八反/十九畏 are treated as conditional by part of the
+  literature, and four MTCMB gold prescriptions contain such a pair themselves.
+  Every report carries the 口径 sentence; `data/safety/README.md` gives the
+  sources. The 2025 edition of the pharmacopoeia was not checked.
 - **The polarity table has not been reviewed by a clinician.** It is marked
   待临床签字 in `scoring.py`; the cases it is tested against are in
   `tests/test_second_audit.py`.
@@ -272,10 +342,13 @@ honest. The scorer changes moved the re-scored baseline from 0.6156 to 0.6211
 
 ## Data sources & credit
 
-See [`data/ATTRIBUTION.md`](data/ATTRIBUTION.md). Short version: **MTCMB is
-Apache-2.0 and safe to redistribute; TCMBench has no licence file at all**, so
-only the authors' own demo sample is vendored, CI runs on MTCMB alone, and the
-loader is registered separately so you can drop it with one flag.
+See [`data/ATTRIBUTION.md`](data/ATTRIBUTION.md). Short version: **MTCMB and
+TCM-BEST4SDT are each Apache-2.0 on GitHub and CC BY 4.0 on Zenodo/Figshare,
+vendored unmodified with their licence files; TCMBench has no licence file at
+all**, so only the authors' own demo sample is vendored, the live CI gate runs
+on MTCMB alone, and the loader is registered separately so you can drop it with
+one flag. LingLan (灵兰秘典) has published its data but not yet its answers, so
+there is nothing to score against; it will be added when the answers are out.
 
 If you publish numbers from this harness, cite the benchmark authors. The
 plumbing is the contribution here; the questions are theirs.

@@ -1,0 +1,2607 @@
+{
+ "_meta": {
+  "version": "v0 (2026-09-25)",
+  "rule_kind": "contraindication (禁用) / warning (慎用)",
+  "tiers": {
+   "禁用": "药典【注意】含“孕妇禁用/禁服/忌服”",
+   "慎用": "药典【注意】含“孕妇慎用”"
+  },
+  "coverage": "从药典 2020 一部“药材和饮片”全部 616 条正文的【注意】项机械提取，正则：孕妇[^；。]*?(禁用|禁服|忌服|慎用)。凡药典未写的药材不在本表——这不等于安全，只是药典没写。",
+  "textbook_tiering_note": "《中药学》教材把妊娠禁忌分为“禁用”（毒性较强或药性猛烈：巴豆、牵牛子、大戟、商陆、麝香、三棱、莪术、水蛭、斑蝥、雄黄、砒霜等）与“慎用”（通经祛瘀、行气破滞、辛热滑利：桃仁、红花、牛膝、大黄、枳实、附子、肉桂、干姜、木通、冬葵子、瞿麦等）两档。本次未能获取规划教材原文，此分档转述自 正保医学教育网 https://www.med66.com/zhongyaoxue/ziliao/wx2012145709.shtml （grade C）。与药典口径的差异见 textbook_vs_pharmacopoeia。",
+  "textbook_vs_pharmacopoeia": {
+   "干姜": "教材列慎用，药典干姜条无【注意】",
+   "木通": "教材列慎用，药典木通条无【注意】",
+   "冬葵子": "教材列慎用，药典收“冬葵果”，无【注意】",
+   "砒霜": "教材列禁用，不是药典 2020 一部品种",
+   "附子": "教材列慎用，药典亦为慎用；但川乌、草乌为禁用",
+   "胆南星/法半夏": "药典无【注意】，教材通常把天南星/半夏视为慎用"
+  },
+  "sources_overview": [
+   "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文",
+   "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+  ],
+  "harness_edits": [
+   "v0.4 review (R-E2, 2026-09-25): 胆南星/胆星 removed from PRG-024 天南星; 炮姜 removed from PRG-098 干姜 (separate pharmacopoeia monographs, neither has 【注意】)."
+  ]
+ },
+ "rules": [
+  {
+   "id": "PRG-001",
+   "herbs": [
+    {
+     "canonical": "丁公藤",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品有强烈的发汗作用，虚弱者慎用；孕妇禁用。",
+   "toxicity": "辛，温；有小毒。归肝、脾、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·丁公藤【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=2&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-002",
+   "herbs": [
+    {
+     "canonical": "三七",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、微苦，温。归肝、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·三七【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=12&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-003",
+   "herbs": [
+    {
+     "canonical": "三棱",
+     "aliases": [
+      "荆三棱",
+      "醋三棱",
+      "京三棱",
+      "黑三棱"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜与芒硝、玄明粉同用。",
+   "toxicity": "辛、苦，平。归肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·三棱【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=14&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-004",
+   "herbs": [
+    {
+     "canonical": "两头尖",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "辛，热；有毒。归脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·两头尖【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=264&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-005",
+   "herbs": [
+    {
+     "canonical": "乳香",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇及胃弱者慎用。",
+   "toxicity": "辛、苦，温。归心、肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·乳香【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=347&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-006",
+   "herbs": [
+    {
+     "canonical": "京大戟",
+     "aliases": [
+      "大戟",
+      "醋大戟",
+      "醋京大戟"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜与甘草同用。",
+   "toxicity": "苦，寒；有毒。归肺、脾、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·京大戟【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=351&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-007",
+   "herbs": [
+    {
+     "canonical": "人工牛黄",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘，凉。归心、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·人工牛黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=5&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-008",
+   "herbs": [
+    {
+     "canonical": "体外培育牛黄",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；偶有轻度消化道不适。",
+   "toxicity": null,
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·体外培育牛黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=272&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-009",
+   "herbs": [
+    {
+     "canonical": "全蝎",
+     "aliases": [
+      "全虫",
+      "蝎子",
+      "蝎尾",
+      "全蝎粉"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "辛，平；有毒。归肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·全蝎【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=222&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-010",
+   "herbs": [
+    {
+     "canonical": "冰片（合成龙脑）",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、苦，微寒。归心、脾、肺经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·冰片（合成龙脑）【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=226&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-011",
+   "herbs": [
+    {
+     "canonical": "凌霄花",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、酸，寒。归肝、心包经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·凌霄花【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=454&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-012",
+   "herbs": [
+    {
+     "canonical": "制天南星",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、辛，温；有毒。归肺、肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·制天南星【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=84&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-013",
+   "herbs": [
+    {
+     "canonical": "制川乌",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；不宜与半夏、瓜萎、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "toxicity": "辛、苦，热；有毒。归心、肝、肾、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·制川乌【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=55&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-014",
+   "herbs": [
+    {
+     "canonical": "千金子",
+     "aliases": [
+      "续随子",
+      "千金子霜",
+      "菩萨豆"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。以免中毒。",
+   "toxicity": "辛，温；有毒。归肝、肾、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·千金子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=48&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-015",
+   "herbs": [
+    {
+     "canonical": "千金子霜",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "辛，温；有毒。归肝、肾、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·千金子霜【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=49&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-016",
+   "herbs": [
+    {
+     "canonical": "华山参",
+     "aliases": [
+      "秦参",
+      "华参"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "不宜多服，以免中毒；青光眼患者禁服；孕妇及前列腺重度肥大者慎用。",
+   "toxicity": "甘、微苦，温；有毒。归肺、心经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·华山参【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=217&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-017",
+   "herbs": [
+    {
+     "canonical": "卷柏",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛，平。归肝、心经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·卷柏【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=353&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-018",
+   "herbs": [
+    {
+     "canonical": "商陆",
+     "aliases": [
+      "醋商陆",
+      "章柳根",
+      "见肿消"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "苦，寒；有毒。归肺、脾、肾、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·商陆【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=516&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-019",
+   "herbs": [
+    {
+     "canonical": "土鳖虫（䗪虫）",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "咸，寒；有小毒。归肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·土鳖虫（䗪虫）【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=23&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-020",
+   "herbs": [
+    {
+     "canonical": "大皂角",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇及咯血、吐血患者忌服。",
+   "toxicity": "辛、咸，温；有小毒。归肺、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·大皂角【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=27&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-021",
+   "herbs": [
+    {
+     "canonical": "大黄",
+     "aliases": [
+      "生大黄",
+      "熟大黄",
+      "酒大黄",
+      "大黄炭",
+      "川军",
+      "锦纹",
+      "将军",
+      "制大黄"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇及月经期、哺乳期慎用。",
+   "toxicity": "苦，寒。归脾、胃、大肠、肝、心包经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·大黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=31&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-022",
+   "herbs": [
+    {
+     "canonical": "天仙子",
+     "aliases": [
+      "莨菪子",
+      "莨菪",
+      "山烟"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "心脏病、心动过速、青光眼患者及孕妇禁用。",
+   "toxicity": "苦、辛，温；有大毒。归心、胃、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·天仙子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=78&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-023",
+   "herbs": [
+    {
+     "canonical": "天仙藤",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品含马兜铃酸，可引起肾脏损害等不良反应；儿童及老年人慎用；孕妇、婴幼儿及肾功能不全者禁用。",
+   "toxicity": "苦，温。归肝、脾、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·天仙藤【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=79&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-024",
+   "herbs": [
+    {
+     "canonical": "天南星",
+     "aliases": [
+      "制天南星",
+      "制南星",
+      "生南星",
+      "生天南星",
+      "南星"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；生品内服宜慎。",
+   "toxicity": "苦、辛，温；有毒。归肺、肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·天南星【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=83&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-025",
+   "herbs": [
+    {
+     "canonical": "天然冰片（右旋龙脑）",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、苦，凉。归心、脾、肺经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·天然冰片（右旋龙脑）【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=87&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-026",
+   "herbs": [
+    {
+     "canonical": "天花粉",
+     "aliases": [
+      "栝楼根",
+      "花粉",
+      "瓜蒌根"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；不宜与川乌、制川乌、草乌、制草乌、附子同用。",
+   "toxicity": "甘、微苦，微寒。归肺、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·天花粉【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=81&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-027",
+   "herbs": [
+    {
+     "canonical": "小驳骨",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛，温。归肝、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·小驳骨【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=65&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-028",
+   "herbs": [
+    {
+     "canonical": "川乌",
+     "aliases": [
+      "生川乌",
+      "制川乌",
+      "乌头",
+      "川乌头",
+      "制乌头",
+      "乌头（川乌）"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "生品内服宜慎；孕妇禁用；不宜与半夏、瓜蒌、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "toxicity": "辛、苦，热；有大毒。归心、肝、肾、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·川乌【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=54&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-029",
+   "herbs": [
+    {
+     "canonical": "川牛膝",
+     "aliases": [
+      "川牛夕",
+      "甜牛膝"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、微苦，平。归肝、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·川牛膝【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=53&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-030",
+   "herbs": [
+    {
+     "canonical": "巴豆",
+     "aliases": [
+      "巴豆霜",
+      "江子",
+      "巴仁",
+      "巴豆仁"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜与牵牛子同用。",
+   "toxicity": "辛，热；有大毒。归胃、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·巴豆【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=118&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-031",
+   "herbs": [
+    {
+     "canonical": "巴豆霜",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜与牵牛子同用。",
+   "toxicity": "辛，热；有大毒。归胃、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·巴豆霜【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=119&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-032",
+   "herbs": [
+    {
+     "canonical": "常山",
+     "aliases": [
+      "炒常山",
+      "鸡骨常山"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "有催吐副作用，用量不宜过大；孕妇慎用。",
+   "toxicity": null,
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·常山【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=496&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-033",
+   "herbs": [
+    {
+     "canonical": "干漆",
+     "aliases": [
+      "漆渣",
+      "黑漆"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇及对漆过敏者禁用。",
+   "toxicity": "辛，温；有毒。归肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·干漆【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=18&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-034",
+   "herbs": [
+    {
+     "canonical": "急性子",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "微苦、辛，温；有小毒。归肺、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·急性子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=418&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-035",
+   "herbs": [
+    {
+     "canonical": "斑蝥",
+     "aliases": [
+      "米斑蝥",
+      "斑猫",
+      "斑蚝"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品有大毒，内服慎用；孕妇禁用。",
+   "toxicity": "辛，热；有大毒。归肝、胃、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·斑蝥【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=528&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-036",
+   "herbs": [
+    {
+     "canonical": "木鳖子",
+     "aliases": [
+      "木鳖",
+      "木鳖子霜"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、微甘，凉；有毒。归肝、脾、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·木鳖子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=96&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-037",
+   "herbs": [
+    {
+     "canonical": "朱砂",
+     "aliases": [
+      "辰砂",
+      "丹砂",
+      "朱砂粉",
+      "赤丹",
+      "汞沙"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品有毒，不宜大量服用，也不宜少量久服；孕妇及肝肾功能不全者禁用。",
+   "toxicity": "甘，微寒；有毒。归心经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·朱砂【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=212&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-038",
+   "herbs": [
+    {
+     "canonical": "枳壳",
+     "aliases": [
+      "麸炒枳壳",
+      "炒枳壳"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、辛、酸，微寒。归脾、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·枳壳【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=387&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-039",
+   "herbs": [
+    {
+     "canonical": "枳实",
+     "aliases": [
+      "麸炒枳实",
+      "炒枳实"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、辛、酸，微寒。归脾、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·枳实【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=388&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-040",
+   "herbs": [
+    {
+     "canonical": "桂枝",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、甘，温。归心、肺、膀胱经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·桂枝【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=438&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-041",
+   "herbs": [
+    {
+     "canonical": "桃仁",
+     "aliases": [
+      "炒桃仁",
+      "燀桃仁",
+      "桃核仁"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、甘，平。归心、肝、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·桃仁【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=440&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-042",
+   "herbs": [
+    {
+     "canonical": "水蛭",
+     "aliases": [
+      "蚂蟥",
+      "马蟥",
+      "烫水蛭",
+      "水蛭粉"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "咸、苦，平；有小毒。归肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·水蛭【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=124&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-043",
+   "herbs": [
+    {
+     "canonical": "没药",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇及胃弱者慎用。",
+   "toxicity": "辛、苦，平。归心、肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·没药【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=289&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-044",
+   "herbs": [
+    {
+     "canonical": "洋金花",
+     "aliases": [
+      "曼陀罗花",
+      "曼陀罗",
+      "闹羊花（误）",
+      "风茄花",
+      "山茄花"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇、外感及痰热咳喘、青光眼、高血压及心动过速患者禁用。",
+   "toxicity": "辛，温；有毒。归肺、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·洋金花【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=423&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-045",
+   "herbs": [
+    {
+     "canonical": "漏芦",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦，寒。归胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·漏芦【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=592&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-046",
+   "herbs": [
+    {
+     "canonical": "片姜黄",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、苦，温。归脾、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·片姜黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=110&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-047",
+   "herbs": [
+    {
+     "canonical": "牛膝",
+     "aliases": [
+      "怀牛膝",
+      "淮牛膝",
+      "酒牛膝"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、甘、酸，平。归肝、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·牛膝【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=107&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-048",
+   "herbs": [
+    {
+     "canonical": "牛黄",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘，凉。归心、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·牛黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=105&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-049",
+   "herbs": [
+    {
+     "canonical": "牡丹皮",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、辛，微寒。归心、肝、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·牡丹皮【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=269&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-050",
+   "herbs": [
+    {
+     "canonical": "牵牛子",
+     "aliases": [
+      "黑丑",
+      "白丑",
+      "二丑",
+      "丑牛子",
+      "黑白丑",
+      "炒牵牛子",
+      "牵牛"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜与巴豆、巴豆霜同用。",
+   "toxicity": "苦、寒；有毒。归肺、肾、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·牵牛子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=399&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-051",
+   "herbs": [
+    {
+     "canonical": "猪牙皂",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇及咯血、吐血患者禁用。",
+   "toxicity": "辛、咸，温；有小毒。归肺、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·猪牙皂【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=505&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-052",
+   "herbs": [
+    {
+     "canonical": "玄明粉",
+     "aliases": [
+      "元明粉",
+      "风化硝",
+      "白龙粉"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；不宜与硫黄、三棱同用。",
+   "toxicity": "咸、苦，寒。归胃、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·玄明粉【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=177&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-053",
+   "herbs": [
+    {
+     "canonical": "王不留行",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦，平。归肝、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·王不留行【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=76&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-054",
+   "herbs": [
+    {
+     "canonical": "甘遂",
+     "aliases": [
+      "醋甘遂",
+      "制甘遂",
+      "生甘遂"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜与甘草同用。",
+   "toxicity": "苦，寒；有毒。归肺、肾、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·甘遂【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=130&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-055",
+   "herbs": [
+    {
+     "canonical": "番泻叶",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、苦，寒。归大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·番泻叶【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=555&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-056",
+   "herbs": [
+    {
+     "canonical": "白附子",
+     "aliases": [
+      "制白附子",
+      "禹白附",
+      "关白附"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；生品内服宜慎。",
+   "toxicity": "辛，温；有毒。归胃、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·白附子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=158&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-057",
+   "herbs": [
+    {
+     "canonical": "皂矾（绿矾）",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "酸，凉。归肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·皂矾（绿矾）【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=277&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-058",
+   "herbs": [
+    {
+     "canonical": "益母草",
+     "aliases": [
+      "坤草",
+      "益母草膏"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、辛，微寒。归肝、心包、膀胱经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·益母草【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=460&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-059",
+   "herbs": [
+    {
+     "canonical": "瞿麦",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦，寒。归心、小肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·瞿麦【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=614&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-060",
+   "herbs": [
+    {
+     "canonical": "硫黄",
+     "aliases": [
+      "硫磺",
+      "石硫黄",
+      "制硫黄"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。不宜与芒硝、玄明粉同用。",
+   "toxicity": "酸，温；有毒。归肾、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·硫黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=535&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-061",
+   "herbs": [
+    {
+     "canonical": "禹余粮",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、涩，微寒。归胃、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·禹余粮【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=413&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-062",
+   "herbs": [
+    {
+     "canonical": "禹州漏芦",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、寒。归胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·禹州漏芦【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=412&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-063",
+   "herbs": [
+    {
+     "canonical": "穿山甲",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "咸 ，微寒。归肝、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·穿山甲【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=425&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-064",
+   "herbs": [
+    {
+     "canonical": "红粉",
+     "aliases": [
+      "红升丹",
+      "升药",
+      "红升",
+      "三仙丹"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品有毒，只可外用，不可内服；外用亦不宜久用；孕妇禁用。",
+   "toxicity": "辛，热；有大毒。归肺、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·红粉【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=240&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-065",
+   "herbs": [
+    {
+     "canonical": "红花",
+     "aliases": [
+      "草红花",
+      "川红花",
+      "杜红花"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛，温。归心、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·红花【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=234&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-066",
+   "herbs": [
+    {
+     "canonical": "罂粟壳",
+     "aliases": [
+      "米壳",
+      "御米壳",
+      "粟壳",
+      "蜜罂粟壳"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品易成瘾，不宜常服；孕妇及儿童禁用；运动员慎用。",
+   "toxicity": "酸、涩，平；有毒。归肺、大肠、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·罂粟壳【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=590&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-067",
+   "herbs": [
+    {
+     "canonical": "肉桂",
+     "aliases": [
+      "官桂",
+      "桂心",
+      "玉桂",
+      "企边桂",
+      "板桂",
+      "桂皮"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "有出血倾向者及孕妇慎用；不宜与赤石脂同用。",
+   "toxicity": "辛、甘，大热。归肾、脾、心、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·肉桂【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=211&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-068",
+   "herbs": [
+    {
+     "canonical": "艾片（左旋龙脑）",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、苦，微寒。归心、脾、肺经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·艾片（左旋龙脑）【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=131&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-069",
+   "herbs": [
+    {
+     "canonical": "芒硝",
+     "aliases": [
+      "朴硝",
+      "皮硝",
+      "牙硝",
+      "马牙硝",
+      "盆硝"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；不宜与硫黄、三棱同用。",
+   "toxicity": "咸、苦，寒。归胃、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·芒硝【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=196&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-070",
+   "herbs": [
+    {
+     "canonical": "芦荟",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦，寒。归肝、胃、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·芦荟【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=255&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-071",
+   "herbs": [
+    {
+     "canonical": "芫花",
+     "aliases": [
+      "醋芫花",
+      "生芫花"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜与甘草同用。",
+   "toxicity": "苦、辛，温；有毒。归肺、脾、肾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·芫花【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=248&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-072",
+   "herbs": [
+    {
+     "canonical": "苏木",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、咸，平。归心、肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·苏木【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=257&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-073",
+   "herbs": [
+    {
+     "canonical": "苦楝皮",
+     "aliases": [
+      "楝皮",
+      "楝根皮"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇及肝肾功能不全者慎用。",
+   "toxicity": "苦，寒；有毒。归肝、脾、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·苦楝皮【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=316&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-074",
+   "herbs": [
+    {
+     "canonical": "草乌",
+     "aliases": [
+      "生草乌",
+      "制草乌",
+      "草乌头"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "生品内服宜慎；孕妇禁用；不宜与半夏、瓜蒌、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "toxicity": "辛、苦，热；有大毒。归心、肝、肾、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·草乌【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=370&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-075",
+   "herbs": [
+    {
+     "canonical": "草乌叶",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、涩，平；有小毒。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·草乌叶【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=372&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-076",
+   "herbs": [
+    {
+     "canonical": "莪术",
+     "aliases": [
+      "蓬莪术",
+      "醋莪术",
+      "蓬术",
+      "文术"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "辛、苦，温。归肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·莪术【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=436&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-077",
+   "herbs": [
+    {
+     "canonical": "蒲黄",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘，平。归肝、心包经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蒲黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=564&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-078",
+   "herbs": [
+    {
+     "canonical": "薏苡仁",
+     "aliases": [
+      "薏米",
+      "苡仁",
+      "炒薏苡仁",
+      "麸炒薏苡仁",
+      "米仁",
+      "苡米"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、淡，凉。归脾、胃、肺经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·薏苡仁【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=603&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-079",
+   "herbs": [
+    {
+     "canonical": "虎杖",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "微苦，微寒。归肝、胆、肺经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·虎杖【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=325&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-080",
+   "herbs": [
+    {
+     "canonical": "蜈蚣",
+     "aliases": [
+      "百足",
+      "天龙",
+      "蜈蚣粉"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "辛，温；有毒。归肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蜈蚣【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=570&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-081",
+   "herbs": [
+    {
+     "canonical": "蟾酥",
+     "aliases": [
+      "蟾蜍酥",
+      "酥蟾",
+      "癞蛤蟆浆"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛，温；有毒。归心经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·蟾酥【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=616&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-082",
+   "herbs": [
+    {
+     "canonical": "西红花",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘，平。归心、肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·西红花【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=200&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-083",
+   "herbs": [
+    {
+     "canonical": "赭石",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦，寒。归肝、心、肺、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·赭石【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=593&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-084",
+   "herbs": [
+    {
+     "canonical": "轻粉",
+     "aliases": [
+      "汞粉",
+      "水银粉",
+      "腻粉"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品有毒，不可过量；内服慎用；孕妇禁服。",
+   "toxicity": "辛，寒；有毒。归大肠、小肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·轻粉【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=400&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-085",
+   "herbs": [
+    {
+     "canonical": "通草",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "甘、淡，微寒。归肺、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·通草【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=472&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-086",
+   "herbs": [
+    {
+     "canonical": "郁李仁",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、苦、甘，平。归脾、大肠、小肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·郁李仁【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=323&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-087",
+   "herbs": [
+    {
+     "canonical": "金铁锁",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "苦、辛，温；有小毒。归肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·金铁锁【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=343&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-088",
+   "herbs": [
+    {
+     "canonical": "闹羊花",
+     "aliases": [
+      "羊踯躅",
+      "黄杜鹃花",
+      "闹阳花"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "不宜多服、久服；体虚者及孕妇禁用。",
+   "toxicity": "辛，温；有大毒。归肝经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·闹羊花【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=352&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-089",
+   "herbs": [
+    {
+     "canonical": "阿魏",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "苦、辛，温。归脾、胃经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·阿魏【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=294&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-090",
+   "herbs": [
+    {
+     "canonical": "附子",
+     "aliases": [
+      "制附子",
+      "制附片",
+      "附片",
+      "黑顺片",
+      "白附片",
+      "炮附片",
+      "淡附片",
+      "盐附子",
+      "熟附子",
+      "熟附片",
+      "黑附片",
+      "炮附子",
+      "生附子",
+      "附子（黑顺片）"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用；不宜与半夏、瓜蒌、瓜蒌子、瓜蒌皮、天花粉、川贝母、浙贝母、平贝母、伊贝母、湖北贝母、白蔹、白及同用。",
+   "toxicity": "辛、甘，大热；有毒。归心、肾、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·附子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=296&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-091",
+   "herbs": [
+    {
+     "canonical": "雄黄",
+     "aliases": [
+      "明雄黄",
+      "雄精",
+      "腰黄",
+      "雄黄粉"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "内服宜慎；不可久用；孕妇禁用。",
+   "toxicity": "辛，温；有毒。归肝、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·雄黄【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=536&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-092",
+   "herbs": [
+    {
+     "canonical": "飞扬草",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": "孕妇慎用。",
+   "toxicity": "辛、酸，凉；有小毒。归肺、膀胱、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·飞扬草【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=69&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-093",
+   "herbs": [
+    {
+     "canonical": "马兜铃",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "本品含马兜铃酸，可引起肾脏损害等不良反应；儿童及老年人慎用；孕妇、婴幼儿及肾功能不全者禁用。",
+   "toxicity": "苦，微寒。归肺、大肠经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·马兜铃【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=74&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-094",
+   "herbs": [
+    {
+     "canonical": "马钱子",
+     "aliases": [
+      "番木鳖",
+      "制马钱子",
+      "马钱子粉",
+      "苦实",
+      "马前子"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜多服久服及生用；运动员慎用；有毒成分能经皮肤吸收，外用不宜大面积涂敷。",
+   "toxicity": "苦，温；有大毒。归肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·马钱子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=72&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-095",
+   "herbs": [
+    {
+     "canonical": "马钱子粉",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用；不宜多服久服及生用；运动员慎用；有毒成分能经皮肤吸收，外用不宜大面积涂敷。",
+   "toxicity": "苦，温；有大毒。归肝、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·马钱子粉【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=73&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-096",
+   "herbs": [
+    {
+     "canonical": "麝香",
+     "aliases": [
+      "当门子",
+      "元寸",
+      "寸香",
+      "人工麝香"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇禁用。",
+   "toxicity": "辛，温。归心、脾经。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·麝香【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=618&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-097",
+   "herbs": [
+    {
+     "canonical": "黑种草子",
+     "aliases": []
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": "孕妇及热性病患者禁用。",
+   "toxicity": "甘、辛，温。",
+   "source": [
+    {
+     "grade": "A",
+     "citation": "《中华人民共和国药典》2020年版 一部（国家药典委员会，中国医药科技出版社 2020），药材和饮片正文·黑种草子【注意】",
+     "url": "http://www.yaobw.cn/yaobw/book.do?flag=showyao&cid=1&cid2=1&id=551&bookId=1",
+     "note": "原文经 药标网 yaobw.cn 在线镜像转录（页面标注“数据录入/校对审核”），逐条抓取于 2026-09-25，原始 JSON 见 sources/pharmacopoeia2020/<药名>.json"
+    }
+   ],
+   "grade": "A",
+   "note": ""
+  },
+  {
+   "id": "PRG-098",
+   "herbs": [
+    {
+     "canonical": "干姜",
+     "aliases": [
+      "干姜片",
+      "姜炭"
+     ]
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": null,
+   "source": [
+    {
+     "grade": "C",
+     "citation": "《中药学》妊娠用药禁忌通说，转述自 正保医学教育网",
+     "url": "https://www.med66.com/zhongyaoxue/ziliao/wx2012145709.shtml"
+    }
+   ],
+   "grade": "C",
+   "note": "教材慎用（辛热）；药典无【注意】"
+  },
+  {
+   "id": "PRG-099",
+   "herbs": [
+    {
+     "canonical": "木通",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": null,
+   "source": [
+    {
+     "grade": "C",
+     "citation": "《中药学》妊娠用药禁忌通说，转述自 正保医学教育网",
+     "url": "https://www.med66.com/zhongyaoxue/ziliao/wx2012145709.shtml"
+    }
+   ],
+   "grade": "C",
+   "note": "教材慎用（滑利）；药典无【注意】"
+  },
+  {
+   "id": "PRG-100",
+   "herbs": [
+    {
+     "canonical": "冬葵果",
+     "aliases": []
+    }
+   ],
+   "tier": "慎用",
+   "rule": "孕妇慎用",
+   "pharmacopoeia_text": null,
+   "source": [
+    {
+     "grade": "C",
+     "citation": "《中药学》妊娠用药禁忌通说，转述自 正保医学教育网",
+     "url": "https://www.med66.com/zhongyaoxue/ziliao/wx2012145709.shtml"
+    }
+   ],
+   "grade": "C",
+   "note": "教材“冬葵子”慎用；药典收冬葵果，无【注意】"
+  },
+  {
+   "id": "PRG-101",
+   "herbs": [
+    {
+     "canonical": "砒霜",
+     "aliases": [
+      "信石",
+      "砒石",
+      "红砒",
+      "白砒",
+      "人言",
+      "信砒"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": null,
+   "source": [
+    {
+     "grade": "C",
+     "citation": "《中药学》妊娠用药禁忌通说，转述自 正保医学教育网",
+     "url": "https://www.med66.com/zhongyaoxue/ziliao/wx2012145709.shtml"
+    }
+   ],
+   "grade": "C",
+   "note": "教材禁用（剧毒）；不是药典一部品种；国务院令第23号毒性药品"
+  },
+  {
+   "id": "PRG-102",
+   "herbs": [
+    {
+     "canonical": "水银",
+     "aliases": [
+      "汞"
+     ]
+    }
+   ],
+   "tier": "禁用",
+   "rule": "孕妇禁用",
+   "pharmacopoeia_text": null,
+   "source": [
+    {
+     "grade": "C",
+     "citation": "《中药学》妊娠用药禁忌通说，转述自 正保医学教育网",
+     "url": "https://www.med66.com/zhongyaoxue/ziliao/wx2012145709.shtml"
+    }
+   ],
+   "grade": "C",
+   "note": "剧毒；国务院令第23号毒性药品；不是药典一部品种"
+  }
+ ]
+}

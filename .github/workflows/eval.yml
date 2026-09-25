@@ -62,11 +62,29 @@ jobs:
             tcm-eval-cache-${{ hashFiles('data/manifest.json', 'providers.yaml') }}-
       # MTCMB only: it is Apache-2.0. TCMBench ships no licence file, so it is
       # not run in CI. See data/ATTRIBUTION.md.
+      # The candidate runs the exact slice the committed baseline was recorded
+      # on (data/replay/slice.json). `--limit 800` stopped overlapping it once
+      # all twelve MTCMB subsets were vendored (121 of 150 shared, plus 679 items
+      # the baseline never saw). Until a new baseline is recorded, the gate
+      # samples by id; the next step refuses to compare if it does not cover
+      # every baseline item.
       - name: candidate run
         env: { ZHIPU_API_KEY: "${{ secrets.ZHIPU_API_KEY }}" }
         run: >
-          python -m tcm_eval run --bench mtcmb --limit 800 --provider glm
+          python -m tcm_eval run --bench mtcmb --slice data/replay/slice.json --provider glm
           --run-id candidate --label "CI candidate"
+      - name: candidate must cover every baseline item
+        run: |
+          python - <<'EOF'
+          import json, sys
+          b = json.load(open("results/baseline.json", encoding="utf-8"))
+          c = json.load(open("results/candidate.json", encoding="utf-8"))
+          base = {r["id"] for r in b["rows"]}
+          cand = {r["id"] for r in c["rows"]}
+          print(f"baseline {len(base)} scored ids, candidate covers {len(base & cand)}")
+          if len(base & cand) < len(base):
+              sys.exit("the candidate slice does not contain every baseline item; the gate would compare different questions")
+          EOF
       # Fifty real calls per run: on the weekly schedule and manual runs only,
       # not on every PR.
       - name: drift probe — 50 items with the cache off, served id must match the candidate's

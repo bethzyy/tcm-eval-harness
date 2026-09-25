@@ -1,0 +1,1136 @@
+{
+ "_meta": {
+  "version": "v0 (2026-09-25)",
+  "purpose": "证候名同义归一表，供 harness 的 struct/fill 评分在精确匹配失败后做同义容忍。",
+  "normalisation_rules_apply_first": [
+   "去掉末尾的“证”“症”“型”（风寒束表证 → 风寒束表）。MTCMB TCM-Diagnosis 的 gold 证名不带“证”（如“风寒束表”），TCM-BEST4SDT 的证型选项带“证”（如“湿热下注证”）——两套 gold 自身就不一致，这条规则来自数据实测（grade B）。",
+   "繁简/异体统一：藏↔脏、熄↔息、瘀↔淤、涌↔湧、鬱↔郁、脈↔脉、濕↔湿、內↔内、陽↔阳、陰↔阴。",
+   "去掉空白与全角括号内的注释。",
+   "以上仍不匹配，再查本表 group；仍不匹配，可退回灵兰协议的字符级 F1≥0.7（见 _meta.sources.linglan）。"
+  ],
+  "grade_scale": "A=国家标准/药典原文; B=规划教材或基准数据集 gold 实测; C=经验/网络转述",
+  "sources": {
+   "linglan": "LingLanMiDian (arXiv:2602.01779) §3.4.2 DTR-F1：预测与 gold 标签做一对一二分匹配，字符级 F1≥0.7 视为同义；论文明言“the field currently lacks a synonym and normalization resource broad enough” —— 即灵兰**没有**发布同义词表，本表是补这个缺口的 v0。https://arxiv.org/abs/2602.01779",
+   "gbt16751_2": "GB/T 16751.2-2021《中医临床诊疗术语 第2部分：证候》，收录 2060 条证候术语（含 406 类目词）。本次未能获取正文（仅元数据页 https://www.waizi.org.cn/bz/130489.html ），因此没有任何条目标 A；后续拿到 PDF 后可把 group 内的“规范名”对齐到该标准并升级。",
+   "mtcmb": "MTCMB TCM-Diagnosis / TCM-FRD gold（_staging/mtcmb-full/），证名不带“证”字。",
+   "best4sdt": "TCM-BEST4SDT TCM_SDT.json 证型选项（带“证”字，10 选项）。",
+   "experience": "编者经验（中医基础理论/中医诊断学教材通用表述），未逐条核对原文，一律 grade C。"
+  },
+  "field_semantics": {
+   "canonical": "组内推荐规范名（倾向 GB/T 16751.2 风格：脏腑+病性+证）",
+   "members": "视为同义、可互换计分的写法",
+   "near_miss": "语义相近但**不**视为同义的写法，评分时不得合并；给出理由",
+   "grade": "本组依据等级",
+   "source": "依据"
+  },
+  "harness_edits": [
+   "v0.4 review (R-E2, 2026-09-25): moved to near_miss — 热毒蕴结 (group 热毒炽盛证)"
+  ]
+ },
+ "groups": [
+  {
+   "canonical": "脾气虚证",
+   "members": [
+    "脾气虚",
+    "脾气亏虚",
+    "脾虚气弱",
+    "脾气不足",
+    "脾虚"
+   ],
+   "near_miss": {
+    "脾胃气虚": "多一个胃，教材单列",
+    "脾阳虚": "病性不同"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "脾阳虚证",
+   "members": [
+    "脾阳虚",
+    "脾阳不振",
+    "脾阳亏虚",
+    "脾阳不足",
+    "脾虚寒证"
+   ],
+   "near_miss": {
+    "脾胃虚寒": "教材常与脾阳虚互用，但涉及胃，保守起见单列一组"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "脾胃虚寒证",
+   "members": [
+    "脾胃虚寒",
+    "中焦虚寒",
+    "脾胃阳虚",
+    "中阳不足",
+    "脾胃虚弱偏寒"
+   ],
+   "near_miss": {
+    "脾阳虚": "见上组"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "脾胃气虚证",
+   "members": [
+    "脾胃气虚",
+    "脾胃虚弱",
+    "中气不足",
+    "中气虚弱"
+   ],
+   "near_miss": {
+    "中气下陷": "有下陷表现，是脾气虚的进一步发展，教材单列"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "脾虚气陷证",
+   "members": [
+    "脾虚气陷",
+    "中气下陷",
+    "脾气下陷",
+    "气虚下陷"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "脾不统血证",
+   "members": [
+    "脾不统血",
+    "脾虚失统",
+    "气不摄血",
+    "脾虚不摄"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 证型选项含“脾虚失统证”；其余 experience"
+  },
+  {
+   "canonical": "脾虚湿盛证",
+   "members": [
+    "脾虚湿盛",
+    "脾虚湿困",
+    "脾虚湿阻",
+    "脾虚湿蕴",
+    "脾虚夹湿"
+   ],
+   "near_miss": {
+    "湿困脾土/寒湿困脾": "以邪实为主，教材单列（见寒湿困脾组）"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“脾虚湿盛证”；其余 experience"
+  },
+  {
+   "canonical": "寒湿困脾证",
+   "members": [
+    "寒湿困脾",
+    "寒湿中阻",
+    "寒湿困阻脾胃",
+    "湿困脾阳",
+    "寒湿内困"
+   ],
+   "near_miss": {
+    "脾虚湿盛": "本虚标实侧重不同"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "湿热蕴脾证",
+   "members": [
+    "湿热蕴脾",
+    "脾胃湿热",
+    "湿热中阻",
+    "湿热困脾",
+    "中焦湿热",
+    "脾经湿热"
+   ],
+   "near_miss": {
+    "肝胆湿热": "病位不同"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“湿热蕴脾证”；其余 experience"
+  },
+  {
+   "canonical": "肝郁气滞证",
+   "members": [
+    "肝郁气滞",
+    "肝气郁结",
+    "肝气郁滞",
+    "肝郁",
+    "肝气不舒",
+    "肝郁气结",
+    "肝气郁"
+   ],
+   "near_miss": {
+    "肝郁化火": "已化火",
+    "肝郁脾虚": "兼脾虚"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“肝郁气滞证”；其余 experience"
+  },
+  {
+   "canonical": "肝郁化火证",
+   "members": [
+    "肝郁化火",
+    "肝郁化热",
+    "气郁化火",
+    "肝经郁热",
+    "肝郁郁热"
+   ],
+   "near_miss": {
+    "肝火上炎": "实火为主，无明显郁的前提，教材单列"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肝火上炎证",
+   "members": [
+    "肝火上炎",
+    "肝火炽盛",
+    "肝火亢盛",
+    "肝经实火",
+    "肝火旺盛",
+    "肝火"
+   ],
+   "near_miss": {
+    "肝阳上亢": "本虚标实，属虚实夹杂"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“肝火炽盛证”；其余 experience"
+  },
+  {
+   "canonical": "肝阳上亢证",
+   "members": [
+    "肝阳上亢",
+    "肝阳亢盛",
+    "肝阳偏亢",
+    "肝阳亢逆"
+   ],
+   "near_miss": {
+    "阴虚阳亢": "MTCMB MSDD 标签空间里二者并列，是两个标签",
+    "肝阳化风": "已动风"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“肝阳上亢证”“阴虚阳亢证”并列；其余 experience"
+  },
+  {
+   "canonical": "肝阳化风证",
+   "members": [
+    "肝阳化风",
+    "肝阳上亢化风",
+    "肝阳动风",
+    "阳亢风动"
+   ],
+   "near_miss": {
+    "肝风内动": "上位类目，涵盖热极生风/阴虚风动/血虚生风"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "热极生风证",
+   "members": [
+    "热极生风",
+    "热盛动风",
+    "热盛风动",
+    "肝热动风",
+    "热盛生风"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 证型选项含“肝热动风证”；其余 experience"
+  },
+  {
+   "canonical": "阴虚风动证",
+   "members": [
+    "阴虚风动",
+    "虚风内动",
+    "阴虚动风",
+    "阴虚生风"
+   ],
+   "near_miss": {
+    "血虚生风": "病性不同"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“阴虚风动证”；其余 experience"
+  },
+  {
+   "canonical": "血虚生风证",
+   "members": [
+    "血虚生风",
+    "血虚风动",
+    "血虚风燥"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肝郁脾虚证",
+   "members": [
+    "肝郁脾虚",
+    "肝脾不调",
+    "肝郁乘脾",
+    "肝木乘土",
+    "肝脾不和"
+   ],
+   "near_miss": {
+    "肝胃不和": "病位在胃"
+   },
+   "grade": "C",
+   "source": "experience（肝脾不和在部分教材泛指，纳入时请谨慎）"
+  },
+  {
+   "canonical": "肝胃不和证",
+   "members": [
+    "肝胃不和",
+    "肝气犯胃",
+    "肝胃气滞",
+    "肝郁犯胃",
+    "肝胃不调",
+    "肝气横逆犯胃"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肝肾阴虚证",
+   "members": [
+    "肝肾阴虚",
+    "肝肾阴亏",
+    "肝肾阴虚亏损",
+    "肝肾阴虚证"
+   ],
+   "near_miss": {
+    "肝肾亏虚/肝肾不足": "未指明阴阳，见下组"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“肝肾阴虚证”；其余 experience"
+  },
+  {
+   "canonical": "肝肾亏虚证",
+   "members": [
+    "肝肾亏虚",
+    "肝肾不足",
+    "肝肾两虚",
+    "肝肾亏损"
+   ],
+   "near_miss": {
+    "肝肾阴虚": "更具体；评分时若 gold 为肝肾阴虚而预测为肝肾亏虚，建议判半对而非全对"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肝胆湿热证",
+   "members": [
+    "肝胆湿热",
+    "肝经湿热",
+    "湿热蕴结肝胆",
+    "肝胆蕴热夹湿"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肝血虚证",
+   "members": [
+    "肝血虚",
+    "肝血不足",
+    "肝血亏虚",
+    "血虚肝失所养"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肝阴虚证",
+   "members": [
+    "肝阴虚",
+    "肝阴不足",
+    "肝阴亏虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肾阳虚证",
+   "members": [
+    "肾阳虚",
+    "肾阳亏虚",
+    "肾阳不足",
+    "肾阳虚衰",
+    "命门火衰",
+    "元阳不足"
+   ],
+   "near_miss": {
+    "脾肾阳虚": "兼脾",
+    "阳虚水泛": "有水停"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肾阴虚证",
+   "members": [
+    "肾阴虚",
+    "肾阴亏虚",
+    "肾阴不足",
+    "肾阴亏损",
+    "肾阴亏耗",
+    "真阴不足"
+   ],
+   "near_miss": {
+    "阴虚火旺": "已有火象"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肾气虚证",
+   "members": [
+    "肾气虚",
+    "肾气亏虚",
+    "肾气不足",
+    "肾虚"
+   ],
+   "near_miss": {
+    "肾气不固": "以不固为特征，教材单列"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肾气不固证",
+   "members": [
+    "肾气不固",
+    "肾虚不固",
+    "肾失固摄",
+    "下元不固"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肾精不足证",
+   "members": [
+    "肾精不足",
+    "肾精亏虚",
+    "肾精亏损",
+    "精亏"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肾虚血瘀证",
+   "members": [
+    "肾虚血瘀",
+    "肾虚兼血瘀",
+    "肾虚夹瘀"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 证型选项含“肾虚血瘀证”"
+  },
+  {
+   "canonical": "脾肾阳虚证",
+   "members": [
+    "脾肾阳虚",
+    "脾肾阳衰",
+    "脾肾虚寒",
+    "脾肾两虚偏阳虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "阳虚水泛证",
+   "members": [
+    "阳虚水泛",
+    "阳虚水停",
+    "肾阳虚水泛",
+    "阳虚水肿",
+    "阳虚水湿泛滥"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“阳虚水停证”；其余 experience"
+  },
+  {
+   "canonical": "心血虚证",
+   "members": [
+    "心血虚",
+    "心血不足",
+    "心血亏虚",
+    "心血亏耗"
+   ],
+   "near_miss": {
+    "心脾两虚": "兼脾"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "心气虚证",
+   "members": [
+    "心气虚",
+    "心气不足",
+    "心气亏虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "心阳虚证",
+   "members": [
+    "心阳虚",
+    "心阳不振",
+    "心阳不足",
+    "心阳亏虚"
+   ],
+   "near_miss": {
+    "心阳暴脱": "危重证，单列"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "心阴虚证",
+   "members": [
+    "心阴虚",
+    "心阴不足",
+    "心阴亏虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "心脾两虚证",
+   "members": [
+    "心脾两虚",
+    "心脾气血两虚",
+    "心脾气血亏虚",
+    "心脾血虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "心肾不交证",
+   "members": [
+    "心肾不交",
+    "水火不济",
+    "水火失济",
+    "心肾失交"
+   ],
+   "near_miss": {
+    "心肾阴虚": "无“不交”之意"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "心火亢盛证",
+   "members": [
+    "心火亢盛",
+    "心火炽盛",
+    "心火上炎",
+    "心火旺盛",
+    "心经实火"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 证型选项含“心火亢盛证”；其余 experience"
+  },
+  {
+   "canonical": "痰火扰心证",
+   "members": [
+    "痰火扰心",
+    "痰热扰心",
+    "痰火扰神",
+    "痰热扰神",
+    "痰火内扰"
+   ],
+   "near_miss": {
+    "痰蒙心窍": "闭而非扰"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "痰蒙心窍证",
+   "members": [
+    "痰蒙心窍",
+    "痰迷心窍",
+    "痰浊蒙窍",
+    "痰阻心窍",
+    "痰浊蒙蔽心窍"
+   ],
+   "near_miss": {
+    "痰热闭窍": "有热"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“痰热闭窍证”作为对照项；其余 experience"
+  },
+  {
+   "canonical": "心脉痹阻证",
+   "members": [
+    "心脉痹阻",
+    "心血瘀阻",
+    "瘀阻心脉",
+    "心血瘀滞",
+    "心脉瘀阻"
+   ],
+   "near_miss": {
+    "痰瘀互结": "MSDD 标签单列"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "心胆气虚证",
+   "members": [
+    "心胆气虚",
+    "心虚胆怯",
+    "胆气虚怯"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肺气虚证",
+   "members": [
+    "肺气虚",
+    "肺气不足",
+    "肺气亏虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肺阴虚证",
+   "members": [
+    "肺阴虚",
+    "肺阴不足",
+    "肺阴亏虚",
+    "肺阴亏耗"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肺脾气虚证",
+   "members": [
+    "肺脾气虚",
+    "脾肺气虚",
+    "肺脾两虚",
+    "脾肺两虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "肺肾阴虚证",
+   "members": [
+    "肺肾阴虚",
+    "肺肾阴亏",
+    "肺肾两虚偏阴虚"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "风寒束表证",
+   "members": [
+    "风寒束表",
+    "风寒表证",
+    "风寒犯表",
+    "外感风寒",
+    "风寒袭表",
+    "风寒外束",
+    "风寒表实"
+   ],
+   "near_miss": {
+    "风寒犯肺": "病位在肺，MTCMB gold 二者并存（感冒 vs 咳嗽）",
+    "风寒表虚": "有汗，桂枝汤证，教材单列"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-Diagnosis gold“风寒束表”；best4sdt 选项“风寒表证”；其余 experience"
+  },
+  {
+   "canonical": "风热犯表证",
+   "members": [
+    "风热犯表",
+    "风热表证",
+    "外感风热",
+    "风热袭表",
+    "风热外袭"
+   ],
+   "near_miss": {
+    "风热犯肺": "见下组"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "风热犯肺证",
+   "members": [
+    "风热犯肺",
+    "风热袭肺",
+    "风热伤肺",
+    "风热犯肺证"
+   ],
+   "near_miss": {
+    "风热壅肺": "程度更重，部分教材单列，可按需合并"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-Diagnosis gold“风热犯肺”；其余 experience"
+  },
+  {
+   "canonical": "风寒犯肺证",
+   "members": [
+    "风寒犯肺",
+    "风寒袭肺",
+    "风寒束肺",
+    "风寒闭肺"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "痰热壅肺证",
+   "members": [
+    "痰热壅肺",
+    "痰热郁肺",
+    "痰热蕴肺",
+    "痰热阻肺",
+    "痰热壅肺证"
+   ],
+   "near_miss": {
+    "肺热炽盛": "无痰"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "痰湿阻肺证",
+   "members": [
+    "痰湿阻肺",
+    "痰湿蕴肺",
+    "痰浊阻肺",
+    "痰湿壅肺",
+    "痰浊壅肺"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "燥邪犯肺证",
+   "members": [
+    "燥邪犯肺",
+    "燥邪伤肺",
+    "燥热犯肺",
+    "肺燥"
+   ],
+   "near_miss": {
+    "温燥犯肺/凉燥犯肺": "子类，按需合并到本组"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "胃阴虚证",
+   "members": [
+    "胃阴虚",
+    "胃阴不足",
+    "胃阴亏虚",
+    "胃阴亏耗"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "胃热炽盛证",
+   "members": [
+    "胃热炽盛",
+    "胃火炽盛",
+    "胃热",
+    "胃火",
+    "胃火上炎",
+    "胃热壅盛"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "食滞胃脘证",
+   "members": [
+    "食滞胃脘",
+    "饮食停滞",
+    "食积胃脘",
+    "食滞肠胃",
+    "伤食",
+    "饮食积滞",
+    "食积"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "大肠湿热证",
+   "members": [
+    "大肠湿热",
+    "湿热下注大肠",
+    "肠道湿热",
+    "湿热蕴结大肠",
+    "肠腑湿热"
+   ],
+   "near_miss": {
+    "湿热下注": "更泛，见下组"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "湿热下注证",
+   "members": [
+    "湿热下注",
+    "湿热下迫",
+    "下焦湿热",
+    "湿热流注下焦"
+   ],
+   "near_miss": {
+    "膀胱湿热": "更具体"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“湿热下注证”；其余 experience"
+  },
+  {
+   "canonical": "膀胱湿热证",
+   "members": [
+    "膀胱湿热",
+    "湿热蕴结膀胱",
+    "湿热下注膀胱"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "阳明腑实证",
+   "members": [
+    "阳明腑实",
+    "阳明腑证",
+    "热结肠腑",
+    "胃肠实热",
+    "腑实热结",
+    "热结阳明"
+   ],
+   "near_miss": {
+    "阳明经证": "白虎汤证，不同"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“阳明腑实证”；其余 experience"
+  },
+  {
+   "canonical": "少阳证",
+   "members": [
+    "邪犯少阳",
+    "少阳证",
+    "半表半里证",
+    "邪在少阳",
+    "少阳病",
+    "邪郁少阳"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "气滞血瘀证",
+   "members": [
+    "气滞血瘀",
+    "气滞血阻",
+    "气血瘀滞",
+    "气血瘀阻",
+    "气滞瘀阻"
+   ],
+   "near_miss": {
+    "气虚血瘀": "病性不同（MSDD 二者是并列标签）"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“气滞血瘀证”“气虚血瘀证”并列；其余 experience"
+  },
+  {
+   "canonical": "气虚血瘀证",
+   "members": [
+    "气虚血瘀",
+    "气虚血滞",
+    "气虚血阻",
+    "气虚夹瘀"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“气虚血瘀证”"
+  },
+  {
+   "canonical": "血瘀证",
+   "members": [
+    "血瘀",
+    "瘀血内阻",
+    "瘀血阻滞",
+    "瘀血阻络",
+    "瘀阻",
+    "血瘀内停",
+    "瘀血"
+   ],
+   "near_miss": {
+    "气滞血瘀": "兼气滞"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "寒凝血瘀证",
+   "members": [
+    "寒凝血瘀",
+    "寒凝血滞",
+    "寒凝血脉",
+    "寒凝瘀阻",
+    "寒凝气滞血瘀"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "血热证",
+   "members": [
+    "血热",
+    "血分热盛",
+    "血热内蕴",
+    "血分有热"
+   ],
+   "near_miss": {
+    "血热妄行": "已见出血，症状层面的说法，部分教材作证名"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "气血两虚证",
+   "members": [
+    "气血两虚",
+    "气血亏虚",
+    "气血不足",
+    "气血双亏",
+    "气血俱虚",
+    "气血两亏"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 证型选项含“气血两虚证”；其余 experience"
+  },
+  {
+   "canonical": "气阴两虚证",
+   "members": [
+    "气阴两虚",
+    "气阴亏虚",
+    "气阴不足",
+    "气阴两伤",
+    "气阴两亏"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“气阴两虚证”；best4sdt 选项同名"
+  },
+  {
+   "canonical": "阴虚火旺证",
+   "members": [
+    "阴虚火旺",
+    "虚火上炎",
+    "阴虚阳亢化火",
+    "虚火内炽"
+   ],
+   "near_miss": {
+    "阴虚内热": "程度较轻，部分教材视为同义；保守起见半对",
+    "阴虚阳亢": "MSDD 标签单列"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "阴虚内热证",
+   "members": [
+    "阴虚内热",
+    "阴虚有热",
+    "阴虚生热"
+   ],
+   "near_miss": {
+    "阴虚火旺": "见上组"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "痰湿证",
+   "members": [
+    "痰湿",
+    "痰湿内阻",
+    "痰湿内蕴",
+    "痰浊内阻",
+    "痰湿内盛",
+    "痰浊内蕴"
+   ],
+   "near_miss": {
+    "痰湿痹阻": "MSDD 标签，痹阻在经络关节"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“痰湿痹阻证”作对照；其余 experience"
+  },
+  {
+   "canonical": "痰瘀互结证",
+   "members": [
+    "痰瘀互结",
+    "痰瘀阻络",
+    "痰瘀交阻",
+    "痰瘀阻滞",
+    "痰瘀互阻",
+    "痰瘀痹阻"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“痰瘀互结证”；其余 experience"
+  },
+  {
+   "canonical": "痰热蕴结证",
+   "members": [
+    "痰热蕴结",
+    "痰热内蕴",
+    "痰热互结",
+    "痰热郁结"
+   ],
+   "near_miss": {
+    "痰热壅肺": "病位在肺"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-MSDD 标签“痰热蕴结证”"
+  },
+  {
+   "canonical": "热毒炽盛证",
+   "members": [
+    "热毒炽盛",
+    "热毒壅盛",
+    "火毒炽盛",
+    "热毒内盛",
+    "火毒壅盛"
+   ],
+   "near_miss": {
+    "热毒蕴肤": "病位在肤（best4sdt 有此项）",
+    "热毒蕴结": "蕴结偏郁滞结聚，炽盛偏亢盛弥漫，病机轻重不同；审查后不再合并"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "卫表不固证",
+   "members": [
+    "卫表不固",
+    "卫气不固",
+    "表虚不固",
+    "卫外不固",
+    "肺卫不固",
+    "营卫不和(表虚)"
+   ],
+   "near_miss": {
+    "营卫不和": "MTCMB TCMeEE 有 gold“营卫不和”，桂枝汤证，不等同于卫表不固；此处只把带“表虚”限定的写法并入"
+   },
+   "grade": "B",
+   "source": "best4sdt 证型选项含“卫表不固证”；TCMeEE gold“营卫不和”；其余 experience"
+  },
+  {
+   "canonical": "营卫不和证",
+   "members": [
+    "营卫不和",
+    "营卫失调",
+    "营卫不调"
+   ],
+   "near_miss": {
+    "卫表不固": "见上组"
+   },
+   "grade": "B",
+   "source": "MTCMB TCMeEE gold“营卫不和”"
+  },
+  {
+   "canonical": "冲任不固证",
+   "members": [
+    "冲任不固",
+    "冲任失固",
+    "冲任不摄"
+   ],
+   "near_miss": {
+    "冲任虚寒": "病性不同"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "湿热痹阻证",
+   "members": [
+    "湿热痹阻",
+    "湿热痹",
+    "湿热阻络",
+    "湿热痹证"
+   ],
+   "near_miss": {
+    "风寒湿痹": "病性相反"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "风寒湿痹证",
+   "members": [
+    "风寒湿痹",
+    "风寒湿邪痹阻",
+    "寒湿痹阻",
+    "风寒湿阻络"
+   ],
+   "near_miss": {
+    "着痹/行痹/痛痹": "子类，MTCMB CHGD gold 写作“风寒湿痹-着痹”，评分时匹配到父类即可给分"
+   },
+   "grade": "B",
+   "source": "MTCMB TCM-CHGD gold“风寒湿痹-着痹”；其余 experience"
+  }
+ ]
+}

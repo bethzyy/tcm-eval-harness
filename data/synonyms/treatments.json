@@ -1,0 +1,1052 @@
+{
+ "_meta": {
+  "version": "v0 (2026-09-25)",
+  "purpose": "治法同义归一表。治法常是四字组合，模型输出与 gold 的差异多在动词（补/益/健）和语序（健脾益气/益气健脾），本表把这些收敛到一个 group。",
+  "normalisation_rules_apply_first": [
+   "分隔符统一：顿号、逗号、分号、空格拆开后按**集合**比较（“清热利湿、凉血止血” == “凉血止血，清热利湿”）。MTCMB FRD gold 用逗号（“辛温解表，宣肺散寒”），BEST4SDT 用顿号（“清热利湿、凉血止血”）——来自数据实测。",
+   "熄↔息、淤↔瘀、燥↔躁(错别字)、祛↔驱(驱虫除外)、渗↔滲。",
+   "去掉末尾“法”字（汗法/发汗法 保留在表内）。",
+   "以上仍不匹配，再查本表；仍不匹配，可退回灵兰协议的字符级 F1≥0.7。"
+  ],
+  "grade_scale": "A=国家标准/药典原文; B=规划教材或基准数据集 gold 实测; C=经验/网络转述",
+  "sources": {
+   "linglan": "arXiv:2602.01779 §3.4.2（字符级 F1≥0.7 容忍；无同义词表）",
+   "gbt16751_3": "GB/T 16751.3-2023《中医临床诊疗术语 第3部分：治法》，界定 1276 个治则治法术语（https://www.safehoo.com/Item/5702896.aspx 元数据页）。正文未获取，无条目标 A。",
+   "zhongyibaodian": "中医宝典《中医名词术语》治则栏目，条目标题形如“疏肝（舒肝、疏肝理气，泄肝）”，http://zhongyibaodian.com/TCM-Noun/zhize-2719.html 。网络转述，grade C，但每条有可访问 URL。",
+   "mtcmb": "MTCMB TCM-FRD gold 治法（如“辛温解表，宣肺散寒”“疏风清热，宣肺止咳”）",
+   "best4sdt": "TCM-BEST4SDT 治则治法选项（如“清热利湿”“凉血止血”“健脾益气”“利水渗湿”“清热熄风”“镇惊安神”“化痰开窍”“滋阴降火”“活血化瘀”“温中散寒”“解表散寒”“补气摄血”“疏肝解郁”“润肠通便”“理气和中”）",
+   "experience": "编者经验，grade C"
+  },
+  "harness_edits": [
+   "v0.4 review (R-E2, 2026-09-25): moved to near_miss — 泄肝 (group 疏肝), 宽胸 (group 疏郁理气), 宽中 (group 疏郁理气), 化气 (group 行气), 清气凉血 (group 气营两清)"
+  ]
+ },
+ "groups": [
+  {
+   "canonical": "健脾益气",
+   "members": [
+    "补脾益气",
+    "益气健脾",
+    "健脾补气",
+    "补气健脾",
+    "健脾益气",
+    "补益脾气"
+   ],
+   "near_miss": {
+    "补中益气": "偏升提",
+    "健脾和胃": "偏和胃"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“健脾益气”；其余 experience"
+  },
+  {
+   "canonical": "健脾",
+   "members": [
+    "补脾",
+    "益脾",
+    "健脾"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“健脾（补脾、益脾）”"
+  },
+  {
+   "canonical": "补中益气",
+   "members": [
+    "补中益气",
+    "益气升提",
+    "升阳举陷",
+    "益气升阳",
+    "补气升提",
+    "升提中气"
+   ],
+   "near_miss": {
+    "健脾益气": "见上组"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "益气固表",
+   "members": [
+    "益气固表",
+    "固表止汗",
+    "补气固表",
+    "益气固卫",
+    "益气实卫"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "补气摄血",
+   "members": [
+    "补气摄血",
+    "益气摄血",
+    "健脾摄血",
+    "益气统血",
+    "补脾摄血"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 选项“补气摄血”；其余 experience"
+  },
+  {
+   "canonical": "疏肝",
+   "members": [
+    "舒肝",
+    "疏肝理气",
+    "疏肝"
+   ],
+   "near_miss": {
+    "清肝泻火": "泄肝在中医宝典条目里作疏肝的别称，但在很多现代教材里“泄肝”偏泻肝火，建议只在无“火/热”语境下合并",
+    "泄肝": "现代教材多指泻肝火（见清肝泻火组），审查后不再并入疏肝"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“疏肝（舒肝、疏肝理气，泄肝）”"
+  },
+  {
+   "canonical": "疏肝解郁",
+   "members": [
+    "疏肝解郁",
+    "疏肝行气",
+    "疏肝理气解郁",
+    "舒肝解郁",
+    "疏肝开郁"
+   ],
+   "near_miss": {
+    "疏肝理气": "与上组重叠，两组可合并使用"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“疏肝解郁”；其余 experience"
+  },
+  {
+   "canonical": "疏郁理气",
+   "members": [
+    "疏郁理气",
+    "解郁",
+    "开郁"
+   ],
+   "near_miss": {
+    "宽胸": "宽胸作用于胸，宽中作用于中焦，病位不同；审查后拆出",
+    "宽中": "宽中作用于中焦脾胃，宽胸作用于胸，病位不同；审查后拆出"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“疏郁理气（宽胸、宽中、解郁、开郁）”"
+  },
+  {
+   "canonical": "行气",
+   "members": [
+    "行气",
+    "利气",
+    "通气"
+   ],
+   "near_miss": {
+    "化气利水": "见温阳利湿组",
+    "化气": "化气多指助膀胱气化、温阳化气利水，与行气不同；审查后拆出"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“行气（利气、通气、化气）”"
+  },
+  {
+   "canonical": "理气和中",
+   "members": [
+    "理气和中",
+    "理气和胃",
+    "行气和胃",
+    "理气和中焦"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 选项“理气和中”；其余 experience"
+  },
+  {
+   "canonical": "降气",
+   "members": [
+    "降气",
+    "下气",
+    "降逆下气",
+    "顺气"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“降气（下气）”“降逆下气（顺气）”"
+  },
+  {
+   "canonical": "和胃降逆",
+   "members": [
+    "和胃降逆",
+    "降逆和胃",
+    "和中降逆",
+    "降逆止呕",
+    "和胃止呕"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "健脾疏肝",
+   "members": [
+    "健脾疏肝",
+    "培土抑木",
+    "疏肝健脾",
+    "抑木扶土",
+    "扶土抑木"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“健脾疏肝（培土抑木）”；其余 experience"
+  },
+  {
+   "canonical": "补脾益肺",
+   "members": [
+    "补脾益肺",
+    "培土生金",
+    "健脾补肺",
+    "补土生金"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“补脾益肺（培土生金）”"
+  },
+  {
+   "canonical": "温补命门",
+   "members": [
+    "温补命门",
+    "补火生土",
+    "温肾暖脾",
+    "温补脾肾"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“温补命门（补火生土）”；其余 experience"
+  },
+  {
+   "canonical": "伐肝",
+   "members": [
+    "伐肝",
+    "抑肝"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“伐肝（抑肝）”"
+  },
+  {
+   "canonical": "柔肝",
+   "members": [
+    "柔肝",
+    "养肝",
+    "养血柔肝",
+    "养肝柔肝"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“柔肝（养肝、养血柔肝）”"
+  },
+  {
+   "canonical": "和肝",
+   "members": [
+    "和肝",
+    "滋阴疏肝"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“和肝（滋阴疏肝）”"
+  },
+  {
+   "canonical": "清肝泻火",
+   "members": [
+    "清肝泻火",
+    "泻肝",
+    "清肝火",
+    "清泄肝火",
+    "清肝泄火",
+    "泻肝火"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“泻肝（清肝火、清肝泻火）”"
+  },
+  {
+   "canonical": "平肝息风",
+   "members": [
+    "平肝息风",
+    "平肝熄风",
+    "镇肝熄风",
+    "镇肝息风"
+   ],
+   "near_miss": {
+    "平肝潜阳": "无息风"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“平肝熄风（镇肝熄风）”"
+  },
+  {
+   "canonical": "平肝潜阳",
+   "members": [
+    "平肝潜阳",
+    "潜阳平肝",
+    "平肝降逆潜阳",
+    "潜镇",
+    "镇潜"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“潜镇（镇潜）”；其余 experience"
+  },
+  {
+   "canonical": "清热息风",
+   "members": [
+    "清热熄风",
+    "清热息风",
+    "泻火熄风",
+    "泻火息风",
+    "清热平肝息风",
+    "清肝息风"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 选项“清热熄风”；zhongyibaodian“泻火熄风（清热熄风）”"
+  },
+  {
+   "canonical": "镇惊安神",
+   "members": [
+    "镇惊安神",
+    "重镇安神",
+    "镇静安神",
+    "镇心安神"
+   ],
+   "near_miss": {
+    "养心安神": "补法"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“镇惊安神”；其余 experience"
+  },
+  {
+   "canonical": "养心安神",
+   "members": [
+    "养心安神",
+    "宁心安神",
+    "养血安神",
+    "补心安神",
+    "安神定志"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience（养血安神偏血虚，宽松合并）"
+  },
+  {
+   "canonical": "解痉",
+   "members": [
+    "解痉",
+    "镇痉",
+    "止痉",
+    "解痉止搐"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“解痉（镇痉）”"
+  },
+  {
+   "canonical": "汗法",
+   "members": [
+    "汗法",
+    "发汗法",
+    "解表法",
+    "解表"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“汗法（发汗法）”"
+  },
+  {
+   "canonical": "辛温解表",
+   "members": [
+    "辛温解表",
+    "发散风寒",
+    "疏风散寒",
+    "解表散寒",
+    "散寒解表",
+    "疏散风寒",
+    "辛温发汗"
+   ],
+   "near_miss": {
+    "祛风散寒": "多用于痹证，语境判断"
+   },
+   "grade": "B",
+   "source": "MTCMB FRD gold“辛温解表”；best4sdt 选项“解表散寒”"
+  },
+  {
+   "canonical": "辛凉解表",
+   "members": [
+    "辛凉解表",
+    "疏风清热",
+    "疏散风热",
+    "发散风热",
+    "辛凉透表",
+    "疏风泄热"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "MTCMB FRD gold“疏风清热”；其余 experience"
+  },
+  {
+   "canonical": "益气解表",
+   "members": [
+    "益气解表",
+    "补气解表",
+    "扶正解表"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“益气解表（补气解表）”"
+  },
+  {
+   "canonical": "养阴解表",
+   "members": [
+    "养阴解表",
+    "滋阴解表"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“养阴解表（滋阴解表）”"
+  },
+  {
+   "canonical": "宣肺止咳",
+   "members": [
+    "宣肺止咳",
+    "宣肺止嗽",
+    "宣肺散寒止咳",
+    "宣肺"
+   ],
+   "near_miss": {
+    "宣肺散寒": "MTCMB FRD gold 有“宣肺散寒”，含散寒义，按集合比较时是另一个元素"
+   },
+   "grade": "B",
+   "source": "MTCMB FRD gold“宣肺止咳”“宣肺散寒”"
+  },
+  {
+   "canonical": "清肺化痰",
+   "members": [
+    "清肺化痰",
+    "清热化痰",
+    "清化痰热",
+    "清肺化痰止咳",
+    "清热化痰止咳",
+    "清肺豁痰"
+   ],
+   "near_miss": {
+    "燥湿化痰": "寒湿痰"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "燥湿化痰",
+   "members": [
+    "燥湿化痰",
+    "化痰燥湿",
+    "燥湿祛痰",
+    "温化寒痰",
+    "温肺化痰"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience（温肺化痰偏寒，宽松合并）"
+  },
+  {
+   "canonical": "化痰开窍",
+   "members": [
+    "化痰开窍",
+    "豁痰开窍",
+    "涤痰开窍",
+    "祛痰开窍"
+   ],
+   "near_miss": {
+    "清热开窍": "凉开"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“化痰开窍”；其余 experience"
+  },
+  {
+   "canonical": "润肺止咳",
+   "members": [
+    "润肺止咳",
+    "润肺止嗽",
+    "养阴润肺",
+    "滋阴润肺",
+    "润肺"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "补肺益气",
+   "members": [
+    "补肺益气",
+    "益气补肺",
+    "补益肺气",
+    "益肺气"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "健脾化湿",
+   "members": [
+    "健脾化湿",
+    "健脾祛湿",
+    "健脾利湿",
+    "健脾渗湿",
+    "健脾除湿",
+    "健脾燥湿"
+   ],
+   "near_miss": {
+    "利水渗湿": "无健脾"
+   },
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "利水渗湿",
+   "members": [
+    "利水渗湿",
+    "渗湿利水",
+    "利湿",
+    "淡渗利湿",
+    "利水",
+    "渗利水湿"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 选项“利水渗湿”"
+  },
+  {
+   "canonical": "温阳利水",
+   "members": [
+    "温阳利水",
+    "温阳化水",
+    "温阳化气利水",
+    "温阳利湿",
+    "化气利水",
+    "温阳行水"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“温阳利湿（化气利水）”；其余 experience"
+  },
+  {
+   "canonical": "清热利湿",
+   "members": [
+    "清热利湿",
+    "利湿清热",
+    "清利湿热",
+    "清热除湿",
+    "清热祛湿"
+   ],
+   "near_miss": {
+    "清热燥湿": "苦寒燥湿，机制不同但常互用；按需合并"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“清热利湿”"
+  },
+  {
+   "canonical": "清热燥湿",
+   "members": [
+    "清热燥湿",
+    "燥湿清热",
+    "苦寒燥湿"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "清热利尿",
+   "members": [
+    "清热利尿",
+    "清热通淋",
+    "利尿通淋",
+    "清热利尿通淋"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "温中散寒",
+   "members": [
+    "温中散寒",
+    "温中祛寒",
+    "散寒温中",
+    "温中",
+    "温里散寒"
+   ],
+   "near_miss": {
+    "温中止痛": "含止痛，宽松可并"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“温中散寒”"
+  },
+  {
+   "canonical": "温中健脾",
+   "members": [
+    "温中健脾",
+    "温运脾阳",
+    "健脾温中",
+    "温脾",
+    "温补脾阳",
+    "温脾健胃"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "温经散寒",
+   "members": [
+    "温经散寒",
+    "温经祛寒",
+    "温经通脉",
+    "温经"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "消食导滞",
+   "members": [
+    "消食导滞",
+    "消食化滞",
+    "消食化积",
+    "消导",
+    "消食和胃",
+    "消积导滞"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "下法",
+   "members": [
+    "下法",
+    "泻下",
+    "攻下",
+    "通里",
+    "通下",
+    "泻下攻积"
+   ],
+   "near_miss": {
+    "润肠通便": "润下，见下组"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“下法（泻下、攻下、通里、通下）”"
+  },
+  {
+   "canonical": "润肠通便",
+   "members": [
+    "润肠通便",
+    "润下",
+    "润肠",
+    "润燥通便"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 选项“润肠通便”"
+  },
+  {
+   "canonical": "通腑泄热",
+   "members": [
+    "通腑泄热",
+    "通腑泻热",
+    "泻热通腑",
+    "通泄",
+    "通腑泄浊"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“通泄（通腑泻热）”"
+  },
+  {
+   "canonical": "急下存阴",
+   "members": [
+    "急下存阴",
+    "急下存津"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“急下存阴（急下存津）”"
+  },
+  {
+   "canonical": "清法",
+   "members": [
+    "清法",
+    "清热法",
+    "清热"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“清法（清热法）”"
+  },
+  {
+   "canonical": "苦寒清热",
+   "members": [
+    "苦寒清热",
+    "苦寒泄热",
+    "苦寒泻热",
+    "苦寒直折"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“苦寒清热（苦寒泄热）”"
+  },
+  {
+   "canonical": "清热解毒",
+   "members": [
+    "清热解毒",
+    "解毒清热",
+    "清热泻火解毒",
+    "泻火解毒"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "清心",
+   "members": [
+    "清心",
+    "清心涤热",
+    "清宫",
+    "清心泻火",
+    "清心火"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“清心（清心涤热、清宫）”"
+  },
+  {
+   "canonical": "清营",
+   "members": [
+    "清营",
+    "清营泄热",
+    "清营透热"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“清营（清营泄热）”"
+  },
+  {
+   "canonical": "气营两清",
+   "members": [
+    "气营两清",
+    "清气凉营"
+   ],
+   "near_miss": {
+    "清气凉血": "营分与血分不同；审查后拆出"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“气营两清（清气凉营）”"
+  },
+  {
+   "canonical": "凉血",
+   "members": [
+    "凉血",
+    "凉血散血",
+    "清热凉血",
+    "凉血清热"
+   ],
+   "near_miss": {
+    "凉血止血": "含止血"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“凉血（凉血散血）”"
+  },
+  {
+   "canonical": "凉血止血",
+   "members": [
+    "凉血止血",
+    "清热凉血止血",
+    "清热止血"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "best4sdt 选项“凉血止血”"
+  },
+  {
+   "canonical": "透斑",
+   "members": [
+    "透斑",
+    "化斑"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“透斑（化斑）”"
+  },
+  {
+   "canonical": "透邪",
+   "members": [
+    "透邪",
+    "达邪",
+    "透邪外出"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“透邪（达邪）”"
+  },
+  {
+   "canonical": "辛开苦泄",
+   "members": [
+    "辛开苦泄",
+    "开泄",
+    "辛开苦降"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“辛开苦泄（开泄）”"
+  },
+  {
+   "canonical": "驱虫",
+   "members": [
+    "驱虫",
+    "杀虫",
+    "杀虫消积",
+    "驱虫消积"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“驱虫（杀虫）”"
+  },
+  {
+   "canonical": "润燥",
+   "members": [
+    "润燥",
+    "清燥",
+    "生津润燥"
+   ],
+   "near_miss": {
+    "凉燥": "中医宝典把凉燥列为润燥别称，但凉燥也是证名/病名，评分时不并入"
+   },
+   "grade": "C",
+   "source": "zhongyibaodian“润燥（清燥、凉燥）”"
+  },
+  {
+   "canonical": "生津",
+   "members": [
+    "生津",
+    "养津液",
+    "生津止渴",
+    "养阴生津"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian“生津（养津液）”"
+  },
+  {
+   "canonical": "活血化瘀",
+   "members": [
+    "活血化瘀",
+    "活血祛瘀",
+    "化瘀活血",
+    "祛瘀活血",
+    "活血散瘀",
+    "活血"
+   ],
+   "near_miss": {
+    "活血逐瘀/破血逐瘀": "力度更峻，教材单列"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“活血化瘀”"
+  },
+  {
+   "canonical": "破血逐瘀",
+   "members": [
+    "破血逐瘀",
+    "活血逐瘀",
+    "破血消癥",
+    "逐瘀"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "理气活血",
+   "members": [
+    "理气活血",
+    "行气活血",
+    "活血行气",
+    "行气化瘀",
+    "活血理气",
+    "行气祛瘀"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "益气活血",
+   "members": [
+    "益气活血",
+    "补气活血",
+    "益气化瘀",
+    "补气化瘀"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "补气养血",
+   "members": [
+    "补气养血",
+    "益气养血",
+    "气血双补",
+    "补益气血",
+    "益气补血",
+    "补气补血"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "补血",
+   "members": [
+    "补血",
+    "养血",
+    "补血养血",
+    "养血补血"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "滋阴降火",
+   "members": [
+    "滋阴降火",
+    "滋阴泻火",
+    "养阴清热",
+    "滋阴清热",
+    "滋阴清火"
+   ],
+   "near_miss": {
+    "养阴": "无清热"
+   },
+   "grade": "B",
+   "source": "best4sdt 选项“滋阴降火”"
+  },
+  {
+   "canonical": "滋补肝肾",
+   "members": [
+    "滋补肝肾",
+    "补益肝肾",
+    "滋养肝肾",
+    "补肝肾",
+    "滋肝补肾",
+    "补肝益肾"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "温补肾阳",
+   "members": [
+    "温补肾阳",
+    "温肾助阳",
+    "温肾壮阳",
+    "补肾壮阳",
+    "补肾助阳",
+    "温肾阳",
+    "补肾温阳"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "滋补肾阴",
+   "members": [
+    "滋补肾阴",
+    "滋肾养阴",
+    "补肾滋阴",
+    "滋阴补肾",
+    "滋肾阴",
+    "滋养肾阴"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "补肾固摄",
+   "members": [
+    "补肾固摄",
+    "补肾固涩",
+    "固肾",
+    "补肾固精",
+    "固肾涩精"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "涩肠止泻",
+   "members": [
+    "涩肠止泻",
+    "固肠止泻",
+    "涩肠固脱",
+    "固涩止泻"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "祛风除湿",
+   "members": [
+    "祛风除湿",
+    "祛风胜湿",
+    "祛风化湿",
+    "祛风湿",
+    "祛风燥湿"
+   ],
+   "near_miss": {},
+   "grade": "B",
+   "source": "MTCMB CHGD gold“除湿通络，祛风散寒”按集合可拆；其余 experience"
+  },
+  {
+   "canonical": "通络止痛",
+   "members": [
+    "通络止痛",
+    "活络止痛",
+    "通经活络止痛",
+    "通络",
+    "活络"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "experience"
+  },
+  {
+   "canonical": "因时因地因人制宜",
+   "members": [
+    "因时、因地、因人制宜",
+    "三因制宜",
+    "因时因地因人制宜"
+   ],
+   "near_miss": {},
+   "grade": "C",
+   "source": "zhongyibaodian 条目“因时、因地、因人制宜”"
+  }
+ ]
+}

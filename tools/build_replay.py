@@ -54,9 +54,14 @@ def build() -> int:
             rc = 1
             continue
         doc = json.loads(src_p.read_text(encoding="utf-8"))
-        items = {it.id: it for it in datasets.load(bench, limit=limit)}
+        # The pinned slice (data/replay/slice.json), not a re-run of the
+        # sampler: its output moved when the other MTCMB subsets arrived.
+        items = {it.id: it for it in datasets.demo_slice()}
+        assert len(items) == limit, f"pinned slice has {len(items)} items, expected {limit}"
         fixture, missing, errors = {}, 0, 0
-        for row in doc["rows"]:
+        # Rows of items that became kind=open (TCM_SE_A) moved to skipped_open_rows
+        # on rescore; their recordings stay in the fixture.
+        for row in doc["rows"] + doc.get("skipped_open_rows", []):
             it = items.get(row["id"])
             if it is None:
                 missing += 1

@@ -75,12 +75,15 @@ def test_provider_loads_without_any_api_key(monkeypatch):
 
 @pytest.mark.parametrize("name,model", [("replay-air", "glm-4.5-air"), ("replay-glm", "glm-4.7")])
 def test_shipped_fixtures_cover_the_demo_slice(name, model):
-    """`demo` loads mtcmb limit 200. If a loader change moved the slice, the demo
-    would silently fill with error rows instead of comparing two runs — so the
-    coverage is asserted, not assumed."""
+    """`demo` replays the pinned slice (data/replay/slice.json; it used to be
+    `load("mtcmb", limit=200)`, which moved once all twelve subsets were
+    vendored). If a loader change moved a prompt, the demo would silently fill
+    with error rows instead of comparing two runs — so the coverage is
+    asserted, not assumed."""
     p = get_provider(name)
     assert p.model == model
-    items = datasets.load("mtcmb", None, 200, 0, False)
+    items = datasets.demo_slice()
+    assert len(items) == 200
     missing = [it.id for it in items if replay_key(it.prompt) not in p.replay]
     # glm-4.7 really did fail on seven items; those are deliberately not recorded.
     assert len(missing) <= 7, f"{len(missing)} of {len(items)} demo items have no recording"
@@ -89,7 +92,9 @@ def test_shipped_fixtures_cover_the_demo_slice(name, model):
 def test_candidate_fixture_omits_exactly_the_recorded_error_rows():
     """The seven gaps are the seven provider failures from the real run — not
     an accident of the build script."""
-    rows = json.loads((ROOT / "results" / "candidate.json").read_text(encoding="utf-8"))["rows"]
+    doc = json.loads((ROOT / "results" / "candidate.json").read_text(encoding="utf-8"))
+    # Since v0.4 the TCM_SE_A rows (kind=open) sit under skipped_open_rows.
+    rows = doc["rows"] + doc.get("skipped_open_rows", [])
     recorded_errors = [r for r in rows if r.get("error") or not r.get("raw")]
     fixture = json.loads((ROOT / "data" / "replay" / "glm-4.7.json").read_text(encoding="utf-8"))
     assert len(fixture) + len(recorded_errors) == len(rows)
@@ -105,7 +110,7 @@ def test_replay_run_reproduces_the_recorded_score():
     from tcm_eval.runner import run, scorer_version
     recorded = json.loads((ROOT / "results" / "baseline.json").read_text(encoding="utf-8"))
     assert recorded["scorer_version"] == scorer_version()
-    items = datasets.load("mtcmb", None, 200, 0, False)
+    items = datasets.demo_slice()
     out = run(items, get_provider("replay-air"), run_id="_test-replay", workers=8,
               use_cache=False, label="test")
     got = json.loads(out.read_text(encoding="utf-8"))

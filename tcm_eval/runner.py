@@ -80,16 +80,34 @@ class RunAborted(RuntimeError):
         self.path = path
 
 
+def scorer_inputs() -> list[Path]:
+    """Everything a score depends on besides the item and the response: the
+    scorer, the safety checker, the synonym module, and the tables they read.
+    Editing one synonym group changes scores as surely as editing the scorer."""
+    here = Path(scoring.__file__).resolve().parent
+    data = ROOT / "data"
+    return ([here / "scoring.py", here / "safety.py", here / "synonyms.py"]
+            + sorted((data / "safety").glob("*.json")) + sorted((data / "synonyms").glob("*.json")))
+
+
 def scorer_version() -> str:
-    """Hash of the scoring module's source.
+    """Hash of the scorer's source and its tables.
 
     `compare` reads scores that were written at run time, so changing a scorer
     and re-comparing shows nothing: both files still hold the old numbers. The
     hash lets the report refuse to compare runs that were scored by different
-    code instead of quietly mixing them.
+    code instead of quietly mixing them. Since v0.4 it also covers
+    `safety.py`, `synonyms.py` and the JSON tables under `data/safety/` and
+    `data/synonyms/`.
     """
-    src = Path(scoring.__file__).read_bytes()
-    return hashlib.sha256(src).hexdigest()[:16]
+    h = hashlib.sha256()
+    for f in scorer_inputs():
+        if f.exists():
+            h.update(f.name.encode("utf-8") + b"\0")
+            # Line endings are normalised so a Windows checkout and a Linux CI
+            # runner agree on the hash of the same text.
+            h.update(f.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:16]
 
 
 def _cache_path(p: Provider, body: dict) -> Path:
@@ -170,12 +188,21 @@ def _error_row(it: Item, e: BaseException, kind: str) -> dict:
 
 def run(items: list[Item], provider: Provider, *, run_id: str | None = None, workers: int = 4,
         system: str | None = None, use_cache: bool = True, label: str = "",
-        forcing: str = "off", max_consecutive_errors: int = MAX_CONSECUTIVE_ERRORS,
+        forcing: str = "off", open_outside_slice: int = 0, max_consecutive_errors: int = MAX_CONSECUTIVE_ERRORS,
         early_window: int = EARLY_WINDOW, early_error_rate: float = EARLY_ERROR_RATE,
         abort_grace_s: float = ABORT_GRACE_S) -> Path:
     run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
     out = RESULTS_DIR / f"{run_id}.json"
     rows: list[dict] = []
+    # kind=open items are never sent: no deterministic scorer exists for them,
+    # and a judge is out of scope for this harness. They are counted, so the
+    # report can say how much of the selection was not measured.
+    open_items = [it for it in items if it.kind == "open"]
+    items = [it for it in items if it.kind != "open"]
+    open_by_task: dict[str, int] = {}
+    for it in open_items:
+        k = f"{it.bench}/{it.task}"
+        open_by_task[k] = open_by_task.get(k, 0) + 1
     started = datetime.now(timezone.utc).isoformat()
     hits = 0
 
@@ -233,6 +260,7 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
                     "detail": detail, "cached": cached, "forced": forced,
                     "format_failure": bool(detail.get("format_failure")),
                     "critical": bool(detail.get("critical")),
+                    **_derived(detail),
                     "near_miss": bool(detail.get("near_miss")),
                     "score_before_forcing": score_first,
                     "finish_reason": comp.finish_reason, "served_model": comp.model,
@@ -310,7 +338,7 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
         print(file=sys.stderr)
     rows.sort(key=lambda r: r["id"])
     served = sorted({r["served_model"] for r in rows if r.get("served_model")})
-    summary = summarize(rows)
+    summary = summarize(rows, open_skipped=len(open_items), open_by_task=open_by_task)
     doc = {"run_id": run_id, "label": label, "provider": provider.name, "model": provider.model,
            "served_models": served,
            "served_model_reported": any(r.get("served_model_reported") for r in rows),
@@ -318,6 +346,8 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
            "scorer_version": scorer_version(), "forcing": forcing,
            "started": started, "finished": datetime.now(timezone.utc).isoformat(),
            "n": len(rows), "n_requested": len(items), "cache_hits": hits,
+           "open_skipped": len(open_items), "open_skipped_by_task": open_by_task,
+           "open_outside_slice": open_outside_slice,
            "aborted": bool(aborted), "abort_reason": aborted,
            "partial": bool(aborted),
            "abort": ({"reason": aborted, "in_flight_dropped": dropped,
@@ -344,6 +374,25 @@ def rescore(doc: dict, items_by_id: dict[str, Item]) -> dict:
     with a moved fingerprint...]}.
     """
     changed, skipped = [], []
+    # Rows for items that are kind=open now (TCM_SE_A since v0.4) leave the
+    # scored rows: they keep their recorded response under
+    # `skipped_open_rows`, and are counted, not scored.
+    moved = [r for r in doc["rows"] if getattr(items_by_id.get(r["id"]), "kind", None) == "open"]
+    # A run made since v0.4 never has rows for open items — they were counted
+    # at run time — so the recorded count is kept and only newly moved rows
+    # are added to it.
+    open_by_task: dict[str, int] = dict(doc.get("open_skipped_by_task") or {})
+    if moved:
+        moved_ids = {r["id"] for r in moved}
+        doc["rows"] = [r for r in doc["rows"] if r["id"] not in moved_ids]
+        doc.setdefault("skipped_open_rows", []).extend(moved)
+        changed.extend(r["id"] for r in moved)
+        for r in moved:
+            k = f"{r['bench']}/{r['task']}"
+            open_by_task[k] = open_by_task.get(k, 0) + 1
+    n_open = sum(open_by_task.values())
+    doc["open_skipped"] = n_open
+    doc["open_skipped_by_task"] = open_by_task
     for r in doc["rows"]:
         if r.get("error"):
             continue
@@ -365,20 +414,33 @@ def rescore(doc: dict, items_by_id: dict[str, Item]) -> dict:
         r.update({"score": s, "pred": pred, "detail": detail,
                   "format_failure": bool(detail.get("format_failure")),
                   "critical": bool(detail.get("critical")),
+                  **_derived(detail),
                   "near_miss": bool(detail.get("near_miss")),
                   "score_before_forcing": score_first,
                   "truncated": r.get("finish_reason") in TRUNCATED_REASONS,
                   "gold": it.answer, "cluster": it.cluster})
         if before != (s, pred, bool(detail.get("critical"))):
             changed.append(r["id"])
-    doc["summary"] = summarize(doc["rows"])
+    doc["summary"] = summarize(doc["rows"], open_skipped=n_open, open_by_task=open_by_task)
     doc["rescored_from_scorer"] = doc.get("scorer_version")
     doc["scorer_version"] = scorer_version()
     doc["rescored_at"] = datetime.now(timezone.utc).isoformat()
     return {"changed": changed, "skipped": skipped}
 
 
-def summarize(rows: list[dict]) -> dict:
+def _derived(detail: dict) -> dict:
+    """Row fields the summary counts: which kind of critical error, whether a
+    synonym changed the verdict, how many safety warnings there were."""
+    kinds = detail.get("critical_kind")
+    if kinds is None:
+        kinds = ["polarity"] if detail.get("critical") else []
+    return {"critical_kind": list(kinds),
+            "synonym_changed": bool(detail.get("synonym_changed")),
+            "synonym_c_grade": bool(detail.get("synonym_changed") and detail.get("synonym_c_grade")),
+            "safety_warnings": len(detail.get("safety_warnings") or [])}
+
+
+def summarize(rows: list[dict], open_skipped: int = 0, open_by_task: dict | None = None) -> dict:
     """Errors (provider failures) are counted separately and excluded from every mean."""
     ok = [r for r in rows if not r.get("error")]
     by: dict[str, list[float]] = {}
@@ -405,6 +467,18 @@ def summarize(rows: list[dict]) -> dict:
             # just bad at following the answer format?
             "format_failure_rate": round(sum(1 for r in ok if r.get("format_failure")) / len(ok), 4) if ok else 0.0,
             "critical_error_rate": round(sum(1 for r in ok if r.get("critical")) / len(ok), 4) if ok else 0.0,
+            # The two kinds of critical error, counted apart: a reversed axis
+            # (cold/heat ...) and a contraindicated prescription (十八反, 妊娠禁用,
+            # toxic dose ...). One item can be both; the any-kind rate is above.
+            "critical_polarity_rate": _rate(ok, lambda r: "polarity" in _kinds(r)),
+            "critical_contraindication_rate": _rate(ok, lambda r: "contraindication" in _kinds(r)),
+            "safety_warning_items": sum(1 for r in ok if r.get("safety_warnings")),
+            # Verdicts the synonym tables changed, and how many of those rested
+            # on at least one C-grade (experience-only) group.
+            "synonym_changed": sum(1 for r in ok if r.get("synonym_changed")),
+            "synonym_changed_c_grade": sum(1 for r in ok if r.get("synonym_c_grade")),
+            "open_skipped": open_skipped,
+            "open_skipped_by_task": dict(sorted((open_by_task or {}).items())),
             # A response cut off by max_tokens is a configuration effect, not a
             # knowledge effect. Shrinking max_tokens used to show up as the model
             # "getting dumber"; now it shows up here.
@@ -413,3 +487,14 @@ def summarize(rows: list[dict]) -> dict:
             "forced": sum(1 for r in ok if r.get("forced")),
             "overall_before_forcing": round(sum(before) / len(before), 4) if before else None,
             "per_task": per_task}
+
+
+def _kinds(r: dict) -> list[str]:
+    k = r.get("critical_kind")
+    if k is None:                       # a row written before v0.4
+        return ["polarity"] if r.get("critical") else []
+    return k
+
+
+def _rate(rows: list[dict], pred) -> float:
+    return round(sum(1 for r in rows if pred(r)) / len(rows), 4) if rows else 0.0

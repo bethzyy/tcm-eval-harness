@@ -41,7 +41,29 @@ def wilson(successes: float, n: int, z: float = Z95) -> tuple[float, float]:
 
 
 def _binom_cdf(k: int, n: int, p: float = 0.5) -> float:
-    return sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k + 1))
+    """P(X ≤ k) for X ~ Binomial(n, p), without float overflow.
+
+    The old form ``math.comb(n, i) * p**i`` converted a huge integer to float
+    and raised OverflowError from about n = 1,030 discordant pairs — reachable
+    once a full MTCMB run (6,956 scored items) is compared. At p = 1/2 the sum
+    is exact integer arithmetic (big-int true division is correctly rounded);
+    otherwise the terms are summed in log space.
+    """
+    if k < 0:
+        return 0.0
+    if k >= n:
+        return 1.0
+    if p == 0.5:
+        return sum(math.comb(n, i) for i in range(k + 1)) / (1 << n)
+    if p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 0.0
+    lp, lq = math.log(p), math.log1p(-p)
+    logs = [math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * lp + (n - i) * lq
+            for i in range(k + 1)]
+    m = max(logs)
+    return min(1.0, math.exp(m) * sum(math.exp(x - m) for x in logs))
 
 
 def mcnemar(b: int, c: int) -> float:
