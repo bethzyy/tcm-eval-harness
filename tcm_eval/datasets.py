@@ -18,6 +18,7 @@ import hashlib
 import json
 import random
 import re
+import sys
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Iterable, Iterator
@@ -127,10 +128,11 @@ def _answer_kind(a) -> tuple[str, object]:
         if len(letters) > 1:
             return "mcq_multi", sorted(set(letters))
         return "mcq", (letters[0] if letters else "")
-    s = str(a or "").strip().upper()
-    # Some banks write a multi-answer gold as one run of letters: "BCDE".
-    if len(s) > 1 and all(c in "ABCDE" for c in s):
-        return "mcq_multi", sorted(set(s))
+    s = str(a if a is not None else "").strip().upper()
+    # Some banks write a multi-answer gold as one run of letters: "BCDE", or
+    # with separators: "A B", "A、C". Both are a set, not a string.
+    if len(s) > 1 and re.fullmatch(r"[A-E](?:[\s、,，/]*[A-E])+", s):
+        return "mcq_multi", sorted(set(re.findall(r"[A-E]", s)))
     return "mcq", s
 
 
@@ -177,16 +179,17 @@ def _mtcmb_file(path: Path) -> Iterator[Item]:
                 # 用单独的名字：早先这里直接写回 kind，于是文件里出现第一道多选题之后，
                 # 后面每一行都既不是 mcq 也不是 fill，全部掉进 else 分支变成结构化诊断题
                 # ——提示词错、评分器错、分数必然接近零，而且一声不响。
-                item_kind, gold = _answer_kind(ex["answer"])
+                item_kind, gold = _answer_kind(ex.get("answer"))
                 head = MCQ_MULTI_INSTRUCTION if item_kind == "mcq_multi" else MCQ_INSTRUCTION
                 yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, item_kind,
                            f"{head}\n\n{body}", gold, options=opts)
             elif kind == "fill":
                 yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "fill",
-                           f"{FILL_INSTRUCTION}\n\n{q}", str(ex["answer"]).strip())
+                           f"{FILL_INSTRUCTION}\n\n{q}",
+                           str(ex["answer"]).strip() if ex.get("answer") is not None else "")
             else:
                 yield Item(f"mtcmb:{task}:{ex['id']}", "mtcmb", task, "struct",
-                           f"{STRUCT_INSTRUCTION}\n\n症状：{q}", ex["answer"])
+                           f"{STRUCT_INSTRUCTION}\n\n症状：{q}", ex.get("answer"))
 
 
 def load_mtcmb(root: Path | None = None) -> list[Item]:
@@ -197,17 +200,108 @@ def load_mtcmb(root: Path | None = None) -> list[Item]:
     return items
 
 
+# ───────────────────────── validation / clusters ─────────────────────────
+
+class DatasetError(ValueError):
+    """The bank cannot be evaluated as loaded (duplicate ids, for instance)."""
+
+
+def validate(items: list[Item]) -> list[dict]:
+    """Problems that would silently corrupt a score, as `{id, problem}` records.
+
+    A loader used to accept anything: two rows with the same id became two
+    Items that `compare` folded into one; a gold of ``E`` on a four-option
+    question, or ``"A B"`` on a single-answer one, loaded fine and could never
+    be answered correctly by any model; a missing ``answer`` raised ``KeyError``
+    and took the whole bench down. None of that was visible in a report.
+    """
+    problems: list[dict] = []
+    seen: set[str] = set()
+    for it in items:
+        if it.id in seen:
+            problems.append({"id": it.id, "problem": "duplicate_id"})
+        seen.add(it.id)
+        a = it.answer
+        if a is None or a == "" or a == [] or a == {}:
+            problems.append({"id": it.id, "problem": "missing_answer"})
+            continue
+        if it.kind == "mcq":
+            if it.meta.get("answer_style") == "number":
+                if not str(a).strip().isdigit():
+                    problems.append({"id": it.id, "problem": "gold_not_a_number"})
+            elif not re.fullmatch(r"[A-E]", str(a).strip().upper()):
+                problems.append({"id": it.id, "problem": "gold_not_a_single_letter"})
+            elif isinstance(it.options, dict) and str(a).strip().upper() not in it.options:
+                problems.append({"id": it.id, "problem": "gold_not_in_options"})
+        elif it.kind == "mcq_multi":
+            letters = list(a) if isinstance(a, (list, tuple, set)) else [a]
+            if not letters or any(not re.fullmatch(r"[A-E]", str(x).strip().upper()) for x in letters):
+                problems.append({"id": it.id, "problem": "gold_not_letters"})
+            elif isinstance(it.options, dict) and any(str(x).strip().upper() not in it.options
+                                                       for x in letters):
+                problems.append({"id": it.id, "problem": "gold_not_in_options"})
+        elif it.kind == "struct" and not isinstance(a, dict):
+            problems.append({"id": it.id, "problem": "gold_not_a_dict"})
+    return problems
+
+
+def _body(it: Item) -> str:
+    return it.prompt.split("\n\n", 1)[-1].strip()
+
+
+def share_duplicate_clusters(items: list[Item]) -> list[Item]:
+    """Items in one bench with the same prompt body get one cluster id.
+
+    TCMBench repeats a case under several task names (CVR:1-x is SDT:0-x with
+    the same text), and MTCMB carries 39 exact repeats inside TCM_ED_A. A model
+    answers the same question the same way, so those are one observation. The
+    manifest counted them as separate clusters, which inflated the cluster
+    count and narrowed every interval. The lowest id in the group lends its
+    cluster to the rest; items that already share a cluster are left alone.
+    """
+    groups: dict[tuple[str, str], list[Item]] = {}
+    for it in items:
+        groups.setdefault((it.bench, _body(it)), []).append(it)
+    for grp in groups.values():
+        if len(grp) < 2:
+            continue
+        lead = min(grp, key=lambda i: i.id)
+        for it in grp:
+            if it.cluster != lead.cluster:
+                it.meta = {**it.meta, "cluster_id": lead.cluster, "duplicate_of": lead.id}
+    return items
+
+
 # ───────────────────────── registry / perturbation ─────────────────────────
 
 BENCHES = {"tcmbench-demo": load_tcmbench, "mtcmb": load_mtcmb}
 
 
 def load(bench: str, tasks: Iterable[str] | None = None, limit: int | None = None,
-         seed: int = 0, shuffle_options: bool = False) -> list[Item]:
+         seed: int = 0, shuffle_options: bool = False, *, strict: bool = True) -> list[Item]:
+    """Load a bench, validate it, and mark duplicate prompts as one cluster.
+
+    With ``strict`` (the default) a duplicate id raises `DatasetError` and
+    items whose gold cannot be scored are dropped with a warning on stderr.
+    ``strict=False`` returns everything as loaded, which is what `manifest`
+    uses so the problems can be written down.
+    """
     if bench == "all":
         items = [it for fn in BENCHES.values() for it in fn()]
     else:
         items = BENCHES[bench]()
+    items = share_duplicate_clusters(items)
+    if strict:
+        problems = validate(items)
+        dup = [p["id"] for p in problems if p["problem"] == "duplicate_id"]
+        if dup:
+            raise DatasetError(f"{bench}: duplicate item ids {dup[:5]}"
+                               f"{' …' if len(dup) > 5 else ''}")
+        bad = {p["id"] for p in problems}
+        if bad:
+            print(f"warning: {bench}: {len(bad)} items dropped for unscorable gold "
+                  f"(run `python -m tcm_eval manifest` for the list)", file=sys.stderr)
+            items = [it for it in items if it.id not in bad]
     if tasks:
         want = set(tasks)
         items = [it for it in items if it.task in want]

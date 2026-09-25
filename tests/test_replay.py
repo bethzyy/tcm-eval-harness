@@ -97,14 +97,19 @@ def test_candidate_fixture_omits_exactly_the_recorded_error_rows():
 
 def test_replay_run_reproduces_the_recorded_score():
     """End to end: replaying the baseline recording and re-scoring it must land on
-    the overall score that run reported. If a scorer changes, this fails — which
-    is the point."""
-    from tcm_eval.runner import run
+    the overall score that run reports. The committed recording is re-scored
+    with `python -m tcm_eval rescore` whenever scoring.py changes (its
+    `scorer_version` must match the current one — pinned in
+    tests/test_second_audit.py), so this is a byte-level check that replay +
+    scorer are deterministic, not a check against stale numbers."""
+    from tcm_eval.runner import run, scorer_version
     recorded = json.loads((ROOT / "results" / "baseline.json").read_text(encoding="utf-8"))
+    assert recorded["scorer_version"] == scorer_version()
     items = datasets.load("mtcmb", None, 200, 0, False)
     out = run(items, get_provider("replay-air"), run_id="_test-replay", workers=8,
               use_cache=False, label="test")
     got = json.loads(out.read_text(encoding="utf-8"))
-    out.unlink(missing_ok=True)
     assert got["summary"]["n"] == recorded["summary"]["n"]
+    assert got["summary"]["errors"] == 0
     assert got["summary"]["overall"] == pytest.approx(recorded["summary"]["overall"], abs=1e-4)
+    assert got["summary"]["critical_error_rate"] == recorded["summary"]["critical_error_rate"]

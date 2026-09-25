@@ -11,9 +11,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
+import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
@@ -21,25 +23,62 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 
+#: The longest a single Retry-After is honoured. A server that says "3600" is
+#: asking for an hour of sleep per worker; the cap keeps a stuck endpoint from
+#: turning an 800-item run into an afternoon of billable idling.
+RETRY_AFTER_CAP_S = 60.0
+#: Backoff between retries on network errors / 5xx (before jitter).
+BACKOFF_CAP_S = 30.0
+
+#: error_kind values the runner records on an error row. The first four are
+#: provider failures; `scorer` is an exception in extract()/score(); `internal`
+#: is anything else on our side (a corrupt cache file, an OSError). The last
+#: two abort the run.
+ERROR_KINDS = ("provider", "timeout", "ratelimit", "auth", "scorer", "internal")
+
+
+def _sleep(seconds: float, stop: threading.Event | None = None) -> bool:
+    """Back off, but return early (True) if the run has been stopped.
+
+    Every retry sleep goes through here so that a circuit breaker in the runner
+    can end an in-flight worker's retry loop at once instead of waiting out up
+    to six more backoffs. Tests replace this function rather than time.sleep.
+    """
+    if stop is not None:
+        return stop.wait(seconds)
+    time.sleep(seconds)
+    return False
+
 
 class ProviderError(RuntimeError):
     """Infrastructure failure (rate limit, network, auth). Never a wrong answer —
-    the runner records it as an error row, not as a score of 0."""
+    the runner records it as an error row, not as a score of 0.
+
+    `kind` is one of ERROR_KINDS minus "scorer", so a report can say *what*
+    failed instead of lumping a 401 in with a timeout.
+    """
+
+    def __init__(self, msg: str, kind: str = "provider"):
+        super().__init__(msg)
+        self.kind = kind if kind in ERROR_KINDS else "provider"
 
 
 @dataclass
 class Completion:
     """What came back, not just the text.
 
-    `model` is the id the *server* reported. Provider aliases like `glm-4.7`
-    are moving pointers: the weights behind them can change without the config
-    file changing, and a comparison that silently spans that change is not a
-    comparison. Recording the served id makes the drift visible.
+    `model` is the id the *server* reported — and only that. Provider aliases
+    like `glm-4.7` are moving pointers: the weights behind them can change
+    without the config file changing, and a comparison that silently spans that
+    change is not a comparison. When the server sends no id the field stays
+    empty and `served_model_reported` is False; filling it with the configured
+    alias would guarantee the drift warning never fires on such endpoints.
     """
     text: str
     model: str = ""
     finish_reason: str = ""
     usage: dict | None = None
+    served_model_reported: bool = False
 
 
 def replay_key(prompt: str, system: str | None = None) -> str:
@@ -50,6 +89,14 @@ def replay_key(prompt: str, system: str | None = None) -> str:
     （datasets 从committed 的 JSON 加载），所以提示词本身就是稳定的键。
     """
     return hashlib.sha256(((system or "") + "\x00" + prompt).encode("utf-8")).hexdigest()
+
+
+def _classify_status(code: int) -> str:
+    if code == 429:
+        return "ratelimit"
+    if code in (401, 403):
+        return "auth"
+    return "provider"
 
 
 @dataclass
@@ -65,6 +112,10 @@ class Provider:
     extra: dict | None = None
     # kind == "replay" 时保存录制好的应答；键见 replay_key()
     replay: dict | None = None
+    # Tests inject an httpx.MockTransport here; production leaves it None.
+    transport: object | None = field(default=None, repr=False, compare=False)
+    # Set by the runner: when the breaker trips, retries stop waiting.
+    stop: threading.Event | None = field(default=None, repr=False, compare=False)
 
     # ── public ──
     def request_body(self, prompt: str, system: str | None = None) -> dict:
@@ -86,7 +137,8 @@ class Provider:
             if system:
                 body["system"] = system
             return body
-        msgs = ([{"role": "system", "content": system}] if system else []) +                [{"role": "user", "content": prompt}]
+        msgs = ([{"role": "system", "content": system}] if system else []) + \
+               [{"role": "user", "content": prompt}]
         return {"model": self.model, "messages": msgs, "temperature": self.temperature,
                 "max_tokens": self.max_tokens, **(self.extra or {})}
 
@@ -99,10 +151,16 @@ class Provider:
                 raise ProviderError(
                     f"{self.name}: no recorded response for this prompt. The replay fixture "
                     f"covers only the slice it was recorded from ({len(self.replay or {})} items).")
-            return Completion(text=rec["raw"], model=rec.get("served_model", self.model),
-                              finish_reason=rec.get("finish_reason", "stop"))
+            served = rec.get("served_model", "")
+            return Completion(text=rec["raw"], model=served,
+                              finish_reason=rec.get("finish_reason", "stop"),
+                              served_model_reported=bool(served))
         last: Exception | None = None
+        kind = "provider"
         for attempt in range(retries):
+            if self.stop is not None and self.stop.is_set():
+                raise ProviderError(f"{self.name}/{self.model}: run stopped after {attempt} "
+                                    f"tries: {last}", kind)
             try:
                 if self.kind == "anthropic":
                     return self._anthropic(prompt, system)
@@ -110,44 +168,61 @@ class Provider:
             except httpx.HTTPStatusError as e:
                 last = e
                 code = e.response.status_code
+                kind = _classify_status(code)
                 if code in (400, 401, 403, 404):          # not going to get better by waiting
                     break
-                # 429 / 5xx: exponential backoff, honour Retry-After when the server sends one
+                # 429 / 5xx: exponential backoff, honour Retry-After when the
+                # server sends one — capped, and with 0–1 s of jitter so four
+                # workers that were refused together do not retry together.
                 ra = e.response.headers.get("retry-after")
-                wait = float(ra) if ra and ra.replace(".", "", 1).isdigit() else min(60.0, 2.0 ** attempt * 2)
-                time.sleep(wait)
+                if ra and ra.replace(".", "", 1).isdigit():
+                    wait = min(RETRY_AFTER_CAP_S, float(ra))
+                else:
+                    wait = min(RETRY_AFTER_CAP_S, 2.0 ** attempt * 2)
+                _sleep(wait + random.random(), self.stop)
+            except httpx.TimeoutException as e:
+                last = e
+                kind = "timeout"
+                _sleep(min(BACKOFF_CAP_S, 2.0 ** attempt) + random.random(), self.stop)
             except (httpx.HTTPError, KeyError, ValueError) as e:  # network / malformed
                 last = e
-                time.sleep(min(30.0, 2.0 ** attempt))
-        raise ProviderError(f"{self.name}/{self.model} failed after {retries} tries: {last}")
+                kind = "provider"
+                _sleep(min(BACKOFF_CAP_S, 2.0 ** attempt) + random.random(), self.stop)
+        raise ProviderError(f"{self.name}/{self.model} failed after {retries} tries: {last}", kind)
 
     @property
     def tag(self) -> str:
         return f"{self.name}:{self.model}"
 
     # ── wire formats ──
+    def _post(self, url: str, body: dict, headers: dict) -> httpx.Response:
+        with httpx.Client(timeout=self.timeout, transport=self.transport) as client:  # type: ignore[arg-type]
+            return client.post(url, json=body, headers=headers)
+
     def _openai(self, prompt: str, system: str | None) -> Completion:
         body = self.request_body(prompt, system)
-        r = httpx.post(f"{self.base_url.rstrip('/')}/chat/completions", json=body, timeout=self.timeout,
-                       headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
+        r = self._post(f"{self.base_url.rstrip('/')}/chat/completions", body,
+                       {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
         r.raise_for_status()
         d = r.json()
         ch = d["choices"][0]
         msg = ch["message"]
         # GLM/Qwen reasoning models may put the visible text after a reasoning block
         text = (msg.get("content") or "").strip() or (msg.get("reasoning_content") or "").strip()
-        return Completion(text=text, model=str(d.get("model") or self.model),
+        served = str(d.get("model") or "")
+        return Completion(text=text, model=served, served_model_reported=bool(served),
                           finish_reason=str(ch.get("finish_reason") or ""), usage=d.get("usage"))
 
     def _anthropic(self, prompt: str, system: str | None) -> Completion:
         body = self.request_body(prompt, system)
-        r = httpx.post(f"{self.base_url.rstrip('/')}/messages", json=body, timeout=self.timeout,
-                       headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01",
-                                "Content-Type": "application/json"})
+        r = self._post(f"{self.base_url.rstrip('/')}/messages", body,
+                       {"x-api-key": self.api_key, "anthropic-version": "2023-06-01",
+                        "Content-Type": "application/json"})
         r.raise_for_status()
         d = r.json()
         text = "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text").strip()
-        return Completion(text=text, model=str(d.get("model") or self.model),
+        served = str(d.get("model") or "")
+        return Completion(text=text, model=served, served_model_reported=bool(served),
                           finish_reason=str(d.get("stop_reason") or ""), usage=d.get("usage"))
 
 

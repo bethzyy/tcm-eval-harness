@@ -200,6 +200,29 @@ def cluster_mean_ci(values: Sequence[float], clusters: Sequence[str] | None = No
     return (mean, max(0.0, mean - half), min(1.0, mean + half))
 
 
+def icc_estimate(values: Sequence[float], clusters: Sequence[str]) -> float:
+    """The raw one-way ANOVA ICC, which can be negative.
+
+    A negative estimate is not an error: it is what maximal within-cluster
+    disagreement looks like at finite n. `icc_and_design_effect` clips it to 0
+    for the design-effect arithmetic; the reports print this raw value next to
+    the clipped one so the clipping is visible rather than silent.
+    """
+    n = len(values)
+    groups: dict[str, list[float]] = {}
+    for v, c in zip(values, clusters):
+        groups.setdefault(c, []).append(v)
+    g = len(groups)
+    if n == 0 or g < 2 or g == n or n - g <= 0:
+        return 0.0
+    grand = sum(values) / n
+    msb = sum(len(v) * (sum(v) / len(v) - grand) ** 2 for v in groups.values()) / (g - 1)
+    msw = sum(sum((x - sum(v) / len(v)) ** 2 for x in v) for v in groups.values()) / (n - g)
+    n0 = (n - sum(len(v) ** 2 for v in groups.values()) / n) / (g - 1)
+    denom = msb + (n0 - 1) * msw
+    return 0.0 if denom <= 0 else (msb - msw) / denom
+
+
 def icc_and_design_effect(values: Sequence[float],
                           clusters: Sequence[str]) -> tuple[float, float, float]:
     """(ICC, design effect, effective n) by one-way ANOVA.
@@ -207,23 +230,17 @@ def icc_and_design_effect(values: Sequence[float],
     DEFF = 1 + (n_kish - 1) x ICC says how much of the nominal sample size the
     clustering costs. A slice of 800 questions drawn from 200 cases with an ICC
     of 0.3 is worth about 420 independent questions, and the report should print
-    that number instead of 800.
+    that number instead of 800. The ICC is clipped to [0, 1] here; see
+    `icc_estimate` for the unclipped value.
     """
     n = len(values)
     groups: dict[str, list[float]] = {}
     for v, c in zip(values, clusters):
         groups.setdefault(c, []).append(v)
     g = len(groups)
-    if n == 0 or g < 2 or g == n:
+    if n == 0 or g < 2 or g == n or n - g <= 0:
         return (0.0, 1.0, float(n))
-    grand = sum(values) / n
-    msb = sum(len(v) * (sum(v) / len(v) - grand) ** 2 for v in groups.values()) / (g - 1)
-    if n - g <= 0:
-        return (0.0, 1.0, float(n))
-    msw = sum(sum((x - sum(v) / len(v)) ** 2 for x in v) for v in groups.values()) / (n - g)
-    n0 = (n - sum(len(v) ** 2 for v in groups.values()) / n) / (g - 1)
-    denom = msb + (n0 - 1) * msw
-    rho = 0.0 if denom <= 0 else max(0.0, min(1.0, (msb - msw) / denom))
+    rho = max(0.0, min(1.0, icc_estimate(values, clusters)))
     n_kish = sum(len(v) ** 2 for v in groups.values()) / n
     deff = max(1.0, 1 + (n_kish - 1) * rho)
     return (rho, deff, n / deff)
@@ -419,3 +436,29 @@ def paired_n_for_noninferiority(delta: float, discordance: float = 0.20,
     z_a = _z(1.0 - alpha)             # one-sided
     z_b = _z(power)
     return math.ceil((z_a + z_b) ** 2 * discordance / (delta * delta))
+
+
+def pass_probability_if_equal(delta: float, msq_diff: float, n_eff: float,
+                              alpha: float = 0.05,
+                              min_clusters: int = MIN_CLUSTERS_FOR_VERDICT) -> float:
+    """P(PASS) for a candidate that is *exactly* as good as the baseline.
+
+    The inverse of `paired_n_for_noninferiority`: given the slice we actually
+    have, how often would the gate clear a model that did not change? Under
+    equality the mean paired difference is N(0, msq/n_eff), where msq is the
+    mean squared per-item difference (for binary scores that is the discordance
+    rate psi). PASS requires the lower (1-2 alpha) bound to clear -delta, i.e.
+    d_hat > -delta + z_{1-alpha} SE, so
+
+        P(PASS) = Phi(delta / SE - z_{1-alpha}).
+
+    On 200 items with 10% discordance that is about 40%: a report that says
+    INCONCLUSIVE most of the time is not broken, it is describing a slice that
+    is too small, and this number says so in advance.
+    """
+    if n_eff < min_clusters or delta <= 0:
+        return 0.0
+    if msq_diff <= 0:
+        return 1.0
+    se = math.sqrt(msq_diff / n_eff)
+    return _phi(delta / se - _z(1.0 - alpha))

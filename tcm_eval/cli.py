@@ -7,25 +7,71 @@
   compare    baseline vs candidate non-inferiority gate
   selfcheck  run the same model against itself to measure its own noise floor
   manifest   write data/manifest.json (fingerprints, clusters, duplicates)
+  rescore    re-run the current scorer over a result file's recorded responses
 
-Exit codes for `compare`: 0 PASS · 1 FAIL · 2 INCONCLUSIVE. CI should treat 2
-as a stop, not a pass — it means the slice was too small to tell.
+Exit codes: 0 PASS · 1 FAIL · 2 INCONCLUSIVE (or a usage error) · 3 the tool
+itself failed (unreadable result file, scorer bug, aborted run). CI should treat
+2 as a stop, not a pass — it means the slice was too small to tell — and 3 as a
+broken pipeline, not a regression. `compare` also writes `verdict.json`, which
+is the thing CI should read; exit codes are for humans at a terminal.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
+import getpass
 import json
+import os
 import sys
+import tempfile
+import traceback
+from datetime import datetime, timezone
 from pathlib import Path
 
-from . import datasets, report
+from . import datasets, report, runner
 from .providers import get_provider
-from .runner import RESULTS_DIR, run
+from .runner import RunAborted, run
 
 EXIT = {"PASS": 0, "FAIL": 1, "INCONCLUSIVE": 2}
+EXIT_ERROR = 3
+
+
+def _actor() -> str:
+    try:
+        return getpass.getuser()
+    except Exception:  # no login name in some containers
+        return os.environ.get("USER") or os.environ.get("USERNAME") or "unknown"
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows consoles default to a legacy code page and the reports contain
+    # 🟢/⚠; one unencodable character must not turn a verdict into a traceback.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    try:
+        return _main(argv)
+    except SystemExit:
+        raise
+    except KeyboardInterrupt:
+        print("ERROR: interrupted", file=sys.stderr)
+        return EXIT_ERROR
+    except Exception as e:  # anything else is the tool failing, not a verdict
+        traceback.print_exc(file=sys.stderr)
+        print(f"ERROR: {type(e).__name__}: {e}", file=sys.stderr)
+        return EXIT_ERROR
+
+
+def _rate(s: str) -> float:
+    v = float(s)
+    if not 0.0 <= v <= 1.0:
+        raise argparse.ArgumentTypeError(f"must be within [0, 1], got {s}")
+    return v
+
+
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tcm_eval", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -36,6 +82,10 @@ def main(argv: list[str] | None = None) -> int:
              "print the gate verdict. No API key, no network.")
     d.add_argument("--delta", type=float, default=report.DEFAULT_DELTA)
     d.add_argument("--limit", type=int, default=200)
+    d.add_argument("--show-gold", action="store_true")
+    d.add_argument("--keep", action="store_true",
+                   help="keep the two replayed result files (printed path) instead of deleting "
+                        "the temp directory on exit")
 
     sub.add_parser("list")
 
@@ -64,11 +114,27 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--task-delta", type=float, default=report.TASK_DELTA)
     c.add_argument("--strict", action="store_true",
                    help="also fail when any single task regressed with evidence")
+    c.add_argument("--max-error-rate", type=_rate, default=report.MAX_ERROR_RATE,
+                   help="candidate error rows above this share of its items → INCONCLUSIVE "
+                        "(reason code candidate_error_rate; default 0.02, range 0–1). A second, "
+                        "heuristic check flags asymmetric_errors when the lost items were ones "
+                        "the baseline scored ≥0.10 lower on than the rest")
     c.add_argument("--allow-inconclusive", action="store_true",
-                   help="exit 0 on INCONCLUSIVE. Use only with a written reason: it means "
-                        "shipping without having ruled out a regression")
+                   help="exit 0 on INCONCLUSIVE. Requires --reason: it means shipping without "
+                        "having ruled out a regression, and the report records who did it and why. "
+                        "It overrides every kind of INCONCLUSIVE — a slice too small to tell AND a "
+                        "reason-coded one (candidate_error_rate / asymmetric_errors); the override "
+                        "line names which")
+    c.add_argument("--reason", help="written justification for --allow-inconclusive")
     c.add_argument("--iters", type=int, default=20000)
-    c.add_argument("--out")
+    c.add_argument("--out", help="write the markdown here; verdict.json goes next to it")
+    c.add_argument("--verdict-out", help="where to write verdict.json (default: next to --out, "
+                                         "else results/verdict.json)")
+    g = c.add_mutually_exclusive_group()
+    g.add_argument("--redact-gold", dest="redact_gold", action="store_true", default=True,
+                   help="(default) leave gold answers out of the report — it gets pasted into PRs")
+    g.add_argument("--show-gold", dest="redact_gold", action="store_false",
+                   help="include gold answers and predictions for the items that got worse")
 
     s = sub.add_parser("selfcheck",
                        help="same model, same slice, twice, cache off — measures the noise floor "
@@ -81,26 +147,45 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("manifest")
 
+    rs = sub.add_parser("rescore",
+                        help="re-run extract()+score() over a result file's recorded raw "
+                             "responses and update its scorer hash — needed after any scoring.py "
+                             "change, or `compare` will refuse the old file as not comparable")
+    rs.add_argument("result", nargs="+")
+    rs.add_argument("--out", help="write here instead of in place (single result only)")
+
     a = ap.parse_args(argv)
 
     if a.cmd == "demo":
         # The point of the demo is the verdict, so it runs the real pipeline over
         # recorded answers: same loaders, same scorers, same cluster-robust
         # statistics. Cache off, because replay *is* the cache and a hit would
-        # hide whether the fixture actually covers the slice.
+        # hide whether the fixture actually covers the slice. Output goes to a
+        # temp directory: a demo should not leave files in the repo's results/.
         items = datasets.load("mtcmb", None, a.limit, 0, False)
         print(f"offline demo · {len(items)} MTCMB items · replaying two recorded runs "
               f"(glm-4.5-air → glm-4.7)\n", file=sys.stderr)
-        base = run(items, get_provider("replay-air"), run_id="demo-baseline",
-                   workers=8, use_cache=False, label="replay · glm-4.5-air")
-        cand = run(items, get_provider("replay-glm"), run_id="demo-candidate",
-                   workers=8, use_cache=False, label="replay · glm-4.7")
-        md, verdict = report.compare(base, cand, delta=a.delta)
-        print(md)
-        errs = json.loads(cand.read_text(encoding="utf-8"))["summary"]["errors"]
+        ctx = (contextlib.nullcontext(tempfile.mkdtemp(prefix="tcm-eval-demo-")) if a.keep
+               else tempfile.TemporaryDirectory(prefix="tcm-eval-demo-"))
+        with ctx as tmpdir:
+            runner.RESULTS_DIR = Path(tmpdir)
+            base = run(items, get_provider("replay-air"), run_id="demo-baseline",
+                       workers=8, use_cache=False, label="replay · glm-4.5-air")
+            cand = run(items, get_provider("replay-glm"), run_id="demo-candidate",
+                       workers=8, use_cache=False, label="replay · glm-4.7")
+            res = report.compare_full(base, cand, delta=a.delta, redact_gold=not a.show_gold)
+            errs = json.loads(cand.read_text(encoding="utf-8"))["summary"]["errors"]
+        verdict = res["verdict"]
+        # The markdown opens with the headline (verdict + reason) before any
+        # table: the conclusion must not be the last line of a fifty-line report.
+        print(res["markdown"])
         print(f"\nexit {EXIT[verdict]} ({verdict}). {errs} candidate items are error rows: "
               f"that run really did hit {errs} provider failures, and they are excluded from "
-              f"every mean rather than scored as zero.", file=sys.stderr)
+              f"every mean rather than scored as zero"
+              + (f" — but {errs}/{len(items)} is over the {report.MAX_ERROR_RATE:.0%} limit, so "
+                 f"the gate refuses to call the survivors a fair sample "
+                 f"(reason codes: {', '.join(res['reasons'])})." if res["reasons"] else ".")
+              + (f"\nrun files kept in: {tmpdir}" if a.keep else ""), file=sys.stderr)
         return EXIT[verdict]
 
     if a.cmd == "list":
@@ -120,8 +205,15 @@ def main(argv: list[str] | None = None) -> int:
             sys.exit("no items selected")
         prov = get_provider(a.provider, a.model)
         print(f"{len(items)} items → {prov.tag}", file=sys.stderr)
-        out = run(items, prov, run_id=a.run_id, workers=a.workers, use_cache=not a.no_cache,
-                  label=a.label, forcing=a.forcing)
+        try:
+            out = run(items, prov, run_id=a.run_id, workers=a.workers, use_cache=not a.no_cache,
+                      label=a.label, forcing=a.forcing)
+        except RunAborted as e:
+            print(f"ERROR: {e}", file=sys.stderr)
+            md = report.run_markdown(e.path)
+            e.path.with_suffix(".md").write_text(md, encoding="utf-8")
+            print(md)
+            return EXIT_ERROR
         md = report.run_markdown(out)
         out.with_suffix(".md").write_text(md, encoding="utf-8")
         print(md)
@@ -129,13 +221,45 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if a.cmd == "compare":
-        md, verdict = report.compare(_res(a.baseline), _res(a.candidate), delta=a.delta,
-                                     task_delta=a.task_delta, strict=a.strict, iters=a.iters)
+        if a.allow_inconclusive and not (a.reason and a.reason.strip()):
+            ap.error("--allow-inconclusive requires --reason \"<why this unproven build may ship>\"")
+        res = report.compare_full(_res(a.baseline), _res(a.candidate), delta=a.delta,
+                                  task_delta=a.task_delta, strict=a.strict, iters=a.iters,
+                                  max_error_rate=a.max_error_rate, redact_gold=a.redact_gold)
+        md, verdict = res["markdown"], res["verdict"]
+        overridden = verdict == "INCONCLUSIVE" and a.allow_inconclusive
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        actor = _actor()
+        if overridden:
+            # The override has to be visible in every artifact the verdict
+            # travels in — the PR comment, the uploaded markdown, the JSON CI
+            # reads — not just in a stderr line nobody keeps. It also names
+            # what kind of INCONCLUSIVE was waved through: a slice too small to
+            # tell, or a reason-coded one (the candidate lost too many items).
+            kind = ("reason codes " + ", ".join(res["reasons"]) if res["reasons"]
+                    else "interval straddles the margin")
+            md += (f"\n> OVERRIDDEN by {actor} at {now}: {a.reason.strip()}\n"
+                   f"> (verdict was INCONCLUSIVE — {kind}; exit 0 forced with --allow-inconclusive)\n")
         print(md)
         if a.out:
             Path(a.out).write_text(md, encoding="utf-8")
-        if verdict == "INCONCLUSIVE" and a.allow_inconclusive:
-            print("(--allow-inconclusive: exiting 0 on an unproven result)", file=sys.stderr)
+        vpath = Path(a.verdict_out) if a.verdict_out else (
+            Path(a.out).with_name("verdict.json") if a.out else runner.RESULTS_DIR / "verdict.json")
+        vpath.parent.mkdir(parents=True, exist_ok=True)
+        vpath.write_text(json.dumps({
+            "verdict": verdict, "overridden": overridden,
+            "reason": a.reason.strip() if overridden else None,
+            "actor": actor if overridden else None, "time": now,
+            "delta": res["delta"], "ci": res["ci"], "margin": res["margin"],
+            "n_pairs": res["n_pairs"], "n_clusters": res["n_clusters"],
+            "reasons": res["reasons"], "candidate_error_rate": res["candidate_error_rate"],
+            "baseline_error_rate": res["baseline_error_rate"],
+            "interval_verdict": res["interval_verdict"], "headline": res["headline"],
+            "baseline": res["baseline"], "candidate": res["candidate"],
+            "exit": 0 if overridden else EXIT[verdict]}, indent=1), encoding="utf-8")
+        if overridden:
+            print(f"(--allow-inconclusive: exiting 0 on an unproven result; recorded in {vpath})",
+                  file=sys.stderr)
             return 0
         return EXIT[verdict]
 
@@ -161,12 +285,45 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if a.cmd == "manifest":
-        m = report.manifest(datasets.load("all"))
+        items = datasets.load("all", strict=False)
+        problems = datasets.validate(items)
+        m = report.manifest(items, problems)
         p = datasets.DATA_DIR / "manifest.json"
         p.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{m['n']} items in {m['clusters']} clusters (largest {m['largest_cluster']}), "
               f"per bench {m['per_bench']}, per kind {m['per_kind']}, "
-              f"cross-bench duplicates {len(m['cross_bench_duplicates'])} → {p}")
+              f"cross-bench duplicates {len(m['cross_bench_duplicates'])}, "
+              f"same-bench duplicates {len(m['same_bench_duplicates'])}, "
+              f"invalid items {len(problems)} → {p}")
+        if problems:
+            for pr in problems[:20]:
+                print(f"  ! {pr['id']}: {pr['problem']}", file=sys.stderr)
+            print("ERROR: the data has items that cannot be scored; fix the bank or exclude them",
+                  file=sys.stderr)
+            return 1
+        return 0
+
+    if a.cmd == "rescore":
+        if a.out and len(a.result) != 1:
+            ap.error("--out takes exactly one result")
+        by_id = {it.id: it for it in datasets.load("all", strict=False)}
+        for src in a.result:
+            path = _res(src)
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(doc, dict) or not isinstance(doc.get("rows"), list):
+                raise report.ReportError(f"{path}: not a run result (no `rows` list)")
+            before = doc.get("summary", {}).get("overall")
+            r = runner.rescore(doc, by_id)
+            dest = Path(a.out) if a.out else path
+            dest.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+            dest.with_suffix(".md").write_text(report.run_markdown(dest), encoding="utf-8")
+            print(f"{dest}: overall {before} → {doc['summary']['overall']} · "
+                  f"{len(r['changed'])} rows changed · {len(r['skipped'])} skipped · "
+                  f"scorer {doc.get('rescored_from_scorer')} → {doc['scorer_version']}")
+            for i in r["changed"]:
+                print(f"  changed {i}")
+            for i in r["skipped"]:
+                print(f"  ! skipped {i}: no matching item or prompt moved", file=sys.stderr)
         return 0
     return 2
 
@@ -175,10 +332,10 @@ def _res(s: str) -> Path:
     p = Path(s)
     if p.exists():
         return p
-    q = RESULTS_DIR / f"{s}.json"
+    q = runner.RESULTS_DIR / f"{s}.json"
     if q.exists():
         return q
-    sys.exit(f"result not found: {s}")
+    raise FileNotFoundError(f"result not found: {s}")
 
 
 if __name__ == "__main__":

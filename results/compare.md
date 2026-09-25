@@ -1,42 +1,54 @@
 # Regression gate
 
+**Verdict: INCONCLUSIVE** — `candidate_error_rate`: candidate lost 7/200 items to provider errors (3.5% > 2%). The Δ of +0.072 below is measured on the items that survived, not on the slice that was asked; the interval alone would have said PASS.
+
 baseline **baseline** (glm-air:glm-4.5-air)  →  candidate **candidate** (glm:glm-4.7)
-shared items: 193 · only-in-baseline 7 · only-in-candidate 0 · provider errors excluded: 7
+shared items: 193 · only-in-baseline 7 · only-in-candidate 0 · provider errors excluded: 7 · cache hits 6 / 0
+
+> candidate error rows: 7 of 200 (3.5%; limit 2%) — by task: mtcmb/TCM_ED_A 2, mtcmb/TCM_SE_A 4, mtcmb/TCM_SE_B 1
+> on the baseline those 7 items scored **0.429** against **0.628** for the rest (z = 1.23; the heuristic flags z > 1.645 with a gap ≥ 0.1); a large gap means the candidate lost the hard items and the survivors are an easier slice
 
 | task | n | baseline | candidate | Δ | p | |
 |---|---:|---:|---:|---:|---:|---|
-| mtcmb/TCM_Diagnosis | 50 | 0.373 | 0.494 | +0.121 | 1.000 |  |
+| mtcmb/TCM_Diagnosis | 50 | 0.395 | 0.531 | +0.137 | 0.001 | 🟢 |
 | mtcmb/TCM_ED_A | 48 | 0.875 | 0.938 | +0.062 | 0.257 |  |
-| mtcmb/TCM_SE_A | 46 | 0.446 | 0.424 | -0.022 | 1.000 |  |
+| mtcmb/TCM_SE_A | 46 | 0.446 | 0.424 | -0.022 | 0.736 |  |
 | mtcmb/TCM_SE_B | 49 | 0.796 | 0.898 | +0.102 | 0.059 |  |
 
-| **overall** | 193 | **0.622** | **0.690** | **+0.068** | | 🟢 |
+| **overall** | 193 | **0.628** | **0.700** | **+0.072** | | ⚠ |
 
-- non-inferiority margin δ = 0.03; 90% paired interval for Δ is [+0.029, +0.106]
-- clusters respected: ICC 0.00, design effect 1.00, effective n ≈ 193 (nominal 193)
-- McNemar on the 63 disagreements (17 ✓→✗, 46 ✗→✓): p = 0.0003
+- non-inferiority margin δ = 0.03; 90% paired interval for Δ is [+0.033, +0.110]
+- clusters respected: ICC 0.00, design effect 1.00, effective n ≈ 193 (nominal 193, 193 clusters)
+- McNemar on the 65 disagreements (17 ✓→✗, 48 ✗→✓): p = 0.0002
 - proving non-inferiority at δ=0.03 needs roughly 1374 paired items
+- **at this n, a model that is truly equal to the baseline would PASS 35% of the time**; the rest of the time this gate says INCONCLUSIVE, which is a statement about the slice, not the model
+- the interval alone would have said **PASS**; the reason codes below override it, because the items it was computed on are not the slice that was asked
 
-→ **PASS**
+**INCONCLUSIVE — reason codes:** `candidate_error_rate`
+- `candidate_error_rate`: candidate lost 7/200 items (3.5%) to provider errors, over the 2% limit — the rows that scored are not a sample of the slice that was asked
+- error rows are still excluded from every mean; this verdict says the means cannot be trusted to compare, not that the candidate regressed. Re-run the errored items (the cache keeps the rest) and compare again.
+
+→ **INCONCLUSIVE**
 
 <details><summary>items that got worse</summary>
 
-- `mtcmb:TCM_Diagnosis:155` gold {'疾病名称': '腹痛', '病位证素': '胃、肠', '病性证素': '寒、气滞', '证名': '腹部中寒'} · base {'疾病名称': '腹痛', '病位证素': '脾、胃、肠', '病性证素': '寒、气滞', '证名': '寒邪内阻'} → cand {'疾病名称': '腹痛', '病位证素': '脾、胃、肠', '病性证素': '寒、凝、痛', '证名': '寒凝腹痛'}
-- `mtcmb:TCM_Diagnosis:16` gold {'疾病名称': '痢疾', '病位证素': '大肠', '病性证素': '毒', '证名': '疫毒痢'} · base {'疾病名称': '疫毒痢', '病位证素': '大肠、心、肝', '病性证素': '疫毒、热、瘀', '证名': '疫毒痢（热毒炽盛，内陷心肝）'} → cand {'疾病名称': '疫毒痢', '病位证素': '肠、心、肝', '病性证素': '热毒、血瘀、闭、脱', '证名': '疫毒内闭'}
-- `mtcmb:TCM_Diagnosis:184` gold {'疾病名称': '猩红热', '病位证素': '表、咽喉、皮肤', '病性证素': '风、热', '证名': '邪侵肺卫'} · base {'疾病名称': '烂喉痧', '病位证素': '表、肺、胃', '病性证素': '外风、热、毒', '证名': '风热犯表，热毒蕴肺'} → cand {'疾病名称': '烂喉痧', '病位证素': '肺、卫', '病性证素': '风热、毒', '证名': '风热毒邪犯肺'}
-- `mtcmb:TCM_Diagnosis:186` gold {'疾病名称': '手足口病', '病位证素': '表、皮肤、口', '病性证素': '热、湿', '证名': '湿热蒸盛，外透肌表'} · base {'疾病名称': '手足口病', '病位证素': '脾、肺、口', '病性证素': '湿、热、风', '证名': '湿热蕴脾，风邪袭表'} → cand {'疾病名称': '手足口病', '病位证素': '肺、脾', '病性证素': '湿热、风热', '证名': '肺脾湿热'}
-- `mtcmb:TCM_Diagnosis:192` gold {'疾病名称': '发热', '病位证素': '表、肺', '病性证素': '风、热', '证名': '外感风热'} · base {'疾病名称': '感冒', '病位证素': '表、肺、咽喉', '病性证素': '外风、热', '证名': '风热犯表'} → cand {'疾病名称': '感冒', '病位证素': '表、肺', '病性证素': '风热', '证名': '风热犯表'}
-- `mtcmb:TCM_Diagnosis:195` gold {'疾病名称': '传染性单核细胞增多症', '病位证素': '脾、肺', '病性证素': '气虚、阴虚', '证名': '正虚邪恋'} · base {'疾病名称': '瘰疬', '病位证素': '肝、肺、脾', '病性证素': '阴虚、气虚、热毒', '证名': '阴虚火旺，气阴两虚'} → cand {'疾病名称': '虚劳', '病位证素': '肺、肾', '病性证素': '气阴两虚', '证名': '气阴两虚证'}
-- `mtcmb:TCM_Diagnosis:27` gold {'疾病名称': '遗精', '病位证素': '肾', '病性证素': '气虚，气不固', '证名': '肾气不固'} · base {'疾病名称': '遗精', '病位证素': '肾、脾', '病性证素': '阳虚、气虚、寒', '证名': '肾阳虚衰'} → cand {'疾病名称': '遗精', '病位证素': '肾', '病性证素': '寒、阳虚', '证名': '肾阳虚证'}
-- `mtcmb:TCM_Diagnosis:57` gold {'疾病名称': '疔疮（烂疔）', '病位证素': '肌肤', '病性证素': '湿，火', '证名': '湿火蕴结'} · base {'疾病名称': '疔疮', '病位证素': '肌肤、肺、胃', '病性证素': '火毒、热毒、湿', '证名': '火毒炽盛，湿热内蕴'} → cand {'疾病名称': '疔疮', '病位证素': '肌肤、脾、胃', '病性证素': '火毒、湿热、脓毒', '证名': '火毒蕴结'}
-- `mtcmb:TCM_Diagnosis:60` gold {'疾病名称': '痈（腋痈）', '病位证素': '肌肤，肝', '病性证素': '痰，火', '证名': '肝郁痰火'} · base {'疾病名称': '痈（腋痈）', '病位证素': '肝、胆、阳明经、肌肤', '病性证素': '火、热、毒、实', '证名': '肝胆湿热，热毒蕴结'} → cand {'疾病名称': '腋痈', '病位证素': '腋、肝、胆', '病性证素': '热、毒、湿', '证名': '肝胆湿热'}
-- `mtcmb:TCM_Diagnosis:89` gold {'疾病名称': '内痔', '病位证素': '大肠，脾', '病性证素': '气陷，气虚，血虚', '证名': '脾虚气陷'} · base {'疾病名称': '内痔', '病位证素': '脾、大肠', '病性证素': '气虚、血虚', '证名': '脾虚气陷'} → cand {'疾病名称': '痔', '病位证素': '脾、肛门', '病性证素': '气虚、湿', '证名': '脾虚气陷'}
-- `mtcmb:TCM_ED_A:1138` gold A · base A → cand D
-- `mtcmb:TCM_ED_A:160` gold E · base E → cand A
-- `mtcmb:TCM_SE_A:11` gold 禁用 · base 禁用 → cand 禁止使用
-- `mtcmb:TCM_SE_A:27` gold 芫花 · base 芫花 → cand 牵牛子
-- `mtcmb:TCM_SE_A:4` gold 0.2g · base 0.1-0.2g → cand 0.15g
-- `mtcmb:TCM_SE_A:41` gold 提插 · base 提插捻转 → cand 直接灸
-- `mtcmb:TCM_SE_B:48` gold B · base B → cand A
+- `mtcmb:TCM_Diagnosis:155` base 0.70 → cand 0.55
+- `mtcmb:TCM_Diagnosis:16` base 0.12 → cand 0.00
+- `mtcmb:TCM_Diagnosis:184` base 0.18 → cand 0.00
+- `mtcmb:TCM_Diagnosis:186` base 0.53 → cand 0.25
+- `mtcmb:TCM_Diagnosis:192` base 0.33 → cand 0.25
+- `mtcmb:TCM_Diagnosis:195` base 0.40 → cand 0.12
+- `mtcmb:TCM_Diagnosis:27` base 0.52 → cand 0.50
+- `mtcmb:TCM_Diagnosis:57` base 0.47 → cand 0.38
+- `mtcmb:TCM_Diagnosis:60` base 0.50 → cand 0.35
+- `mtcmb:TCM_Diagnosis:89` base 0.95 → cand 0.47
+- `mtcmb:TCM_ED_A:1138` base 1.00 → cand 0.00
+- `mtcmb:TCM_ED_A:160` base 1.00 → cand 0.00
+- `mtcmb:TCM_SE_A:11` base 1.00 → cand 0.00
+- `mtcmb:TCM_SE_A:27` base 1.00 → cand 0.00
+- `mtcmb:TCM_SE_A:4` base 0.50 → cand 0.00
+- `mtcmb:TCM_SE_A:41` base 0.50 → cand 0.00
+- `mtcmb:TCM_SE_B:48` base 1.00 → cand 0.00
+- *(gold answers and predictions redacted; pass `--show-gold` to include them)*
 
 </details>

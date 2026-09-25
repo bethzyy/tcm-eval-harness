@@ -17,14 +17,21 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest tests/ -q
-      - name: manifest must be up to date
+      # `manifest` exits 1 when the bank holds an item that can never be scored
+      # (duplicate id, gold outside the options); the diff catches a stale file.
+      - name: manifest must be up to date and the data must be scorable
         run: python -m tcm_eval manifest && git diff --exit-code data/manifest.json
       # The offline demo is the only thing most readers will ever run, so it is
       # checked on every push — with no key in the environment, so a regression
       # that makes it need the network fails here rather than in someone's clone.
+      # Any verdict (0 PASS, 1 FAIL, 2 INCONCLUSIVE) is a success for this step;
+      # only 3 — the tool itself failing — is red.
       - name: offline demo must reach a verdict without a key
         env: { ZHIPU_API_KEY: "", DASHSCOPE_API_KEY: "", ANTHROPIC_API_KEY: "" }
-        run: python -m tcm_eval demo
+        run: |
+          python -m tcm_eval demo && rc=0 || rc=$?
+          echo "demo exit code: $rc"
+          test "$rc" -ne 3
 
   gate:
     runs-on: ubuntu-latest
@@ -36,11 +43,23 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
+      - name: cache key inputs
+        id: keys
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      # The key used to be the manifest hash alone. actions/cache never re-saves
+      # a hit, so once the data stopped changing the weekly run restored the same
+      # answers forever and never asked the model again — "drift refuses to
+      # hide" was being hidden by the cache. The key now includes the provider
+      # config and the ISO week: each week starts from last week's answers
+      # (restore-keys) and saves its own, and the drift probe below re-asks a
+      # slice with the cache off so a moved alias is still seen.
       - name: restore response cache
         uses: actions/cache@v4
         with:
           path: .cache
-          key: tcm-eval-cache-${{ hashFiles('data/manifest.json') }}
+          key: tcm-eval-cache-${{ hashFiles('data/manifest.json', 'providers.yaml') }}-${{ steps.keys.outputs.week }}
+          restore-keys: |
+            tcm-eval-cache-${{ hashFiles('data/manifest.json', 'providers.yaml') }}-
       # MTCMB only: it is Apache-2.0. TCMBench ships no licence file, so it is
       # not run in CI. See data/ATTRIBUTION.md.
       - name: candidate run
@@ -48,19 +67,51 @@ jobs:
         run: >
           python -m tcm_eval run --bench mtcmb --limit 800 --provider glm
           --run-id candidate --label "CI candidate"
-      # Exit 0 PASS, 1 FAIL, 2 INCONCLUSIVE. INCONCLUSIVE is a stop: it means the
-      # slice could not rule out a regression, which is not the same as passing.
+      # Fifty real calls per run: on the weekly schedule and manual runs only,
+      # not on every PR.
+      - name: drift probe — 50 items with the cache off, served id must match the candidate's
+        if: github.event_name != 'pull_request'
+        env: { ZHIPU_API_KEY: "${{ secrets.ZHIPU_API_KEY }}" }
+        run: |
+          python -m tcm_eval run --bench mtcmb --limit 50 --provider glm --no-cache \
+            --run-id drift-probe --label "weekly drift probe" > /dev/null
+          python - <<'EOF'
+          import json, sys
+          c = json.load(open("results/candidate.json", encoding="utf-8"))
+          p = json.load(open("results/drift-probe.json", encoding="utf-8"))
+          print(f"candidate cache hits: {c['cache_hits']} / {c['n']}")
+          print(f"candidate served: {c['served_models']}  probe served: {p['served_models']}")
+          if not p["served_models"]:
+              print("the endpoint does not report a served model id; drift cannot be checked here")
+          elif c["served_models"] and set(c["served_models"]) != set(p["served_models"]):
+              sys.exit("served model id moved under the alias: the cached candidate answers came "
+                       "from a different model. Clear the cache and re-run.")
+          EOF
+      # verdict.json is what decides this job, not the exit code: 3 means the
+      # tool broke, and that must not be read as a regression (or as a pass).
+      # Gold answers are redacted by default; the comment goes on a public PR.
       - name: non-inferiority gate vs committed baseline
+        continue-on-error: true
         run: >
           python -m tcm_eval compare results/baseline.json results/candidate.json
-          --delta 0.03 --out results/compare.md
+          --delta 0.03 --out results/compare.md --redact-gold
+      - name: read the verdict
+        run: |
+          python - <<'EOF'
+          import json, sys
+          v = json.load(open("results/verdict.json", encoding="utf-8"))
+          print(json.dumps(v, indent=1))
+          sys.exit(v["exit"])
+          EOF
       - name: publish the gate report on the PR
         if: always() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const body = fs.readFileSync('results/compare.md', 'utf8');
+            const body = fs.existsSync('results/compare.md')
+              ? fs.readFileSync('results/compare.md', 'utf8')
+              : '**tcm-eval: the gate did not produce a report** (exit 3 — see the job log; this is a tool failure, not a regression)';
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,

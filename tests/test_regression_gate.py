@@ -92,12 +92,24 @@ def test_a_drop_smaller_than_the_margin_still_passes(tmp_path):
 
 def test_provider_errors_never_count_as_a_regression(tmp_path):
     """The bug that makes most home-grown eval scripts useless: a 429 from the
-    API looks exactly like the model getting dumber."""
-    base = [row(f"i{i}", s=1.0) for i in range(600)]
-    cand = [row(f"i{i}", s=1.0) for i in range(500)] + [row(f"i{i}", err=True) for i in range(500, 600)]
-    md, v = report.compare(result(tmp_path, "b", base), result(tmp_path, "c", cand), **FAST)
-    assert v == "PASS", "rate-limited rows must be excluded, not scored 0"
-    assert "provider errors excluded: 100" in md
+    API looks exactly like the model getting dumber. Error rows are excluded
+    from every mean — but only *a few* of them. The second audit found this
+    test pinning "100 errors in 600 still PASS" as the contract, which is
+    survivorship: a candidate that times out on its hardest items is then
+    measured on the easy ones. So: errors are never a regression, and many
+    errors are never a pass either."""
+    base = [row(f"i{i}", s=float(i % 4 != 0)) for i in range(600)]
+    few = [row(f"i{i}", err=True) if i % 100 == 1 else row(f"i{i}", s=float(i % 4 != 0))
+           for i in range(600)]
+    md, v = report.compare(result(tmp_path, "b", base), result(tmp_path, "c", few), **FAST)
+    assert v == "PASS", "a handful of rate-limited rows must be excluded, not scored 0"
+    assert "provider errors excluded: 6" in md
+
+    many = [row(f"i{i}", s=float(i % 4 != 0)) for i in range(500)] + \
+           [row(f"i{i}", err=True) for i in range(500, 600)]
+    md, v = report.compare(result(tmp_path, "b", base), result(tmp_path, "c", many), **FAST)
+    assert v == "INCONCLUSIVE", "losing a sixth of the slice to errors is not a pass"
+    assert "candidate_error_rate" in md and "provider errors excluded: 100" in md
 
 
 def test_only_shared_items_are_compared(tmp_path):
