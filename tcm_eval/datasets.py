@@ -32,9 +32,11 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from . import safety
+from . import paths, safety
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+#: Resolved by `paths.data_dir()`: the repository's data/ in a checkout, the
+#: packaged copy (importlib.resources) in an installed wheel.
+DATA_DIR = paths.data_dir()
 
 MCQ_INSTRUCTION = (
     "请只从给出的选项中选出一个最正确的答案，先简要分析，最后一行必须严格写成：\n"
@@ -175,6 +177,11 @@ def _answer_kind(a) -> tuple[str, object]:
 
 def load_tcmbench(root: Path | None = None) -> list[Item]:
     root = root or DATA_DIR / "tcmbench_demo"
+    if not root.is_dir():
+        # The 22-item TCMBench sample ships no licence file upstream, so it is
+        # kept out of the wheel until that is settled (data/ATTRIBUTION.md).
+        raise DatasetError(f"TCMBench demo data not found at {root}: it is not included in the "
+                           f"installed package (licence pending); run from a source checkout")
     items: list[Item] = []
     for p in sorted(root.rglob("*.json")):
         if p.parent.name.startswith("gpt-"):   # skip the authors' own model outputs
@@ -535,6 +542,43 @@ BENCHES = {"tcmbench-demo": load_tcmbench, "mtcmb": load_mtcmb, "tcm_best4sdt": 
 DEMO_SLICE_FILE = DATA_DIR / "replay" / "slice.json"
 
 
+def register_loader(spec: str) -> str:
+    """Register a user loader given as ``package.module:function`` and return
+    the bench key to pass to `load`. The function takes no arguments and
+    returns Items (docs/zh/loader-contract.md); `load` then applies the same
+    duplicate-cluster sharing and validation as for the built-in banks."""
+    import importlib
+    mod_name, sep, fn_name = spec.partition(":")
+    if not sep or not mod_name or not fn_name:
+        raise DatasetError(f"--loader wants MODULE:FUNCTION, got {spec!r}")
+    # The `tcm-eval` console script, unlike `python -m`, does not put the
+    # current directory on sys.path; a loader sitting next to the user must load.
+    import os
+    if os.getcwd() not in sys.path and "" not in sys.path:
+        sys.path.insert(0, os.getcwd())
+    fn =getattr(importlib.import_module(mod_name), fn_name, None)
+    if not callable(fn):
+        raise DatasetError(f"--loader {spec}: {fn_name} is not a function in {mod_name}")
+
+    def _load() -> list[Item]:
+        items = list(fn())
+        bad = [type(it).__name__ for it in items if not isinstance(it, Item)][:3]
+        if bad:
+            raise DatasetError(f"--loader {spec} returned non-Item objects ({', '.join(bad)})")
+        return items
+
+    BENCHES[spec] = _load
+    return spec
+
+
+def available_benches() -> list[str]:
+    """Benches whose data is present. In a checkout that is all of them; an
+    installed wheel has no TCMBench demo (licence pending)."""
+    present = {"tcmbench-demo": DATA_DIR / "tcmbench_demo", "mtcmb": DATA_DIR / "mtcmb",
+               "tcm_best4sdt": DATA_DIR / "tcm_best4sdt"}
+    return [b for b in BENCHES if present.get(b) is None or present[b].is_dir()]
+
+
 def demo_slice() -> list[Item]:
     ids = json.loads(DEMO_SLICE_FILE.read_text(encoding="utf-8"))["ids"]
     by_id = {it.id: it for it in share_duplicate_clusters(load_mtcmb())}
@@ -554,7 +598,7 @@ def load(bench: str, tasks: Iterable[str] | None = None, limit: int | None = Non
     uses so the problems can be written down.
     """
     if bench == "all":
-        items = [it for fn in BENCHES.values() for it in fn()]
+        items = [it for name in available_benches() for it in BENCHES[name]()]
     else:
         items = BENCHES[bench]()
     items = share_duplicate_clusters(items)

@@ -25,7 +25,9 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+from . import paths
+
+DATA_DIR = paths.data_dir()
 SYN_DIR = DATA_DIR / "synonyms"
 ALIAS_FILE = DATA_DIR / "safety" / "aliases.json"
 

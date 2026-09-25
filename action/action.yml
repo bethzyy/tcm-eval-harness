@@ -1,0 +1,169 @@
+# tcm-eval non-inferiority gate — composite GitHub Action, v1.
+#
+# NOT PUBLISHED. Prepared for a future separate repository (`tcm-eval-action`,
+# this file at its root, floating `v1` tag). It installs nothing into the
+# caller's environment: the harness runs from PyPI in an isolated pipx venv,
+# and the package is not on PyPI yet.
+#
+# `compare` is offline — it reads two result files and needs no API key and no
+# network beyond the pipx install — so this action is safe on pull requests,
+# including from forks. Keep model runs (which need keys) out of PR workflows.
+name: tcm-eval gate
+description: >-
+  Paired, cluster-robust non-inferiority gate for TCM LLM benchmark runs.
+  PASS / FAIL / INCONCLUSIVE; INCONCLUSIVE blocks unless explicitly released
+  with a written reason.
+author: tcm-eval-harness
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  version:
+    description: "Exact harness version to run from PyPI (e.g. 0.4.0). Pinned on purpose: a gate whose code floats is not a gate."
+    required: true
+  baseline:
+    description: "Path to the baseline run result JSON (results/<run_id>.json)."
+    required: true
+  candidate:
+    description: "Path to the candidate run result JSON."
+    required: true
+  delta:
+    description: "Non-inferiority margin δ for the overall score. Must exceed the model's selfcheck noise floor (SPEC.md §6.2)."
+    required: false
+    default: "0.03"
+  allow-inconclusive:
+    description: "true = exit 0 on INCONCLUSIVE. Requires `reason`; the override is written into the report and verdict.json. PASS/FAIL are never overridden."
+    required: false
+    default: "false"
+  reason:
+    description: "Written justification for allow-inconclusive (who signs off and why)."
+    required: false
+    default: ""
+  redact-gold:
+    description: "true (default) = leave gold answers and predictions out of compare.md, which lands in the job summary."
+    required: false
+    default: "true"
+  package:
+    description: "PyPI distribution name. The project's pyproject calls it tcm-eval-harness; change only if it is renamed."
+    required: false
+    default: "tcm-eval-harness"
+  python-version:
+    description: "Python used by pipx (the harness needs ≥ 3.11)."
+    required: false
+    default: "3.12"
+
+outputs:
+  verdict:
+    description: "PASS, FAIL or INCONCLUSIVE; ERROR when the tool failed and wrote no verdict (exit 3)."
+    value: ${{ steps.gate.outputs.verdict }}
+  exit-code:
+    description: "The harness's exit code: 0 PASS (or overridden INCONCLUSIVE) · 1 FAIL · 2 INCONCLUSIVE · 3 tool failure."
+    value: ${{ steps.gate.outputs.exit-code }}
+  overridden:
+    description: "true when an INCONCLUSIVE was released with allow-inconclusive."
+    value: ${{ steps.gate.outputs.overridden }}
+  verdict-json:
+    description: "Path of verdict.json (schema verdict-1.x)."
+    value: ${{ steps.gate.outputs.verdict-json }}
+  report:
+    description: "Path of compare.md."
+    value: ${{ steps.gate.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - id: gate
+      shell: bash
+      # Inputs travel as environment variables, never spliced into the script
+      # text: `reason` is free text a PR author controls.
+      env:
+        TCM_VERSION: ${{ inputs.version }}
+        TCM_PACKAGE: ${{ inputs.package }}
+        TCM_BASELINE: ${{ inputs.baseline }}
+        TCM_CANDIDATE: ${{ inputs.candidate }}
+        TCM_DELTA: ${{ inputs.delta }}
+        TCM_ALLOW_INCONCLUSIVE: ${{ inputs.allow-inconclusive }}
+        TCM_REASON: ${{ inputs.reason }}
+        TCM_REDACT_GOLD: ${{ inputs.redact-gold }}
+      run: |
+        set -u
+        out="${RUNNER_TEMP}/tcm-eval"
+        mkdir -p "$out"
+        # A stale verdict.json would be read as this run's result if the tool
+        # fails before writing a new one (exit 3 writes nothing).
+        rm -f "$out/verdict.json" "$out/compare.md"
+        {
+          echo "verdict-json=$out/verdict.json"
+          echo "report=$out/compare.md"
+        } >> "$GITHUB_OUTPUT"
+
+        fail_tool() {   # configuration or tool failure: never a verdict
+          echo "::error title=tcm-eval::$1"
+          { echo "verdict=ERROR"; echo "exit-code=3"; echo "overridden=false"; } >> "$GITHUB_OUTPUT"
+          printf '**tcm-eval: no verdict** — %s (exit 3: a tool or configuration failure, not a regression)\n' "$1" >> "$GITHUB_STEP_SUMMARY"
+          exit 3
+        }
+
+        [ -n "$TCM_VERSION" ] || fail_tool "input 'version' is required (pin an exact release)"
+        [ -f "$TCM_BASELINE" ] || fail_tool "baseline not found: $TCM_BASELINE"
+        [ -f "$TCM_CANDIDATE" ] || fail_tool "candidate not found: $TCM_CANDIDATE"
+
+        args=(compare "$TCM_BASELINE" "$TCM_CANDIDATE" --delta "$TCM_DELTA"
+              --out "$out/compare.md" --verdict-out "$out/verdict.json")
+        case "$TCM_REDACT_GOLD" in
+          true)  args+=(--redact-gold) ;;
+          false) args+=(--show-gold) ;;
+          *)     fail_tool "redact-gold must be true or false, got '$TCM_REDACT_GOLD'" ;;
+        esac
+        case "$TCM_ALLOW_INCONCLUSIVE" in
+          true)
+            [ -n "$(printf '%s' "$TCM_REASON" | tr -d '[:space:]')" ] \
+              || fail_tool "allow-inconclusive: true requires a non-empty 'reason'"
+            args+=(--allow-inconclusive --reason "$TCM_REASON") ;;
+          false) ;;
+          *) fail_tool "allow-inconclusive must be true or false, got '$TCM_ALLOW_INCONCLUSIVE'" ;;
+        esac
+
+        set +e
+        pipx run --python "$(command -v python)" --spec "${TCM_PACKAGE}==${TCM_VERSION}" \
+          tcm-eval "${args[@]}"
+        rc=$?
+        set -e
+
+        if [ ! -f "$out/verdict.json" ]; then
+          fail_tool "compare exited $rc without writing verdict.json"
+        fi
+        # tr: on Windows runners python ends the line with \r\n.
+        read -r verdict vexit overridden < <(python - "$out/verdict.json" <<'PY' | tr -d '\r'
+        import json, sys
+        v = json.load(open(sys.argv[1], encoding="utf-8"))
+        print(v["verdict"], v["exit"], str(bool(v.get("overridden"))).lower())
+        PY
+        )
+        if [ "$vexit" != "$rc" ]; then
+          echo "::warning title=tcm-eval::process exit $rc but verdict.json says exit $vexit; verdict.json is authoritative"
+        fi
+        {
+          echo "verdict=$verdict"
+          echo "exit-code=$vexit"
+          echo "overridden=$overridden"
+        } >> "$GITHUB_OUTPUT"
+        if [ -f "$out/compare.md" ]; then
+          cat "$out/compare.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        case "$verdict" in
+          PASS) echo "::notice title=tcm-eval::PASS (δ = $TCM_DELTA)" ;;
+          FAIL) echo "::error title=tcm-eval::FAIL — a regression beyond δ = $TCM_DELTA was shown" ;;
+          INCONCLUSIVE)
+            if [ "$overridden" = "true" ]; then
+              echo "::warning title=tcm-eval::INCONCLUSIVE released by allow-inconclusive (recorded in the report)"
+            else
+              echo "::error title=tcm-eval::INCONCLUSIVE — not shown to be non-inferior; this blocks (see the job summary for the n needed)"
+            fi ;;
+        esac
+        exit "$vexit"

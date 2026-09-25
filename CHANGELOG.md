@@ -1,5 +1,126 @@
 # Changelog
 
+## v0.5.0-dev — 2026-09-25 (open-standard productisation, unreleased)
+
+Merges the P4-E staging component (`_staging/tcm-eval-productize`), fixes the
+packaging bug that made the installed wheel unable to run its own demo, and
+changes the gate's interval after a calibration follow-up.
+
+### Gate statistics — this can move a verdict (SPEC §9: minor bump)
+
+- **The interval changed: cluster-robust t at one-sided α = 0.045 (a 91%
+  interval) instead of the 90% percentile cluster bootstrap.** The P4-E
+  follow-up found the v0.4 gate mildly liberal: a regression exactly at −δ
+  passed 6.1% of the time at G = 67 (7.2% at the default 20,000 iterations).
+  Compared on identical simulated data (G 30/67/200 × ρ 0/0.3, ψ 0.2, 1,000
+  replicates per cell): raising `MIN_CLUSTERS_FOR_VERDICT` to 50 or 67 only
+  removes G = 30 (G = 67 stays 6.1%) for −18% power; studentized and BCa
+  bootstrap are worse at G = 30 (6.1%, 6.5%); expanded percentile, empirical
+  likelihood and plain cluster t land at 5.0–5.3% on the first seed set but
+  5.3–5.5% on independent seeds. None meets "≤ 5%" at the textbook α. The
+  cluster t with its nominal α calibrated to 0.045 is ≤ 5% pooled on all
+  three seed sets (4.5%, 4.9%, 5.0%) at about 9% less power than v0.4 — half
+  the cost of the floor raise. It is deterministic (no seed or iteration
+  count). Full tables: `docs/calibration-followup.md` § Decision;
+  `docs/calibration.md` is regenerated for the shipped gate (48 cells × 1,000;
+  ACCEPTED under A1–A3; the v0.4 study is kept as
+  `docs/calibration-v0.4-percentile.md`).
+- **Demo: same verdict.** PASS, Δ +0.098; 91% CI [+0.051, +0.145] (v0.4: 90%
+  [+0.053, +0.144]); P(PASS | equal) 26% (was 28%); the report's sample-size
+  line uses the gate's α, 1431 (was 1374).
+- `compare --interval-method {percentile,…} --alpha A`: `--interval-method
+  percentile --alpha 0.05` reproduces the v0.4 gate. `verdict.json` records
+  `method`, `alpha` and `level`. `stats.cluster_bootstrap_interval` offers
+  percentile, studentized, BCa, expanded percentile, cluster t (+ Johnson
+  skew correction) and empirical likelihood; the resampler works on cluster
+  totals (same draws, bit-identical percentile intervals on binary data, and
+  about m× faster).
+- **Still open:** at ψ = 0.1 with G = 30 and within-case correlation 0.3–0.6
+  the gate passes a −δ regression 7–10% of the time (v0.4: 8.5–12%); no
+  interval method tried fixes that (stress test in the follow-up).
+- `plan --alpha` defaults to the gate's α; SPEC's sample-size tables stay at
+  the textbook 0.05 and say so; its power table uses the gate's α.
+
+### Specification and machine-readable output
+
+- `SPEC.md` (gate specification 1.0, zh/en), `CITATION.cff`, JSON Schemas
+  `tcm_eval/schemas/verdict-1.0.json` and `run-1.0.json`; `tools/spec_tables.py`
+  regenerates the SPEC's number tables and `tests/test_spec.py` fails on drift.
+- `verdict.json` now carries `schema_version: "1.0"`, `harness_version`,
+  `level`, `alpha`, `method`, `iters`, `seed`, `min_clusters`,
+  `max_error_rate`, `strict`, `task_regressions`, `icc`/`icc_raw`,
+  `design_effect`, `effective_n`, `needed_n`, `p_pass_if_equal`, `all_tied`,
+  `degenerate`, `interval_cause`, `baseline_ref`/`candidate_ref`,
+  `margin_rationale`, `selfcheck_noise_floor`, `contamination`,
+  `scope_statement`, `report_completeness`, `report_fields_missing`,
+  `redact_gold`. Everything that was there before is unchanged.
+- Run files carry `schema_version: "1.0"`, `harness_version`,
+  `python_version`, `bench`, `tasks`, `limit`, `seed`, `shuffle_options`,
+  `slice`, `items_manifest_hash`, `provider_snapshot` (allow-listed fields, no
+  key), `rules_of_engagement`, and per-row `usage`.
+- `compare` checks both inputs' `schema_version` before any statistics:
+  different major → exit 3 (no verdict.json written); no version → legacy,
+  compared with a warning; different minor → compared with a warning. A
+  hand-written check keeps the runtime free of `jsonschema`.
+- Every compare report prints the fixed scope statement (SPEC §8.2) under the
+  headline, ends with the citation footnote (SPEC §10), and says
+  **INCOMPLETE** in its headline when a §8.1 field is missing
+  (`--margin-rationale`, a selfcheck noise floor, a contamination card,
+  provenance fields, provider ToS versions). INCOMPLETE never changes the
+  verdict or the exit code. The demo is INCOMPLETE, and says why.
+
+### New commands and flags
+
+- `plan --delta --discordance [--alpha --power --n]` (SPEC §7).
+- `contamination --run R [--shuffled S] [--probes-out P]` →
+  `tcm_eval/contamination.py` card (option shuffle, source date, cross-bank
+  8-gram / 50-character fingerprints, TS-Guessing probe file). Reports only,
+  never gates, sends nothing.
+- `compare --margin-rationale "…" --noise-floor X | --selfcheck FILE
+  --contamination CARD --seed N`; `selfcheck --out` writes `selfcheck.json`
+  (noise floor = max |end| of its 90% interval, SPEC §6.2).
+- `run --otlp` → `results/<run>.otlp.json` via `tcm_eval/otel_attrs.py`
+  (no OpenTelemetry dependency, no bank text). `run --loader module:function`
+  for a user bank without editing `datasets.py`.
+
+### Packaging (the installed wheel could not run its own demo)
+
+- v0.4's wheel held 17 files and no `data/`; `tcm-eval demo` from it exited 3
+  (`FileNotFoundError: .../site-packages/data/replay/slice.json`). The wheel
+  now installs the repository's `data/` as `tcm_eval/data/` — MTCMB,
+  TCM-BEST4SDT, safety and synonym tables, replay fixtures, manifest,
+  ATTRIBUTION and the licence files — plus the schemas. **The 22-item TCMBench
+  demo is not shipped** (no upstream licence; stays in the repository as
+  before); an installed `list` says "not installed".
+- New `tcm_eval/paths.py`: data via `importlib.resources`; writable paths never
+  point into site-packages — a checkout keeps `<repo>/results` and
+  `<repo>/.cache`, an installed package uses `./results` and the user cache
+  directory, and `TCM_EVAL_HOME` overrides both. `providers.yaml` is found via
+  `TCM_EVAL_PROVIDERS`, `./providers.yaml`, the checkout, and otherwise the two
+  replay providers are built in. `manifest` from an installed package writes to
+  `./manifest.json`.
+- `tests/test_wheel.py` (`pytest -m wheel`, offline): builds the wheel from a
+  copy of the tree, installs it non-editable into a fresh venv, runs `demo` from
+  an empty directory, and requires the same exit code and headline as the
+  checkout's demo, and an empty directory afterwards.
+- `safety.py` and `synonyms.py` changed (path lookup only), so
+  `scorer_version` moved `82a35eb8ebe4890e` → `cbe9ebf866c726fd`. Both committed
+  recordings were re-scored with `rescore`: **0 rows changed** on either.
+
+### Also
+
+- `docs/zh/` quickstart, loader contract, reading the report, FAQ;
+  `action/` (composite GitHub Action v1, unpublished);
+  `.github/workflows/eval.yml.proposed` (not active).
+- `tools/calibrate.py` (simulation study) with the P4-E acceptance rules:
+  pooled coverage per Δ in [0.86, 0.95]; pooled P(PASS | Δ = −δ) ≤ 6%; no cell
+  significantly outside a band (exact binomial, Bonferroni, family-wise 5%).
+  `tests/test_calibration_slow.py` is `@slow` (skipped by default; `pytest -m
+  slow`).
+- pytest: `slow` and `wheel` markers, both deselected by default;
+  `jsonschema` joins the `dev` extra. `tcm_eval.__version__` is the single
+  version source (it said 0.1.0).
+
 ## v0.4.0-dev — 2026-09-25 (data and safety, unreleased)
 
 Two new benchmarks' worth of data, a deterministic prescription safety

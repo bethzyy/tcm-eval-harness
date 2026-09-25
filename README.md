@@ -24,7 +24,15 @@ scored** — the report says "open items skipped: 50". Of the 150 scored items,
 three are provider failures on the candidate, because that run really did hit
 them; they are recorded as errors and excluded from every mean rather than
 counted as zeros. On the 147 shared items the candidate is ahead by +0.098 with
-a 90% interval of [+0.053, +0.144], and the verdict is **PASS**.
+a 91% interval of [+0.051, +0.145], and the verdict is **PASS**. (Since v0.5
+the interval is a cluster-robust t at one-sided α = 0.045 — a 91% interval —
+rather than the 90% percentile bootstrap, because the old gate let a
+regression exactly at −δ through 5.4–5.8% of the time instead of 5%; see
+[the decision](docs/calibration-followup.md#decision--决定). The v0.4 interval
+on the same demo was [+0.053, +0.144]; the verdict does not change.)
+The report is marked **INCOMPLETE**: the demo gives no margin rationale,
+selfcheck noise floor, contamination card or provider terms-of-service
+version, and SPEC §8.1 requires all four before a report can be cited.
 
 Before v0.4 the same demo said **INCONCLUSIVE** (reason code
 `candidate_error_rate`): seven error rows out of 200, 3.5%. Four of those seven
@@ -37,11 +45,31 @@ fit it (`tests/test_second_audit.py` holds the INCONCLUSIVE case;
 says so where a reader sees it: *"at the limit: one more error row would make
 this INCONCLUSIVE"*. The four provider errors on the skipped `TCM_SE_A` rows are
 listed separately, for reference only. The report also prints that a model
-truly equal to the baseline would PASS only about 28% of the time at this n.
+truly equal to the baseline would PASS only about 26% of the time at this n
+(28% before v0.5's stricter α).
 
 The synonym tables are not what carries this PASS: they move the Δ by −0.003
 (+0.101 without them). The two C-grade groups that fired changed baseline and
 candidate by the same amount on the same items.
+
+**Where to go next · 入口**
+
+| | |
+|---|---|
+| **Specification** | [`SPEC.md`](SPEC.md) — gate semantics, precedence, reason codes, `verdict.json` / run schemas ([`tcm_eval/schemas/`](tcm_eval/schemas/)), δ and sample-size tables, required report fields, versioning; cite with [`CITATION.cff`](CITATION.cff) |
+| **Calibration** | [`docs/calibration.md`](docs/calibration.md) (the shipped gate, 48 cells × 1,000 simulations) and [`docs/calibration-followup.md`](docs/calibration-followup.md) (why the interval changed in v0.5, and where the gate is still liberal) |
+| **GitHub Action** | [`action/`](action/README.md) — composite action v1, **not yet published**; proposed CI in [`.github/workflows/eval.yml.proposed`](.github/workflows/eval.yml.proposed) (not active) |
+| **Contamination card** | `python -m tcm_eval contamination --run <run> [--shuffled <run>] [--probes-out probes.jsonl]` — option-shuffle, source-date, cross-bank fingerprint and TS-Guessing signals; reports exposure risk, never gates, sends nothing ([`tcm_eval/contamination.py`](tcm_eval/contamination.py)) |
+| **中文文档** | [快速上手](docs/zh/quickstart.md) · [接入自己的题库](docs/zh/loader-contract.md) · [看懂报告](docs/zh/reading-the-report.md) · [常见问题](docs/zh/faq.md) |
+| **Planning a slice** | `python -m tcm_eval plan --delta 0.03 --discordance 0.2 [--n 600]` |
+
+Installed from a wheel (`pip install tcm_eval_harness-*.whl`) the demo works the
+same from any directory: the MTCMB and TCM-BEST4SDT data, safety and synonym
+tables, replay fixtures and manifest ship inside the package (the 22-item
+TCMBench demo does not — its licence is unresolved). Results go to `./results`,
+the response cache to the user cache directory; set `TCM_EVAL_HOME` to put both
+somewhere else, and `TCM_EVAL_PROVIDERS` (or a `./providers.yaml`) to configure
+providers.
 
 With a key, the same pipeline against live models:
 
@@ -68,7 +96,7 @@ candidate shown that it is not worse?** — and reports three outcomes:
 | **INCONCLUSIVE** | the interval straddles −δ, **or there were too few independent units for the interval to mean anything** |
 
 INCONCLUSIVE **blocks**, and the report prints how many paired items it would
-have taken (about 1,370 at δ=0.03). Absence of evidence is not evidence of
+have taken (about 1,430 at δ=0.03 and the gate's α = 0.045; 1,374 at the textbook 0.05). Absence of evidence is not evidence of
 absence, and no build should ship on the difference. `--allow-inconclusive`
 exists for when you want to take that risk on purpose, in writing: it requires
 `--reason`, and the override — who, when, why — is appended to the markdown and
@@ -183,15 +211,22 @@ tcm_eval/
   providers.py  Provider.complete() → Completion(text, served model, finish reason)
   runner.py     cached, threaded run → results/<run>.json
   scoring.py    extract() + score(); deterministic, and not farmable
-  stats.py      Wilson · exact McNemar · cluster bootstrap · ICC/DEFF · BH-FDR · TOST
-  report.py     run summary · non-inferiority gate · manifest
-  cli.py        demo | list | run | compare | selfcheck | manifest | rescore
-data/           vendored benchmarks + ATTRIBUTION.md (read it: licences differ)
+  stats.py      Wilson · exact McNemar · cluster-robust t and cluster bootstrap intervals · ICC/DEFF · BH-FDR
+  report.py     run summary · non-inferiority gate (verdict.json 1.0) · manifest
+  contamination.py  contamination card (reports, never gates)
+  otel_attrs.py     OTel GenAI attribute names + offline OTLP/JSON export
+  paths.py      where data is read (importlib.resources) and output written (TCM_EVAL_HOME)
+  schemas/      verdict-1.0.json, run-1.0.json (JSON Schema 2020-12)
+  cli.py        demo | list | run | compare | selfcheck | plan | contamination | manifest | rescore
+data/           vendored benchmarks + ATTRIBUTION.md (read it: licences differ); installed as tcm_eval/data
 data/safety/    rule tables from 《中国药典》2020 一部 + README (口径 and the controversy)
 data/synonyms/  synonym tables v0 + README
 data/replay/    recorded responses that make `demo` work offline
-tools/          build_replay.py — regenerate those fixtures from a recorded run
-tests/          293 tests, no network (httpx is mocked; nothing writes into results/)
+docs/           calibration study and follow-up; docs/zh/ Chinese guides
+action/         GitHub composite action (unpublished)
+tools/          build_replay.py · calibrate.py (simulation study) · spec_tables.py (SPEC numbers)
+tests/          364 fast tests, no network (httpx is mocked; nothing writes into results/);
+                `pytest -m slow` calibration, `pytest -m wheel` build-install-demo
 ```
 
 ## Adding a benchmark
@@ -282,8 +317,11 @@ tests in `tests/test_second_audit.py`.
 | **Struct JSON** (B-19) | `\{.*\}` was greedy | Two brace blocks in an untagged response spanned both and failed to parse. `raw_decode` per block |
 
 Three things the audit found that were *not* wrong are worth stating: the
-statistics are calibrated (90% intervals covered a true Δ 91–95% of the time
-across 150-replicate simulations; a regression exactly at −δ passed 4%), the
+statistics were broadly calibrated (the later, larger study is
+[`docs/calibration-v0.4-percentile.md`](docs/calibration-v0.4-percentile.md):
+pooled coverage 0.896, a regression exactly at −δ passed 5.5% — but 6–7% at
+G = 67, which is why v0.5 changed the interval; see
+[`docs/calibration.md`](docs/calibration.md) for the shipped gate), the
 tagged-answer extraction was already correct, and the replay fixtures were
 honest. The scorer changes moved the re-scored baseline from 0.6156 to 0.6211
 (4 items) and the candidate from 0.6901 to 0.6999 (7 items), which is why
@@ -334,11 +372,20 @@ honest. The scorer changes moved the re-scored baseline from 0.6156 to 0.6211
 - **The benchmarks are exam banks.** Licensing-examination gold is not the same
   thing as clinical correctness: editions drift, schools disagree, and some
   questions have known disputes. Nothing here has been reviewed by a clinician.
-- **No contamination detection yet.** The TCM question banks are public licensing
-  exams, so the leakage risk is high. Min-K%-style detectors need token
+- **Contamination is reported, not detected.** The TCM question banks are public
+  licensing exams, so the leakage risk is high. Min-K%-style detectors need token
   logprobs, which these provider APIs do not return; canary strings cannot be
-  inserted into corpora that were published years ago. What is implementable is
-  the option-shuffle probe (already here) and a source-date audit (not yet).
+  inserted into corpora that were published years ago. The `contamination`
+  command reports four exposure-risk signals side by side — option shuffle,
+  source date vs. training cutoff, cross-bank fingerprints, TS-Guessing probes
+  (written, not sent) — and never gates. Bank release dates and provider
+  training cutoffs are not filled in yet, so the source-date audit says
+  "unknown" rather than guessing.
+- **Low discordance plus strong clustering makes the gate liberal.** At ψ = 0.2
+  a regression exactly at −δ passes 4–5% of the time; at ψ = 0.1 with 30 cases
+  and within-case correlation 0.3–0.6 it passes 7–10% of the time (4.6–5.8% at
+  67 cases), and no interval method tried did better
+  ([stress test](docs/calibration-followup.md#decision--决定)).
 
 ## Data sources & credit
 

@@ -8,6 +8,8 @@
   selfcheck  run the same model against itself to measure its own noise floor
   manifest   write data/manifest.json (fingerprints, clusters, duplicates)
   rescore    re-run the current scorer over a result file's recorded responses
+  plan       sample size for a margin, or P(PASS | unchanged) at a given n (SPEC §7)
+  contamination  exposure-risk card for a run (never gates; writes files, sends nothing)
 
 Exit codes: 0 PASS · 1 FAIL · 2 INCONCLUSIVE (or a usage error) · 3 the tool
 itself failed (unreadable result file, scorer bug, aborted run). CI should treat
@@ -28,7 +30,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import datasets, report, runner
+from . import __version__, datasets, paths, report, runner, stats
 from .providers import get_provider
 from .runner import RunAborted, run
 
@@ -91,6 +93,9 @@ def _main(argv: list[str] | None = None) -> int:
 
     r = sub.add_parser("run")
     r.add_argument("--bench", default="tcmbench-demo", choices=[*datasets.BENCHES, "all"])
+    r.add_argument("--loader", metavar="MODULE:FUNCTION",
+                   help="load your own bank: a function returning a list of Item "
+                        "(docs/zh/loader-contract.md); replaces --bench")
     r.add_argument("--tasks", nargs="*")
     r.add_argument("--limit", type=int)
     r.add_argument("--slice", help="run exactly the ids listed in this JSON file ({\"ids\": [...]}), "
@@ -105,6 +110,8 @@ def _main(argv: list[str] | None = None) -> int:
     r.add_argument("--label", default="")
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--no-cache", action="store_true")
+    r.add_argument("--otlp", action="store_true",
+                   help="also write results/<run>.otlp.json (OTLP/JSON spans, no bank text)")
     r.add_argument("--forcing", choices=["off", "all"], default="off",
                    help="second extraction pass: 'all' applies it to every item, never only to "
                         "the ones that failed (that asymmetry biases cross-model comparison)")
@@ -130,6 +137,23 @@ def _main(argv: list[str] | None = None) -> int:
                         "line names which")
     c.add_argument("--reason", help="written justification for --allow-inconclusive")
     c.add_argument("--iters", type=int, default=20000)
+    c.add_argument("--seed", type=int, default=0, help="bootstrap seed (recorded in verdict.json)")
+    c.add_argument("--interval-method", choices=stats.INTERVAL_METHODS, default=stats.INTERVAL_METHOD,
+                   help=f"how the gate's interval is computed (default {stats.INTERVAL_METHOD}; "
+                        f"with `--alpha 0.05`, `percentile` reproduces v0.4 verdicts). "
+                        f"See docs/calibration-followup.md")
+    c.add_argument("--alpha", type=float, default=stats.GATE_ALPHA,
+                   help=f"one-sided α of the interval (default {stats.GATE_ALPHA}: calibrated so a "
+                        f"regression exactly at −δ passes ≤ 5%% of the time; v0.4 used 0.05)")
+    c.add_argument("--margin-rationale",
+                   help="why this δ, and who set it (SPEC §6.3, CONSORT-NI 2b); without it the "
+                        "report is marked INCOMPLETE")
+    nf = c.add_mutually_exclusive_group()
+    nf.add_argument("--noise-floor", type=float,
+                    help="the candidate model's selfcheck noise floor (SPEC §6.2)")
+    nf.add_argument("--selfcheck", help="a selfcheck.json written by `selfcheck`; its noise_floor is used")
+    c.add_argument("--contamination", help="a contamination card JSON (`contamination --out`) to "
+                                           "append to the report; it never changes the verdict")
     c.add_argument("--out", help="write the markdown here; verdict.json goes next to it")
     c.add_argument("--verdict-out", help="where to write verdict.json (default: next to --out, "
                                          "else results/verdict.json)")
@@ -147,6 +171,27 @@ def _main(argv: list[str] | None = None) -> int:
     s.add_argument("--bench", default="mtcmb", choices=[*datasets.BENCHES, "all"])
     s.add_argument("--limit", type=int, default=200)
     s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--out", help="where to write selfcheck.json (default results/selfcheck.json); "
+                                 "pass it to `compare --selfcheck`")
+
+    pl = sub.add_parser("plan", help="how many paired items a margin needs, or how often an "
+                                     "unchanged model would PASS at a given n (SPEC §7)")
+    pl.add_argument("--delta", type=float, required=True, help="margin δ > 0")
+    pl.add_argument("--discordance", type=float, default=0.20,
+                    help="ψ: share of pairs that disagree, from a previous compare (default 0.20)")
+    pl.add_argument("--alpha", type=float, default=stats.GATE_ALPHA,
+                    help=f"one-sided α (default {stats.GATE_ALPHA}, the gate's; SPEC's tables use 0.05)")
+    pl.add_argument("--power", type=float, default=0.80, help="power (default 0.80)")
+    pl.add_argument("--n", type=float, help="independent paired items you have: print P(PASS | equal)")
+
+    ct = sub.add_parser("contamination",
+                        help="exposure-risk card for a run: option shuffle, source dates, cross-bank "
+                             "fingerprints, TS-Guessing probe file. Reports only; never gates")
+    ct.add_argument("--run", required=True, help="the run result (path or run id)")
+    ct.add_argument("--shuffled", help="the same model's `run --shuffle-options` result")
+    ct.add_argument("--probes-out", help="write TS-Guessing probe items (JSONL) here; no request is sent")
+    ct.add_argument("--out", help="write the card JSON here (default results/<run>.contamination.json); "
+                                  "the markdown goes next to it")
 
     sub.add_parser("manifest")
 
@@ -197,6 +242,9 @@ def _main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "list":
         for name in datasets.BENCHES:
+            if name not in datasets.available_benches():
+                print(f"{name}: not installed (not shipped in the wheel; use a source checkout)")
+                continue
             items = datasets.load(name)
             tasks: dict[str, int] = {}
             for it in items:
@@ -211,6 +259,8 @@ def _main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "run":
         open_outside = 0
+        if a.loader:
+            a.bench = datasets.register_loader(a.loader)
         if a.slice:
             ids = json.loads(Path(a.slice).read_text(encoding="utf-8"))["ids"]
             by_id = {it.id: it for it in datasets.load(a.bench, a.tasks, None, a.seed, a.shuffle_options)}
@@ -234,9 +284,12 @@ def _main(argv: list[str] | None = None) -> int:
         prov = get_provider(a.provider, a.model)
         print(f"{sum(it.kind != 'open' for it in items)} items → {prov.tag} "
               f"({sum(it.kind == 'open' for it in items)} open items skipped)", file=sys.stderr)
+        run_meta = {"bench": a.bench, "tasks": a.tasks or None, "limit": a.limit, "seed": a.seed,
+                    "shuffle_options": bool(a.shuffle_options), "slice": a.slice}
         try:
             out = run(items, prov, run_id=a.run_id, workers=a.workers, use_cache=not a.no_cache,
-                      label=a.label, forcing=a.forcing, open_outside_slice=open_outside)
+                      label=a.label, forcing=a.forcing, open_outside_slice=open_outside,
+                      run_meta=run_meta)
         except RunAborted as e:
             print(f"ERROR: {e}", file=sys.stderr)
             md = report.run_markdown(e.path)
@@ -247,14 +300,32 @@ def _main(argv: list[str] | None = None) -> int:
         out.with_suffix(".md").write_text(md, encoding="utf-8")
         print(md)
         print(f"→ {out}")
+        if a.otlp:
+            from . import otel_attrs
+            doc = json.loads(out.read_text(encoding="utf-8"))
+            op = otel_attrs.write_otlp_json(doc, out.with_suffix(".otlp.json"), __version__)
+            print(f"→ {op}")
         return 0
 
     if a.cmd == "compare":
         if a.allow_inconclusive and not (a.reason and a.reason.strip()):
             ap.error("--allow-inconclusive requires --reason \"<why this unproven build may ship>\"")
+        noise_floor = a.noise_floor
+        if a.selfcheck:
+            sc = json.loads(Path(a.selfcheck).read_text(encoding="utf-8"))
+            noise_floor = float(sc["noise_floor"])
+        card = (json.loads(Path(a.contamination).read_text(encoding="utf-8"))
+                if a.contamination else None)
+        # Input validation (schema major) happens inside compare_full, before
+        # any statistics: a different major raises SchemaError → exit 3.
         res = report.compare_full(_res(a.baseline), _res(a.candidate), delta=a.delta,
                                   task_delta=a.task_delta, strict=a.strict, iters=a.iters,
-                                  max_error_rate=a.max_error_rate, redact_gold=a.redact_gold)
+                                  max_error_rate=a.max_error_rate, redact_gold=a.redact_gold,
+                                  margin_rationale=a.margin_rationale, noise_floor=noise_floor,
+                                  contamination=card, seed=a.seed, method=a.interval_method,
+                                  alpha=a.alpha)
+        for w in res["schema_warnings"]:
+            print(f"warning: {w}", file=sys.stderr)
         md, verdict = res["markdown"], res["verdict"]
         overridden = verdict == "INCONCLUSIVE" and a.allow_inconclusive
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -275,17 +346,9 @@ def _main(argv: list[str] | None = None) -> int:
         vpath = Path(a.verdict_out) if a.verdict_out else (
             Path(a.out).with_name("verdict.json") if a.out else runner.RESULTS_DIR / "verdict.json")
         vpath.parent.mkdir(parents=True, exist_ok=True)
-        vpath.write_text(json.dumps({
-            "verdict": verdict, "overridden": overridden,
-            "reason": a.reason.strip() if overridden else None,
-            "actor": actor if overridden else None, "time": now,
-            "delta": res["delta"], "ci": res["ci"], "margin": res["margin"],
-            "n_pairs": res["n_pairs"], "n_clusters": res["n_clusters"],
-            "reasons": res["reasons"], "candidate_error_rate": res["candidate_error_rate"],
-            "baseline_error_rate": res["baseline_error_rate"],
-            "interval_verdict": res["interval_verdict"], "headline": res["headline"],
-            "baseline": res["baseline"], "candidate": res["candidate"],
-            "exit": 0 if overridden else EXIT[verdict]}, indent=1), encoding="utf-8")
+        vpath.write_text(json.dumps(verdict_document(res, overridden=overridden,
+                                                     reason=a.reason, actor=actor, now=now),
+                                    indent=1), encoding="utf-8")
         if overridden:
             print(f"(--allow-inconclusive: exiting 0 on an unproven result; recorded in {vpath})",
                   file=sys.stderr)
@@ -307,17 +370,89 @@ def _main(argv: list[str] | None = None) -> int:
                     label="self-check pass A")
         second = run(items, prov, run_id="selfcheck-b", workers=a.workers, use_cache=False,
                      label="self-check pass B")
-        md, verdict = report.compare(first, second, delta=0.0001)
+        res = report.compare_full(first, second, delta=0.0001)
+        print(res["markdown"])
+        lo, hi = res["ci"]
+        floor = max(abs(lo), abs(hi))
+        sc_path = Path(a.out) if a.out else runner.RESULTS_DIR / "selfcheck.json"
+        sc_path.parent.mkdir(parents=True, exist_ok=True)
+        sc_path.write_text(json.dumps({
+            "kind": "selfcheck", "harness_version": __version__, "provider": prov.name,
+            "model": prov.model, "bench": a.bench, "limit": a.limit,
+            "n_pairs": res["n_pairs"], "n_clusters": res["n_clusters"], "delta": res["delta"],
+            "ci": [lo, hi], "level": res["level"],
+            # SPEC §6.2: the noise floor is the larger end of |90% interval|.
+            "noise_floor": floor,
+            "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=1),
+            encoding="utf-8")
+        print(f"\nnoise floor {floor:.3f} (max |end| of the {res['level']:.0%} interval) → {sc_path}\n"
+              "Read the overall Δ and its interval as this model's noise floor. "
+              "A gate margin smaller than that measures nothing; pass the file to "
+              "`compare --selfcheck`.", file=sys.stderr)
+        return 0
+
+    if a.cmd == "plan":
+        if a.delta <= 0:
+            ap.error("--delta must be > 0")
+        if not 0 < a.discordance <= 1:
+            ap.error("--discordance must be in (0, 1]")
+        if not 0 < a.alpha < 0.5 or not 0 < a.power < 1:
+            ap.error("--alpha must be in (0, 0.5) and --power in (0, 1)")
+        need = stats.paired_n_for_noninferiority(a.delta, a.discordance, a.alpha, a.power)
+        print(f"δ = {a.delta}, ψ = {a.discordance}, one-sided α = {a.alpha}, power {a.power}: "
+              f"{need} independent paired items")
+        if a.n is not None:
+            p = stats.pass_probability_if_equal(a.delta, a.discordance, a.n, a.alpha)
+            print(f"at n = {a.n:g} independent paired items: P(PASS | equal) {p:.0%} "
+                  f"(below {stats.MIN_CLUSTERS_FOR_VERDICT} clusters no verdict is reached)")
+        print("(independent items: with case clusters divide the questions by the design "
+              "effect 1 + (m − 1)·ICC)", file=sys.stderr)
+        return 0
+
+    if a.cmd == "contamination":
+        from . import contamination as cont
+        run_p = _res(a.run)
+        doc = json.loads(run_p.read_text(encoding="utf-8"))
+        shuffled = json.loads(_res(a.shuffled).read_text(encoding="utf-8")) if a.shuffled else None
+        ids = {r["id"] for r in doc.get("rows", [])}
+        all_items = datasets.load("all", strict=False)
+        run_items = [it for it in all_items if it.id in ids]
+        manifest_p = datasets.DATA_DIR / "manifest.json"
+        manifest = (json.loads(manifest_p.read_text(encoding="utf-8"))
+                    if manifest_p.exists() else {})
+        from .providers import load_providers
+        dates = cont.source_dates_from_manifest(manifest)
+        dates = {i: dates.get(i) for i in ids}
+        tsg = None
+        if a.probes_out:
+            w = cont.write_ts_guessing_probes(run_items, a.probes_out)
+            tsg = {"status": "probes_written", "n_probes": w["n_probes"], "path": w["path"],
+                   "note": "probe items written; nothing was sent — run them, then score with "
+                           "contamination.ts_guessing_summary"}
+        card = cont.build_card(
+            shuffle=cont.shuffle_sensitivity(doc, shuffled),
+            source_date=cont.source_date_audit(dates, {doc.get("provider", "?"):
+                                                       load_providers().get(doc.get("provider"), {})}),
+            fingerprint=cont.fingerprint_overlap(all_items),
+            ts_guessing=tsg)
+        out = Path(a.out) if a.out else run_p.with_name(run_p.stem + ".contamination.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(card, ensure_ascii=False, indent=1), encoding="utf-8")
+        md = cont.card_markdown(card)
+        out.with_suffix(".md").write_text(md, encoding="utf-8")
         print(md)
-        print("\nRead the overall Δ and its interval as this model's noise floor. "
-              "A gate margin smaller than that measures nothing.", file=sys.stderr)
+        print(f"→ {out} (pass it to `compare --contamination`; it never changes a verdict)",
+              file=sys.stderr)
         return 0
 
     if a.cmd == "manifest":
         items = datasets.load("all", strict=False)
         problems = datasets.validate(items)
         m = report.manifest(items, problems)
-        p = datasets.DATA_DIR / "manifest.json"
+        # In an installed wheel the package data is read-only as far as we are
+        # concerned: write next to the user instead of into site-packages.
+        p = (datasets.DATA_DIR / "manifest.json" if paths.in_source_checkout()
+             else Path.cwd() / "manifest.json")
         p.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{m['n']} items in {m['clusters']} clusters (largest {m['largest_cluster']}), "
               f"per bench {m['per_bench']}, per kind {m['per_kind']}, "
@@ -355,6 +490,26 @@ def _main(argv: list[str] | None = None) -> int:
                 print(f"  ! skipped {i}: no matching item or prompt moved", file=sys.stderr)
         return 0
     return 2
+
+
+def verdict_document(res: dict, *, overridden: bool, reason: str | None, actor: str,
+                     now: str) -> dict:
+    """verdict.json, SPEC.md §4 / tcm_eval/schemas/verdict-1.0.json."""
+    keys = ("delta", "ci", "margin", "margin_rationale", "level", "alpha", "method", "iters",
+            "seed", "n_pairs", "n_clusters", "min_clusters", "icc", "icc_raw", "design_effect",
+            "effective_n", "needed_n", "p_pass_if_equal", "all_tied", "degenerate",
+            "interval_verdict", "interval_cause", "reasons", "strict", "task_regressions",
+            "candidate_error_rate", "baseline_error_rate", "max_error_rate", "headline",
+            "baseline", "candidate", "baseline_ref", "candidate_ref", "selfcheck_noise_floor",
+            "contamination", "scope_statement", "report_completeness", "report_fields_missing",
+            "redact_gold")
+    verdict = res["verdict"]
+    return {"schema_version": report.VERDICT_SCHEMA_VERSION, "harness_version": __version__,
+            "verdict": verdict, "overridden": overridden,
+            "reason": reason.strip() if overridden and reason else None,
+            "actor": actor if overridden else None, "time": now,
+            **{k: res[k] for k in keys},
+            "exit": 0 if overridden else EXIT[verdict]}
 
 
 def _res(s: str) -> Path:

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tcm-eval.invalid/schemas/run-1.0.json",
+  "title": "tcm-eval run result (results/<run_id>.json), schema 1.x",
+  "description": "Written by `tcm-eval run`; read by compare, rescore and the reports. compare validates both inputs first: different major → refuse; different minor → warn. Unknown fields MUST be ignored. A run file never contains an API key. See SPEC.md.",
+  "type": "object",
+  "required": ["schema_version", "run_id", "provider", "model", "scorer_version", "summary", "rows"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "harness_version": {"type": "string"},
+    "python_version": {"type": "string"},
+    "run_id": {"type": "string", "minLength": 1},
+    "label": {"type": "string"},
+    "provider": {"type": "string", "description": "providers.yaml entry name."},
+    "model": {"type": "string", "description": "Configured (requested) model name."},
+    "served_models": {"type": "array", "items": {"type": "string"},
+      "description": "Distinct model ids the endpoint reported; empty when it reports none."},
+    "served_model_reported": {"type": "boolean"},
+    "temperature": {"type": ["number", "null"]},
+    "scorer_version": {"type": "string", "description": "Hash over the scorer inputs (scoring.py, synonym and safety tables)."},
+    "forcing": {"enum": ["off", "all"]},
+    "started": {"type": "string"},
+    "finished": {"type": "string"},
+    "seed": {"type": "integer"},
+    "limit": {"type": ["integer", "null"]},
+    "bench": {"type": "string"},
+    "tasks": {"type": ["array", "null"], "items": {"type": "string"}},
+    "shuffle_options": {"type": "boolean"},
+    "slice": {"type": ["string", "null"], "description": "Path of the --slice id file, if used."},
+    "items_manifest_hash": {"type": "string", "description": "sha256 of data/manifest.json at run time."},
+    "provider_snapshot": {"$ref": "#/$defs/provider_snapshot"},
+    "rules_of_engagement": {"type": "object",
+      "properties": {"forcing": {"type": "string"}, "system_prompt_sha256": {"type": ["string", "null"]},
+                     "max_tokens": {"type": ["integer", "null"]}}},
+    "tos_versions": {"type": "object", "additionalProperties": {"type": "string"},
+      "description": "provider → terms-of-service version/date in force for this run."},
+    "n": {"type": "integer", "minimum": 0},
+    "n_requested": {"type": "integer", "minimum": 0},
+    "cache_hits": {"type": "integer", "minimum": 0},
+    "open_skipped": {"type": "integer", "minimum": 0},
+    "open_skipped_by_task": {"type": "object", "additionalProperties": {"type": "integer"}},
+    "open_outside_slice": {"type": "integer", "minimum": 0},
+    "skipped_open_rows": {"type": "array", "items": {"type": "object"}},
+    "aborted": {"type": "boolean"},
+    "abort_reason": {"type": ["string", "null"]},
+    "partial": {"type": "boolean"},
+    "abort": {"type": ["object", "null"]},
+    "rescored_from_scorer": {"type": "string"},
+    "rescored_at": {"type": "string"},
+    "summary": {
+      "type": "object",
+      "required": ["n", "overall", "errors"],
+      "properties": {
+        "n": {"type": "integer", "minimum": 0, "description": "Scored rows, errors excluded."},
+        "overall": {"type": "number", "minimum": 0, "maximum": 1},
+        "errors": {"type": "integer", "minimum": 0},
+        "errors_by_kind": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "format_failure_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "critical_error_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "truncated_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "per_task": {"type": "object"}
+      }
+    },
+    "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}}
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "required": ["id", "bench", "task", "kind", "score", "fingerprint"],
+      "properties": {
+        "id": {"type": "string"},
+        "bench": {"type": "string"},
+        "task": {"type": "string"},
+        "kind": {"enum": ["mcq", "mcq_multi", "fill", "struct", "set", "open"]},
+        "cluster": {"type": "string", "description": "Independent sampling unit; defaults to id."},
+        "score": {"type": ["number", "null"], "minimum": 0, "maximum": 1,
+          "description": "null exactly when error is true."},
+        "error": {"type": "boolean"},
+        "error_kind": {"type": "string"},
+        "pred": {},
+        "gold": {},
+        "raw": {"type": "string"},
+        "fingerprint": {"type": "string", "description": "sha256(prompt)[:16]."},
+        "served_model": {"type": "string"},
+        "finish_reason": {"type": "string"},
+        "truncated": {"type": "boolean"},
+        "cached": {"type": "boolean"},
+        "latency_s": {"type": "number", "minimum": 0},
+        "usage": {"type": ["object", "null"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"error": {"const": true}}, "required": ["error"]},
+         "then": {"properties": {"score": {"type": "null"}}},
+         "else": {"properties": {"score": {"type": "number"}}}}
+      ]
+    },
+    "provider_snapshot": {
+      "type": "object",
+      "description": "Request configuration as sent, minus secrets.",
+      "properties": {
+        "kind": {"type": "string"}, "base_url": {"type": "string"}, "model": {"type": "string"},
+        "temperature": {"type": ["number", "null"]}, "max_tokens": {"type": ["integer", "null"]},
+        "timeout": {"type": ["number", "null"]}, "extra": {"type": ["object", "null"]},
+        "training_cutoff": {"type": ["string", "null"]}
+      },
+      "propertyNames": {"not": {"pattern": "(api_?key|API_?KEY|apikey|secret|SECRET|password|PASSWORD|[Aa]uthorization|[Bb]earer|access_token)"}}
+    }
+  }
+}

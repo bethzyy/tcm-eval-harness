@@ -21,7 +21,19 @@ from pathlib import Path
 import httpx
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
+from . import paths
+
+ROOT = paths.SRC_ROOT
+
+#: The two offline replay providers, built in so that `tcm-eval demo` works
+#: from an installed wheel with no providers.yaml anywhere. A providers.yaml
+#: that defines the same names wins.
+BUILTIN_PROVIDERS: dict[str, dict] = {
+    "replay-air": {"kind": "replay", "model": "glm-4.5-air",
+                   "replay_file": "data/replay/glm-4.5-air.json"},
+    "replay-glm": {"kind": "replay", "model": "glm-4.7",
+                   "replay_file": "data/replay/glm-4.7.json"},
+}
 
 #: The longest a single Retry-After is honoured. A server that says "3600" is
 #: asking for an hour of sleep per worker; the cap keeps a stuck endpoint from
@@ -247,20 +259,28 @@ def _read_key(spec: dict) -> str:
 
 
 def load_providers(path: Path | None = None) -> dict[str, dict]:
-    p = path or ROOT / "providers.yaml"
-    return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    """providers.yaml (see `paths.providers_file` for the lookup order) over the
+    built-in replay providers."""
+    p = path or paths.providers_file()
+    cfg = dict(BUILTIN_PROVIDERS)
+    if p is not None:
+        cfg.update(yaml.safe_load(Path(p).read_text(encoding="utf-8")) or {})
+    return cfg
 
 
 def get_provider(name: str, model: str | None = None, path: Path | None = None) -> Provider:
     cfg = load_providers(path)
     if name not in cfg:
-        raise SystemExit(f"unknown provider '{name}'; known: {', '.join(cfg)}")
+        where = paths.providers_file()
+        raise SystemExit(f"unknown provider '{name}'; known: {', '.join(cfg)} "
+                         f"(providers file: {where or 'none found — set TCM_EVAL_PROVIDERS or put a '
+                                                         'providers.yaml in the current directory'})")
     spec = cfg[name]
     kind = spec.get("kind", "openai")
 
     replay = None
     if kind == "replay":
-        rf = ROOT / spec["replay_file"]
+        rf = paths.resolve_data_path(spec["replay_file"])
         if not rf.exists():
             raise SystemExit(f"replay fixture missing: {rf}\n"
                              f"rebuild it with: python tools/build_replay.py")

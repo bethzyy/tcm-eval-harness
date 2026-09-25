@@ -1,0 +1,72 @@
+# Citation metadata (Citation File Format 1.2.0). GitHub renders a "Cite this
+# repository" box from this file.
+#
+# TBD before the first Zenodo release:
+#   - doi: minted by Zenodo on the first GitHub release; left out until then.
+cff-version: 1.2.0
+message: >-
+  If you use this gate, please cite it, and cite every benchmark you ran
+  through it (see references below and data/ATTRIBUTION.md).
+type: software
+title: "tcm-eval-harness: a paired, cluster-robust non-inferiority gate for Traditional Chinese Medicine LLM benchmarks"
+abstract: >-
+  A regression gate for Traditional Chinese Medicine LLM benchmarks. It scores
+  deterministically, resamples clusters (cases) rather than questions, and
+  returns PASS, FAIL or INCONCLUSIVE against a user-chosen non-inferiority
+  margin; INCONCLUSIVE blocks. Verdict semantics and file formats are specified
+  in SPEC.md (verdict schema 1.0).
+authors:
+  - name: "bethzyy"
+version: 0.4.0.dev0
+date-released: 2026-09-25
+license: MIT
+keywords:
+  - traditional Chinese medicine
+  - LLM evaluation
+  - non-inferiority
+  - cluster bootstrap
+  - regression gate
+references:
+  - type: dataset
+    title: MTCMB
+    authors:
+      - family-names: Kong
+        given-names: Shufeng
+      - family-names: Wei
+        given-names: Yuanyuan
+      - family-names: Yang
+        given-names: Xingru
+      - family-names: Wang
+        given-names: Zijie
+      - family-names: Tang
+        given-names: Hao
+      - family-names: Qin
+        given-names: Jiuqi
+      - name: "et al."
+    doi: 10.5281/zenodo.20465629
+    repository: "https://github.com/Wayyuanyuan/MTCMB"
+    license: Apache-2.0
+    notes: "Also CC-BY-4.0 as deposited on Zenodo. Author list as given in data/ATTRIBUTION.md; paper title and arXiv id not independently verified."
+  - type: dataset
+    title: TCM-BEST4SDT
+    authors:
+      - given-names: Kunning
+        family-names: Li
+      - given-names: Jianbin
+        family-names: Guo
+      - given-names: Zhaoyang
+        family-names: Shang
+      - given-names: Yiqing
+        family-names: Liu
+      - given-names: Hongmin
+        family-names: Du
+      - given-names: Lingling
+        family-names: Liu
+      - given-names: Yuping
+        family-names: Zhao
+      - given-names: Lifeng
+        family-names: Dong
+    doi: 10.6084/m9.figshare.30615956
+    repository: "https://github.com/DYJG-research/TCM-BEST4SDT"
+    license: Apache-2.0
+    notes: "Also CC-BY-4.0 as deposited on Figshare (v8)."

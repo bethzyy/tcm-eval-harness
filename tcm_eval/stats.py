@@ -281,30 +281,235 @@ def cluster_bootstrap_delta(pairs: Sequence[tuple[float, float]],
     thresholds a quantile and the Monte-Carlo wobble of a 2.5% quantile at
     B=5,000 is enough on its own to flip a borderline build.
     """
-    n = len(pairs)
-    if n == 0:
-        return (0.0, 0.0, 0.0)
-    delta = sum(c - b for b, c in pairs) / n
+    return cluster_bootstrap_interval(pairs, clusters, iters=iters, seed=seed, level=level,
+                                      method="percentile")
+
+
+def _cluster_totals(pairs: Sequence[tuple[float, float]],
+                    clusters: Sequence[str] | None) -> tuple[list[float], list[int]]:
+    """Per-cluster (sum of c − b, item count), in order of first appearance.
+
+    Every bootstrap statistic below is a ratio of resampled totals, so the
+    resampling loop only has to touch G numbers per draw instead of N items.
+    The draws (one ``randrange(G)`` per cluster) are the same as when the loop
+    walked the items, so binary data give bit-identical intervals.
+    """
     if clusters is None:
-        clusters = [str(i) for i in range(n)]
-    groups: dict[str, list[tuple[float, float]]] = {}
-    for p, c in zip(pairs, clusters):
-        groups.setdefault(c, []).append(p)
-    keys = list(groups)
-    g = len(keys)
+        clusters = [str(i) for i in range(len(pairs))]
+    tot: dict[str, float] = {}
+    cnt: dict[str, int] = {}
+    for (b, c), k in zip(pairs, clusters):
+        tot[k] = tot.get(k, 0.0) + (c - b)
+        cnt[k] = cnt.get(k, 0) + 1
+    keys = list(tot)
+    return [tot[k] for k in keys], [cnt[k] for k in keys]
+
+
+def _cluster_se(s: Sequence[float], n: Sequence[int], d: float) -> float:
+    """Cluster-robust (CR1) standard error of the ratio mean Σs / Σn."""
+    g = len(s)
+    big_n = sum(n)
+    if g < 2 or big_n == 0:
+        return 0.0
+    ss = sum((si - d * ni) ** 2 for si, ni in zip(s, n))
+    return math.sqrt(g / (g - 1) * ss) / big_n
+
+
+def _t_quantile(p: float, df: int) -> float:
+    """Student-t quantile by the Cornish–Fisher expansion (Abramowitz & Stegun
+    26.7.5). Within 1e-4 of the exact value for df ≥ 5 at the tail
+    probabilities used here; the gate never evaluates it below df = 29."""
+    if df < 1:
+        raise ValueError(f"df must be ≥ 1, got {df}")
+    z = _z(p)
+    g1 = (z ** 3 + z) / 4
+    g2 = (5 * z ** 5 + 16 * z ** 3 + 3 * z) / 96
+    g3 = (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / 384
+    g4 = (79 * z ** 9 + 776 * z ** 7 + 1482 * z ** 5 - 1920 * z ** 3 - 945 * z) / 92160
+    return z + g1 / df + g2 / df ** 2 + g3 / df ** 3 + g4 / df ** 4
+
+
+#: Interval methods `cluster_bootstrap_interval` implements. All resample whole
+#: clusters with the same draws; they differ only in how the draws become an
+#: interval. See docs/calibration-followup.md for the comparison.
+INTERVAL_METHODS = ("percentile", "studentized", "bca", "expanded_percentile", "cluster_t",
+                    "empirical_likelihood", "empirical_likelihood_t", "cluster_t_skew")
+
+
+def _el_log_ratio(s: Sequence[float], n: Sequence[int], mu: float) -> float:
+    """−2 log R(μ): the empirical likelihood ratio for Σ(s_g − μ n_g) = 0 over
+    clusters (Owen 1988; the cluster totals are the independent units).
+
+    The weights that make μ the mean are found by the usual one-dimensional
+    search for λ in Σ u_g / (1 + λ u_g) = 0. Returns inf when μ is outside the
+    convex hull of the cluster means (no reweighting of the data reaches it)."""
+    u = [si - mu * ni for si, ni in zip(s, n)]
+    umin, umax = min(u), max(u)
+    if umin >= 0 or umax <= 0:
+        return 0.0 if (umin == 0 and umax == 0) else math.inf
+    lo, hi = -1.0 / umax, -1.0 / umin          # 1 + λu > 0 for every u on (lo, hi)
+    eps = 1e-12 * (hi - lo)
+    lo, hi = lo + eps, hi - eps
+    for _ in range(200):                        # f(λ) = Σ u/(1+λu) is decreasing
+        lam = 0.5 * (lo + hi)
+        f = sum(x / (1.0 + lam * x) for x in u)
+        if f > 0:
+            lo = lam
+        else:
+            hi = lam
+        if hi - lo < 1e-14 * max(1.0, abs(lam)):
+            break
+    lam = 0.5 * (lo + hi)
+    return 2.0 * sum(math.log1p(lam * x) for x in u)
+
+
+def _el_bounds(s: Sequence[float], n: Sequence[int], d: float, c: float) -> tuple[float, float]:
+    """(lo, hi) with signed root r(μ) = ±sqrt(−2 log R(μ)) equal to ±c."""
+    ratios = [si / ni for si, ni in zip(s, n) if ni]
+    rmin, rmax = min(ratios), max(ratios)
+    if rmax - rmin < 1e-15:
+        return (d, d)
+    target = c * c
+
+    def solve(a: float, b: float, inside_is_a: bool) -> float:
+        # bisection between a point inside the region (−2logR < c²) and the edge
+        inside, outside = (a, b) if inside_is_a else (b, a)
+        for _ in range(100):
+            mid = 0.5 * (inside + outside)
+            if _el_log_ratio(s, n, mid) < target:
+                inside = mid
+            else:
+                outside = mid
+            if abs(outside - inside) < 1e-10:
+                break
+        return 0.5 * (inside + outside)
+
+    return (solve(d, rmin, True), solve(d, rmax, True))
+
+
+def _pct_index(iters: int, tail: float, upper: bool) -> int:
+    if upper:
+        return min(iters - 1, max(0, math.ceil((iters + 1) * tail) - 1))
+    return min(iters - 1, max(0, math.floor((iters + 1) * tail) - 1))
+
+
+def cluster_bootstrap_interval(pairs: Sequence[tuple[float, float]],
+                               clusters: Sequence[str] | None = None,
+                               iters: int = 20000, seed: int = 0, level: float = 0.95,
+                               method: str = "percentile") -> tuple[float, float, float]:
+    """(Δ, lo, hi): a two-sided `level` interval for the mean paired difference,
+    by a cluster bootstrap.
+
+    ``percentile``           the plain percentile interval (v0.1–v0.4).
+    ``studentized``          bootstrap-t: pivots on (Δ* − Δ)/SE*, with the
+                             cluster-robust SE recomputed in every resample.
+    ``bca``                  bias-corrected and accelerated; acceleration from
+                             the delete-one-cluster jackknife.
+    ``expanded_percentile``  the percentile interval at a widened level, chosen
+                             so that the normal quantile matches
+                             sqrt(G/(G−1))·t_{G−1} (Hesterberg 2015): the
+                             small-sample correction the t interval has and the
+                             percentile interval lacks.
+    """
+    if method not in INTERVAL_METHODS:
+        raise ValueError(f"unknown interval method {method!r}; one of {INTERVAL_METHODS}")
+    n_items = len(pairs)
+    if n_items == 0:
+        return (0.0, 0.0, 0.0)
+    delta = sum(c - b for b, c in pairs) / n_items
+    s, n = _cluster_totals(pairs, clusters)
+    g = len(s)
+    tail_lo, tail_hi = (1 - level) / 2, (1 + level) / 2
+    if method in ("empirical_likelihood", "empirical_likelihood_t"):
+        if g < 2:
+            return (delta, delta, delta)
+        c = (_t_quantile(tail_hi, g - 1) if method == "empirical_likelihood_t" else _z(tail_hi))
+        lo, hi = _el_bounds(s, n, delta, c)
+        return (delta, lo, hi)
+    if method == "cluster_t":
+        # No resampling: Δ ± t_{G−1} · SE_CR1. Deterministic, and its bounds do
+        # not snap to the lattice of attainable means the way bootstrap
+        # quantiles of binary data do.
+        if g < 2:
+            return (delta, delta, delta)
+        half = _t_quantile(tail_hi, g - 1) * _cluster_se(s, n, delta)
+        return (delta, max(-1.0, delta - half), min(1.0, delta + half))
+    if method == "cluster_t_skew":
+        # Johnson's (1978) skewness-corrected t on the cluster residuals: the
+        # interval is shifted by μ̂₃ / (6 σ̂² G). A regression makes the paired
+        # differences skewed towards −1, and a sample with fewer −1s than
+        # expected then has both a higher mean *and* a smaller SE — the reason
+        # the plain t and percentile intervals pass slightly too often at −δ.
+        if g < 2:
+            return (delta, delta, delta)
+        big_n = sum(n)
+        x = [(si - delta * ni) * g / big_n for si, ni in zip(s, n)]
+        m2 = sum(v * v for v in x) / g
+        m3 = sum(v * v * v for v in x) / g
+        shift = m3 / (6.0 * m2 * g) if m2 > 0 else 0.0
+        half = _t_quantile(tail_hi, g - 1) * _cluster_se(s, n, delta)
+        centre = delta + shift
+        return (delta, max(-1.0, centre - half), min(1.0, centre + half))
+    if method == "expanded_percentile" and g >= 2:
+        # Widen the tail so the percentile interval carries the t interval's
+        # small-sample factor; G ≥ 30 wherever the gate reads it.
+        zt = math.sqrt(g / (g - 1)) * _t_quantile(tail_hi, g - 1)
+        tail_hi = _phi(zt)
+        tail_lo = 1.0 - tail_hi
     rng = random.Random(seed)
-    deltas = []
+    se = _cluster_se(s, n, delta) if method == "studentized" else 0.0
+    stat = []
     for _ in range(iters):
-        tot, cnt = 0.0, 0
-        for _ in range(g):
-            for b, c in groups[keys[rng.randrange(g)]]:
-                tot += c - b
-                cnt += 1
-        deltas.append(tot / cnt if cnt else 0.0)
-    deltas.sort()
-    lo_i = max(0, math.floor((iters + 1) * (1 - level) / 2) - 1)
-    hi_i = min(iters - 1, math.ceil((iters + 1) * (1 + level) / 2) - 1)
-    return (delta, deltas[lo_i], deltas[hi_i])
+        idx = [rng.randrange(g) for _ in range(g)]
+        tot = 0.0
+        cnt = 0
+        for i in idx:
+            tot += s[i]
+            cnt += n[i]
+        d_star = tot / cnt if cnt else 0.0
+        if method == "studentized":
+            ss = 0.0
+            for i in idx:
+                e = s[i] - d_star * n[i]
+                ss += e * e
+            se_star = math.sqrt(g / (g - 1) * ss) / cnt if (g > 1 and cnt) else 0.0
+            if se_star > 0:
+                stat.append((d_star - delta) / se_star)
+            else:
+                diff = d_star - delta
+                stat.append(0.0 if abs(diff) < 1e-15 else math.copysign(math.inf, diff))
+        else:
+            stat.append(d_star)
+    stat.sort()
+    if method == "studentized":
+        if se <= 0:
+            return (delta, delta, delta)
+        t_hi = stat[_pct_index(iters, tail_hi, True)]
+        t_lo = stat[_pct_index(iters, tail_lo, False)]
+        lo, hi = delta - t_hi * se, delta - t_lo * se
+        lo = -1.0 if math.isinf(lo) else max(-1.0, lo)
+        hi = 1.0 if math.isinf(hi) else min(1.0, hi)
+        return (delta, lo, hi)
+    if method == "bca" and g >= 3:
+        below = sum(1 for x in stat if x < delta)
+        ties = sum(1 for x in stat if x == delta)
+        prop = (below + 0.5 * ties) / iters
+        prop = min(max(prop, 1.0 / (iters + 1)), iters / (iters + 1))
+        z0 = _z(prop)
+        big_s, big_n = sum(s), sum(n)
+        jack = [(big_s - si) / (big_n - ni) for si, ni in zip(s, n) if big_n - ni > 0]
+        mj = sum(jack) / len(jack)
+        num = sum((mj - x) ** 3 for x in jack)
+        den = 6.0 * sum((mj - x) ** 2 for x in jack) ** 1.5
+        acc = num / den if den > 0 else 0.0
+
+        def adj(t: float) -> float:
+            zt = _z(t)
+            w = z0 + zt
+            return _phi(z0 + w / (1 - acc * w)) if (1 - acc * w) > 0 else (1.0 if w > 0 else 0.0)
+
+        tail_lo, tail_hi = adj(tail_lo), adj(tail_hi)
+    return (delta, stat[_pct_index(iters, tail_lo, False)], stat[_pct_index(iters, tail_hi, True)])
 
 
 def bootstrap_asl(pairs: Sequence[tuple[float, float]],
@@ -403,13 +608,55 @@ def benjamini_hochberg(pvalues: Sequence[float], q: float = 0.10) -> list[bool]:
 #: in the same report that said the claim needs about 1,374. Thirty is the
 #: conventional floor for a percentile interval to mean anything; it is a
 #: parameter so a caller can lower it, but it should take a written reason.
+#: v0.5 kept it at 30: raising it to 50 or 67 was tried (calibration
+#: follow-up) and only moves G = 30 to INCONCLUSIVE — the excess at G = 67 is
+#: untouched — for an 18% loss of power on the audit grid.
 MIN_CLUSTERS_FOR_VERDICT = 30
+
+#: The interval `noninferiority` uses by default (one of INTERVAL_METHODS).
+#:
+#: v0.5 changed it from ``percentile`` to ``cluster_t`` after the calibration
+#: follow-up (docs/calibration-followup.md, "Decision"): on the audit grid the
+#: percentile gate let a regression exactly at −δ through 6.1% of the time at
+#: G = 67 (7.2% at 20,000 iterations), the cluster-robust t 4.8–5.7% across
+#: three independent seed sets, at about 5% less power for an unchanged model.
+#: The t interval is also deterministic — no seed, no iteration count, no
+#: Monte-Carlo wobble at the margin — and its bounds do not snap to the
+#: lattice of attainable means. ``--interval-method percentile`` reproduces
+#: v0.4 verdicts.
+INTERVAL_METHOD = "cluster_t"
+
+#: The one-sided α the gate computes its interval at: 0.045, i.e. a 91%
+#: two-sided interval, for a false-PASS target of 5% at Δ = −δ.
+#:
+#: The target is the conventional α = 0.05. At nominal 0.05 the cluster-robust
+#: t interval passed a regression exactly at −δ 4.9%, 5.4% and 5.5% of the
+#: time on three independent seed sets of the audit grid (G 30/67/200,
+#: ρ 0/0.3, ψ 0.2, m 3; 6,000–12,000 replicates each); at nominal 0.045 it is
+#: 4.5%, 4.9% and 5.0%. Choosing the nominal level so that the actual rate
+#: meets the target is calibration in the sense of Loh (1987). It is calibrated
+#: on that grid only: at ψ = 0.1 with strong clustering the gate is still
+#: liberal (docs/calibration-followup.md). Planning helpers
+#: (`paired_n_for_noninferiority`, `pass_probability_if_equal`) keep their
+#: α = 0.05 default; the report passes this value.
+GATE_ALPHA = 0.045
+
+#: How each method is named in verdict.json `method`.
+METHOD_LABELS = {"percentile": "cluster_bootstrap_percentile",
+                 "studentized": "cluster_bootstrap_studentized",
+                 "bca": "cluster_bootstrap_bca",
+                 "expanded_percentile": "cluster_bootstrap_expanded_percentile",
+                 "cluster_t": "cluster_robust_t",
+                 "cluster_t_skew": "cluster_robust_t_johnson",
+                 "empirical_likelihood": "cluster_empirical_likelihood",
+                 "empirical_likelihood_t": "cluster_empirical_likelihood_t"}
 
 
 def noninferiority(pairs: Sequence[tuple[float, float]], delta: float,
                    clusters: Sequence[str] | None = None,
                    alpha: float = 0.05, iters: int = 20000, seed: int = 0,
-                   min_clusters: int = MIN_CLUSTERS_FOR_VERDICT) -> tuple[str, float, float, float]:
+                   min_clusters: int = MIN_CLUSTERS_FOR_VERDICT,
+                   method: str | None = None) -> tuple[str, float, float, float]:
     """Decide PASS / FAIL / INCONCLUSIVE for a candidate against a baseline.
 
     The question a CI gate has to answer is not "did we manage to prove a
@@ -426,8 +673,9 @@ def noninferiority(pairs: Sequence[tuple[float, float]], delta: float,
     """
     if not pairs:
         return ("INCONCLUSIVE", 0.0, 0.0, 0.0)
-    d, lo, hi = cluster_bootstrap_delta(pairs, clusters, iters=iters, seed=seed,
-                                        level=1 - 2 * alpha)
+    d, lo, hi = cluster_bootstrap_interval(pairs, clusters, iters=iters, seed=seed,
+                                           level=1 - 2 * alpha,
+                                           method=method or INTERVAL_METHOD)
     # Two runs that agree on every single item are the one case where a tiny
     # slice still settles the question, because the evidence is not statistical:
     # nothing moved, so nothing regressed. Everything else has to clear the bar.

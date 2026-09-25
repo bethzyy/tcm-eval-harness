@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tcm-eval-harness"
-version = "0.4.0.dev0"
+dynamic = ["version"]
 description = "A regression gate for Traditional Chinese Medicine LLM benchmarks — one that can say \"I don't know yet\" and mean it."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -22,13 +22,50 @@ classifiers = [
 dependencies = ["httpx>=0.27", "pyyaml>=6"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+# jsonschema is for the tests only: the runtime checks the schema version by
+# hand and stays dependency-free.
+dev = ["pytest>=8", "jsonschema>=4"]
 
 [project.scripts]
 tcm-eval = "tcm_eval.cli:main"
 
 [tool.setuptools]
-packages = ["tcm_eval"]
+# `tcm_eval.data` is the repository's data/ directory, installed inside the
+# package so `importlib.resources` finds it (tcm_eval/paths.py). In a source
+# checkout the code reads data/ directly.
+packages = ["tcm_eval", "tcm_eval.schemas", "tcm_eval.data"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+"tcm_eval.data" = "data"
+
+[tool.setuptools.dynamic]
+version = { attr = "tcm_eval.__version__" }
+
+[tool.setuptools.package-data]
+"tcm_eval.schemas" = ["*.json"]
+# MTCMB (Apache-2.0 / CC BY 4.0), TCM-BEST4SDT (Apache-2.0 / CC BY 4.0), the
+# safety and synonym tables, the replay fixtures and the manifest — with their
+# licence files. The TCMBench demo (data/tcmbench_demo/) is NOT shipped: the
+# upstream repository has no licence file (data/ATTRIBUTION.md).
+"tcm_eval.data" = [
+  "ATTRIBUTION.md",
+  "manifest.json",
+  "mtcmb/*.jsonl",
+  "mtcmb/LICENSE.txt",
+  "tcm_best4sdt/*.json",
+  "tcm_best4sdt/LICENSE",
+  "safety/*.json",
+  "safety/README.md",
+  "synonyms/*.json",
+  "synonyms/README.md",
+  "replay/*.json",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+  "slow: long-running statistical calibration; run with `pytest -m slow`",
+  "wheel: builds the wheel and installs it into a temporary venv (tests/test_wheel.py)",
+]
+addopts = "-m 'not slow and not wheel'"

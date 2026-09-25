@@ -33,12 +33,50 @@ import json
 import math
 from pathlib import Path
 
+from . import __version__
+from . import stats as _stats
 from .datasets import Item
 from .safety import CAVEAT as SAFETY_CAVEAT
 from .stats import (benjamini_hochberg, bootstrap_asl, cluster_bootstrap_delta, cluster_mean_ci,
                     clustered_mcnemar, icc_and_design_effect, icc_estimate, mcnemar,
                     noninferiority, paired_n_for_noninferiority, pass_probability_if_equal,
                     wilson)
+
+#: Version of verdict.json (SPEC.md §4, tcm_eval/schemas/verdict-1.0.json) and
+#: the run-document major this build can compare (SPEC.md §5, §9).
+VERDICT_SCHEMA_VERSION = "1.0"
+RUN_SCHEMA_MAJOR = 1
+
+#: One-sided α of the gate; the interval is two-sided at 1 − 2α (91%). See
+#: `stats.GATE_ALPHA` for why it is 0.045 and not 0.05.
+ALPHA = _stats.GATE_ALPHA
+
+#: SPEC.md §8.2, verbatim. Printed under every compare headline and stored in
+#: verdict.json. The legal wording is a draft pending counsel.
+SCOPE_STATEMENT = (
+    "本判决基于执业考试题的自动评分；不评估临床正确性、安全性、开放式回答、诊疗替代性；未经临床审核。"
+    "**考题非劣 ≠ 临床安全。** 被评模型在中国不得替代医师本人提供诊疗服务、不得自动生成处方"
+    "（《互联网诊疗监管细则（试行）》国卫办医发〔2022〕2 号第 13、21 条）；本门禁不评估此项。"
+    "题库为公开考题，污染风险高；本工具只证明相对不退步，不证明临床正确。"
+    " / This verdict is based on automatic scoring of licensing-examination questions. It does not "
+    "assess clinical correctness, safety, open-ended answers, or fitness to replace clinical care, "
+    "and it has not been clinically reviewed. **Non-inferiority on exam questions is not clinical "
+    "safety.** In China the evaluated model may not replace a physician or generate prescriptions "
+    "automatically (Internet Diagnosis and Treatment Supervision Rules (Trial), arts. 13 and 21); "
+    "this gate does not assess that. The item banks are public exam questions with a high "
+    "contamination risk; this tool shows relative non-regression only, not clinical correctness.")
+
+#: SPEC.md §10: the footnote every compare report ends with.
+CITATION_FOOTNOTE = (
+    "benchmarks: MTCMB (Apache-2.0 / CC BY 4.0, doi:10.5281/zenodo.20465629); "
+    "TCM-BEST4SDT (Apache-2.0 / CC BY 4.0, doi:10.6084/m9.figshare.30615956)\n"
+    "harness: tcm-eval {harness} (verdict schema {schema})")
+
+#: SPEC.md §8.1 fields that compare can find missing (the rest it always writes).
+#: Key → what is missing, as written into `report_fields_missing`.
+COMPLETENESS_KEYS = ("margin_rationale", "provider_snapshot", "rules_of_engagement",
+                     "items_manifest_hash", "contamination", "selfcheck_noise_floor",
+                     "margin_above_noise_floor", "tos_versions")
 
 #: Default non-inferiority margin for the overall score. 0.03 is roughly the
 #: smallest change worth acting on; 0.05 (the v0.1 threshold) is about 2.4
@@ -74,6 +112,41 @@ TRUNCATION_GAP = 0.05
 
 class ReportError(ValueError):
     """A result file that cannot be compared (missing keys, not JSON)."""
+
+
+class SchemaError(ReportError):
+    """A run document of a schema major this build cannot compare (SPEC §5)."""
+
+
+#: Keys a 1.x run document must carry (run-1.0.json `required`). Checked by
+#: hand so that the runtime keeps no jsonschema dependency; the JSON Schema is
+#: the reference.
+RUN_REQUIRED = ("schema_version", "run_id", "provider", "model", "scorer_version", "summary", "rows")
+
+
+def check_run_schema(d: dict, label: str) -> list[str]:
+    """Validate a run document's schema version before comparing it.
+
+    Different major → `SchemaError` (the CLI exits 3). No `schema_version` →
+    legacy (pre-1.0) file: compared, with a warning. Different minor → compared,
+    with a warning. Returns the warnings."""
+    sv = d.get("schema_version")
+    if sv is None:
+        return [f"{label} is a legacy run file (no `schema_version`, written before 1.0): "
+                f"compared as-is; re-run it to get the provenance fields"]
+    s = str(sv)
+    major, _, minor = s.partition(".")
+    if not major.isdigit() or int(major) != RUN_SCHEMA_MAJOR:
+        raise SchemaError(f"{label}: run schema {s} is not comparable with this build "
+                          f"(expects {RUN_SCHEMA_MAJOR}.x); see SPEC.md §9")
+    missing = [k for k in RUN_REQUIRED if k not in d]
+    if missing:
+        raise SchemaError(f"{label}: run schema {s} but required keys missing: {', '.join(missing)}")
+    from .runner import RUN_SCHEMA_VERSION
+    if s != RUN_SCHEMA_VERSION:
+        return [f"{label} was written with run schema {s}, this build writes "
+                f"{RUN_SCHEMA_VERSION}: comparable (same major), fields may differ"]
+    return []
 
 
 def _load(p: Path) -> dict:
@@ -225,9 +298,13 @@ def _error_asymmetry(bi: dict[str, dict], cand_err_ids: list[str]) -> tuple[floa
 def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
                  task_delta: float = TASK_DELTA, strict: bool = False,
                  iters: int = 20000, max_error_rate: float = MAX_ERROR_RATE,
-                 redact_gold: bool = True) -> dict:
+                 redact_gold: bool = True, *, margin_rationale: str | None = None,
+                 noise_floor: float | None = None, contamination: dict | None = None,
+                 seed: int = 0, method: str | None = None, alpha: float | None = None) -> dict:
     """The gate. Returns a dict with `markdown`, `verdict`, and the numbers
-    behind it (`delta`, `ci`, `n_pairs`, `n_clusters`, `reasons`).
+    behind it (`delta`, `ci`, `n_pairs`, `n_clusters`, `reasons`, and since 1.0
+    the clustering numbers, `interval_cause`, `task_regressions` and the §8.1
+    completeness check — see SPEC.md §4).
 
     Everything is measured on the items both runs share, rows that failed at the
     provider are dropped from both sides, and the resampling unit is the case,
@@ -236,6 +313,7 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
     if not 0.0 <= max_error_rate <= 1.0:
         raise ValueError(f"max_error_rate must be within [0, 1], got {max_error_rate}")
     b, c = _load(base_p), _load(cand_p)
+    schema_warnings = check_run_schema(b, "baseline") + check_run_schema(c, "candidate")
     bi = {r["id"]: r for r in _rows_ok(b)}
     ci = {r["id"]: r for r in _rows_ok(c)}
     b_err = [r["id"] for r in b["rows"] if r.get("error")]
@@ -244,7 +322,7 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
     shared = sorted(set(bi) & set(ci))
     drift = [i for i in shared if bi[i].get("fingerprint") != ci[i].get("fingerprint")]
 
-    warnings: list[str] = []
+    warnings: list[str] = list(schema_warnings)
     reasons: list[str] = []
     if b.get("scorer_version") and b.get("scorer_version") != c.get("scorer_version"):
         warnings.append("**The two runs were scored by different versions of `scoring.py`.** "
@@ -370,10 +448,12 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
 
     lines += ["", "| task | n | baseline | candidate | Δ | p | |", "|---|---:|---:|---:|---:|---:|---|"]
     review: list[str] = []
+    task_regressions: list[str] = []
     for (k, n, mb, mc, d), pv, flag in zip(task_rows, pvals, flagged):
         if d < -task_delta and flag:
             mark = "🔴"
             review.append(f"{k} (Δ{d:+.3f}, n={n})")
+            task_regressions.append(k)
         elif d < -task_delta:
             mark = "⚠ unproven"
         elif d > task_delta and flag:
@@ -391,9 +471,42 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
     stat_verdict = "INCONCLUSIVE"
     d = lo = hi = 0.0
     n_clusters = len(set(clusters_all))
+    min_clusters = _stats.MIN_CLUSTERS_FOR_VERDICT
+    method = method or _stats.INTERVAL_METHOD
+    bootstrap = method not in ("cluster_t", "cluster_t_skew", "empirical_likelihood",
+                               "empirical_likelihood_t")
+    how = (f"{method} cluster bootstrap, {iters} iterations" if bootstrap else
+           "cluster-robust t, CR1 standard error, df = clusters − 1" if method == "cluster_t" else
+           _stats.METHOD_LABELS.get(method, method))
+    all_tied = bool(shared) and all(p[0] == p[1] for p in pairs_all)
+    degenerate = False
+    interval_cause = "no_shared_items"
+    rho = raw_icc = 0.0
+    alpha = ALPHA if alpha is None else alpha
+    if not 0.0 < alpha < 0.5:
+        raise ValueError(f"alpha must be in (0, 0.5), got {alpha}")
+    deff, n_eff, need, p_pass = 1.0, 0.0, paired_n_for_noninferiority(delta, alpha=alpha), 0.0
+    lvl = f"{1 - 2 * alpha:.0%}"
+    icc_note = ""
     if shared:
-        stat_verdict, d, lo, hi = noninferiority(pairs_all, delta, clusters_all, iters=iters)
+        stat_verdict, d, lo, hi = noninferiority(pairs_all, delta, clusters_all, alpha=alpha,
+                                                 iters=iters, seed=seed, method=method)
         verdict = stat_verdict
+        # The structured cause (SPEC §3), derived from the same inputs the
+        # interval verdict used; `noninferiority` keeps its 4-tuple.
+        degenerate = (not all_tied) and (hi - lo) < 1e-12
+        if all_tied:
+            interval_cause = "all_tied"
+        elif n_clusters < min_clusters:
+            interval_cause = "too_few_clusters"
+        elif degenerate:
+            interval_cause = "degenerate_interval"
+        elif lo > -delta:
+            interval_cause = "lower_bound_clears_margin"
+        elif hi < -delta:
+            interval_cause = "upper_bound_below_margin"
+        else:
+            interval_cause = "straddles_margin"
     if review and strict:
         verdict = "FAIL"
     if reasons and verdict != "FAIL":
@@ -402,14 +515,17 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
         ob = sum(p[0] for p in pairs_all) / len(shared)
         oc = sum(p[1] for p in pairs_all) / len(shared)
         rho, deff, n_eff, icc_note = _icc_line([p[1] for p in pairs_all], clusters_all)
-        need = paired_n_for_noninferiority(delta)
+        raw_icc = icc_estimate([p[1] for p in pairs_all], clusters_all)
         msq = sum((p[1] - p[0]) ** 2 for p in pairs_all) / len(shared)
-        p_pass = pass_probability_if_equal(delta, msq, n_eff)
+        p_pass = pass_probability_if_equal(delta, msq, n_eff, alpha=alpha)
         mark = {"PASS": "🟢", "FAIL": "🔴", "INCONCLUSIVE": "⚠"}[verdict]
         lines += ["", f"| **overall** | {len(shared)} | **{ob:.3f}** | **{oc:.3f}** | "
                       f"**{d:+.3f}** | | {mark} |", "",
-                  f"- non-inferiority margin δ = {delta}; 90% paired interval for Δ is "
-                  f"[{lo:+.3f}, {hi:+.3f}]",
+                  f"- non-inferiority margin δ = {delta}"
+                  + (f" (rationale: {margin_rationale.strip()})" if margin_rationale and
+                     margin_rationale.strip() else " (no rationale given: `--margin-rationale`)")
+                  + f"; {lvl} paired interval for Δ is [{lo:+.3f}, {hi:+.3f}] "
+                  f"({how}; interval cause `{interval_cause}`)",
                   f"- clusters respected: ICC {rho:.2f}{icc_note}, design effect {deff:.2f}, "
                   f"effective n ≈ {n_eff:.0f} (nominal {len(shared)}, {n_clusters} clusters)",
                   f"- McNemar on the {down + up} disagreements ({down} ✓→✗, {up} ✗→✓): "
@@ -462,17 +578,43 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
                     + f". The Δ of {d:+.3f} below is measured on the items that survived, not on "
                       f"the slice that was asked; the interval alone would have said {stat_verdict}.")
     elif verdict == "INCONCLUSIVE":
-        headline = (f"**Verdict: INCONCLUSIVE** — Δ {d:+.3f}, 90% CI [{lo:+.3f}, {hi:+.3f}] "
+        headline = (f"**Verdict: INCONCLUSIVE** — Δ {d:+.3f}, {lvl} CI [{lo:+.3f}, {hi:+.3f}] "
                     f"straddles −{delta}; {len(shared)} shared items ({n_clusters} clusters) "
                     f"are too few to tell.")
     elif verdict == "FAIL":
-        headline = (f"**Verdict: FAIL** — Δ {d:+.3f}, 90% CI [{lo:+.3f}, {hi:+.3f}]"
+        headline = (f"**Verdict: FAIL** — Δ {d:+.3f}, {lvl} CI [{lo:+.3f}, {hi:+.3f}]"
                     + (f"; `--strict` and a task regressed with evidence" if review and strict
                        else f"; the upper bound is below −{delta}") + ".")
     else:
-        headline = (f"**Verdict: PASS** — Δ {d:+.3f}, 90% CI [{lo:+.3f}, {hi:+.3f}]; the lower "
+        headline = (f"**Verdict: PASS** — Δ {d:+.3f}, {lvl} CI [{lo:+.3f}, {hi:+.3f}]; the lower "
                     f"bound clears −{delta} on {len(shared)} shared items ({n_clusters} clusters).")
-    lines[1:1] = ["", headline]
+
+    # ── report completeness (SPEC §8.1) ──
+    # INCOMPLETE changes neither the verdict nor the exit code; it says this
+    # report is missing something it needs before it can be cited as evidence.
+    missing: list[str] = []
+    if not (margin_rationale and margin_rationale.strip()):
+        missing.append("margin_rationale")
+    for key in ("provider_snapshot", "rules_of_engagement", "items_manifest_hash"):
+        if not (b.get(key) and c.get(key)):
+            missing.append(key)
+    if contamination is None:
+        missing.append("contamination")
+    if noise_floor is None:
+        missing.append("selfcheck_noise_floor")
+    elif not delta > noise_floor:
+        missing.append("margin_above_noise_floor")
+    if not (b.get("tos_versions") and c.get("tos_versions")):
+        missing.append("tos_versions")
+    completeness = "INCOMPLETE" if missing else "COMPLETE"
+    if missing:
+        headline += (f" · report **INCOMPLETE** (SPEC §8.1; missing: "
+                     f"{', '.join(f'`{m}`' for m in missing)})")
+    lines[1:1] = ["", headline, "", f"> {SCOPE_STATEMENT}"]
+    if noise_floor is not None:
+        lines += ["", f"- selfcheck noise floor {noise_floor:.3f} "
+                      + ("< δ: the margin is above the model's own re-run noise" if delta > noise_floor
+                         else f"≥ δ = {delta}: **this margin is inside the model's own re-run noise**")]
     if worse:
         lines += ["", "<details><summary>items that got worse</summary>", ""]
         for i in worse[:50]:
@@ -487,12 +629,48 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
         if redact_gold:
             lines.append("- *(gold answers and predictions redacted; pass `--show-gold` to include them)*")
         lines += ["", "</details>"]
+    if contamination is not None:
+        from .contamination import card_markdown
+        lines += ["", card_markdown(contamination).rstrip("\n")]
+    lines += ["", "---", "", "```text",
+              CITATION_FOOTNOTE.format(harness=__version__, schema=VERDICT_SCHEMA_VERSION), "```"]
     return {"markdown": "\n".join(lines) + "\n", "verdict": verdict, "delta": d,
             "ci": [lo, hi], "n_pairs": len(shared), "n_clusters": n_clusters,
             "reasons": reasons, "candidate_error_rate": c_rate,
             "baseline_error_rate": b_rate, "interval_verdict": stat_verdict,
             "headline": headline,
-            "baseline": b["run_id"], "candidate": c["run_id"], "margin": delta}
+            "baseline": b["run_id"], "candidate": c["run_id"], "margin": delta,
+            # 1.0 (SPEC §4): numbers the report printed but used to drop.
+            "level": round(1 - 2 * alpha, 6), "alpha": alpha,
+            "method": _stats.METHOD_LABELS.get(method, method),
+            "iters": iters, "seed": seed,
+            "min_clusters": min_clusters, "max_error_rate": max_error_rate, "strict": strict,
+            "icc": rho, "icc_raw": raw_icc, "design_effect": deff, "effective_n": n_eff,
+            "needed_n": need, "p_pass_if_equal": p_pass, "all_tied": all_tied,
+            "degenerate": degenerate, "interval_cause": interval_cause,
+            "task_regressions": task_regressions, "margin_rationale":
+                margin_rationale.strip() if margin_rationale and margin_rationale.strip() else None,
+            "selfcheck_noise_floor": noise_floor, "contamination": contamination,
+            "scope_statement": SCOPE_STATEMENT, "report_completeness": completeness,
+            "report_fields_missing": missing, "redact_gold": redact_gold,
+            "baseline_ref": _run_ref(b, base_p), "candidate_ref": _run_ref(c, cand_p),
+            "schema_warnings": schema_warnings}
+
+
+def _run_ref(d: dict, p: Path) -> dict:
+    """Provenance of one compared run (verdict.json `*_ref`)."""
+    import hashlib
+    try:
+        sha = hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    except OSError:
+        sha = ""
+    ref = {"run_id": d.get("run_id", "?"), "provider": d.get("provider", "?"),
+           "model": d.get("model", "?"), "served_models": list(d.get("served_models") or []),
+           "scorer_version": d.get("scorer_version") or "", "sha256": sha,
+           "run_schema_version": d.get("schema_version") or "legacy"}
+    if d.get("items_manifest_hash"):
+        ref["items_manifest_hash"] = d["items_manifest_hash"]
+    return ref
 
 
 def compare(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,

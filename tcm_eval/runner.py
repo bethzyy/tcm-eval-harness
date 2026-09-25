@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import sys
 import tempfile
 import threading
@@ -41,14 +42,17 @@ from pathlib import Path
 
 import httpx
 
-from . import scoring
+from . import __version__, paths, scoring
 from .datasets import Item
 from .providers import Completion, Provider, ProviderError
 from .scoring import extract, score
 
-ROOT = Path(__file__).resolve().parent.parent
-CACHE_DIR = ROOT / ".cache"
-RESULTS_DIR = ROOT / "results"
+ROOT = paths.SRC_ROOT
+#: Writable locations (see `tcm_eval.paths`): the repository's .cache/ and
+#: results/ in a checkout, the user cache dir and ./results when installed,
+#: both under $TCM_EVAL_HOME when that is set.
+CACHE_DIR = paths.cache_dir()
+RESULTS_DIR = paths.results_dir()
 
 FORCE_SUFFIX = (
     "\n\n以上是你刚才的回答。请不要重新作答，只把其中的最终答案按格式输出，"
@@ -68,6 +72,35 @@ EARLY_ERROR_RATE = 0.20
 #: retry sleeps at once, so this only covers a request already on the wire.
 ABORT_GRACE_S = 30.0
 
+#: Version of the run-result document this module writes (SPEC.md §5,
+#: tcm_eval/schemas/run-1.0.json).
+RUN_SCHEMA_VERSION = "1.0"
+
+#: Provider config fields that may go into a run file. Anything else — and in
+#: particular the key and where it came from — stays out; the run schema
+#: rejects key-like property names on top of this allow-list.
+_SNAPSHOT_FIELDS = ("kind", "base_url", "model", "temperature", "max_tokens", "timeout")
+
+
+def manifest_hash() -> str | None:
+    """sha256 of data/manifest.json (line endings normalised), or None."""
+    p = paths.data_dir() / "manifest.json"
+    try:
+        return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    except OSError:
+        return None
+
+
+def provider_snapshot(provider: Provider) -> dict:
+    """The request parameters that shaped the answers, without any secret."""
+    snap = {k: getattr(provider, k, None) for k in _SNAPSHOT_FIELDS}
+    extra = getattr(provider, "extra", None)
+    if extra:
+        snap["extra"] = {k: v for k, v in extra.items()
+                         if not any(s in k.lower() for s in ("key", "secret", "token", "auth", "password"))}
+    return snap
+
+
 #: finish_reason values that mean the response was cut off by max_tokens.
 TRUNCATED_REASONS = ("length", "max_tokens")
 
@@ -85,7 +118,7 @@ def scorer_inputs() -> list[Path]:
     scorer, the safety checker, the synonym module, and the tables they read.
     Editing one synonym group changes scores as surely as editing the scorer."""
     here = Path(scoring.__file__).resolve().parent
-    data = ROOT / "data"
+    data = paths.data_dir()
     return ([here / "scoring.py", here / "safety.py", here / "synonyms.py"]
             + sorted((data / "safety").glob("*.json")) + sorted((data / "synonyms").glob("*.json")))
 
@@ -190,7 +223,11 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
         system: str | None = None, use_cache: bool = True, label: str = "",
         forcing: str = "off", open_outside_slice: int = 0, max_consecutive_errors: int = MAX_CONSECUTIVE_ERRORS,
         early_window: int = EARLY_WINDOW, early_error_rate: float = EARLY_ERROR_RATE,
-        abort_grace_s: float = ABORT_GRACE_S) -> Path:
+        abort_grace_s: float = ABORT_GRACE_S, run_meta: dict | None = None) -> Path:
+    """Run `items` through `provider` and write results/<run_id>.json.
+
+    ``run_meta`` carries how the items were selected (bench, tasks, limit, seed,
+    shuffle_options, slice); it is written into the run document as-is."""
     run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
     out = RESULTS_DIR / f"{run_id}.json"
     rows: list[dict] = []
@@ -266,7 +303,8 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
                     "finish_reason": comp.finish_reason, "served_model": comp.model,
                     "served_model_reported": comp.served_model_reported,
                     "truncated": comp.finish_reason in TRUNCATED_REASONS,
-                    "latency_s": round(dt, 2), "fingerprint": it.fingerprint, "raw": raw_it})
+                    "latency_s": round(dt, 2), "fingerprint": it.fingerprint, "raw": raw_it,
+                    "usage": comp.usage})
             return out_rows
         except Exception as e:
             # Anything else — a corrupt cache entry, an OSError from the temp
@@ -339,7 +377,19 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
     rows.sort(key=lambda r: r["id"])
     served = sorted({r["served_model"] for r in rows if r.get("served_model")})
     summary = summarize(rows, open_skipped=len(open_items), open_by_task=open_by_task)
-    doc = {"run_id": run_id, "label": label, "provider": provider.name, "model": provider.model,
+    meta = {"bench": None, "tasks": None, "limit": None, "seed": None, "shuffle_options": False,
+            "slice": None, **(run_meta or {})}
+    doc = {"schema_version": RUN_SCHEMA_VERSION, "harness_version": __version__,
+           "python_version": platform.python_version(),
+           "run_id": run_id, "label": label, "provider": provider.name, "model": provider.model,
+           **meta,
+           "items_manifest_hash": manifest_hash(),
+           "provider_snapshot": provider_snapshot(provider),
+           "rules_of_engagement": {
+               "forcing": forcing,
+               "system_prompt_sha256": (hashlib.sha256(system.encode("utf-8")).hexdigest()
+                                        if system else None),
+               "max_tokens": getattr(provider, "max_tokens", None)},
            "served_models": served,
            "served_model_reported": any(r.get("served_model_reported") for r in rows),
            "temperature": provider.temperature,

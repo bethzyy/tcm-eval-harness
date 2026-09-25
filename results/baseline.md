@@ -3,7 +3,7 @@ glm-4.5-air · 200-item stratified MTCMB slice (seed 0)
 scored **150** · overall **0.693** · format failures 0.0% · critical errors 0.7% · truncated 0.0% · provider errors 0 · cache hits 6
 critical: polarity 0.7% · contraindication 0.0% · items with safety warnings 0 · verdicts changed by synonym normalisation 5 (of which rest on a C-grade group: 2)
 open items skipped: 50 (kind=open: not sent to the model, not scored, not in any mean) — mtcmb/TCM_SE_A 50
-served model(s): `glm-4.5-air` · scorer `82a35eb8ebe4890e` · forcing `off`
+served model(s): `glm-4.5-air` · scorer `cbe9ebf866c726fd` · forcing `off`
 
 | task | n | score | 95% CI | |
 |---|---:|---:|:--:|---|

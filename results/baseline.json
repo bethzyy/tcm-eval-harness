@@ -7,7 +7,7 @@
   "glm-4.5-air"
  ],
  "temperature": 0.0,
- "scorer_version": "82a35eb8ebe4890e",
+ "scorer_version": "cbe9ebf866c726fd",
  "forcing": "off",
  "started": "2026-09-19T15:37:59.511997+00:00",
  "finished": "2026-09-19T15:41:02.693331+00:00",
@@ -5880,8 +5880,8 @@
    "safety_warnings": 0
   }
  ],
- "rescored_from_scorer": "cab29c449b8b5e3b",
- "rescored_at": "2026-09-25T08:08:11.870515+00:00",
+ "rescored_from_scorer": "82a35eb8ebe4890e",
+ "rescored_at": "2026-09-25T09:50:33.097411+00:00",
  "skipped_open_rows": [
   {
    "id": "mtcmb:TCM_SE_A:0",

@@ -1,0 +1,217 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  为将来发布准备，当前不启用。
+#  PREPARED FOR A FUTURE PUBLIC RELEASE — NOT ACTIVE.
+#
+#  The repository is committed locally only and has no remote, so no workflow
+#  runs anywhere today. The `.proposed` suffix also keeps GitHub from picking
+#  this file up by accident. To adopt it: review, rename over
+#  .github/workflows/eval.yml, and create the two protected environments
+#  (`live-eval` holding ZHIPU_API_KEY, `testpypi` with a trusted publisher).
+#
+#  What changes against the current eval.yml:
+#   1. Pull requests run replay only and see no secrets. The keyed gate used to
+#      run on same-repo PRs; a PR can edit providers.py, so a PR must never be
+#      able to reach a key (compliance review §2.5).
+#   2. The keyed run is split from scoring/reporting: `live-run` holds the key
+#      and the network and only writes raw result JSON; `live-gate` has no
+#      secret and does compare/report from the uploaded artifact.
+#   3. `wheel` builds the package, installs it NON-editable into a fresh venv
+#      outside the checkout and runs the demo from there. Since 0.5.0.dev0 data/
+#      ships inside the package (tcm_eval/data, read via importlib.resources) and
+#      this passes; it stays because an editable install hides exactly this bug.
+#      Locally: `pytest -m wheel` (tests/test_wheel.py) does the same offline.
+#   4. `publish-testpypi`: PyPI trusted publishing (OIDC, no token) to
+#      TestPyPI, on version tags only. It must stay in this top-level workflow:
+#      trusted publishing does not work from a reusable workflow.
+# ════════════════════════════════════════════════════════════════════════════
+name: tcm-eval
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  schedule:
+    - cron: "0 22 * * 0"   # weekly, Sunday 22:00 UTC (Monday 06:00 Beijing)
+  workflow_dispatch:
+
+# Least privilege by default; jobs widen only what they need.
+permissions:
+  contents: read
+
+concurrency:
+  group: tcm-eval-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ── every event: no network to model APIs, no secrets ─────────────────────
+  tests:
+    runs-on: ubuntu-latest
+    env: { ZHIPU_API_KEY: "", DASHSCOPE_API_KEY: "", ANTHROPIC_API_KEY: "" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pytest jsonschema
+      - run: python -m pytest tests/ -q                      # `slow` is deselected by default
+      - name: SPEC.md tables must match the code
+        run: python tools/spec_tables.py --check
+      - name: manifest must be up to date and the data must be scorable
+        run: python -m tcm_eval manifest && git diff --exit-code data/manifest.json
+      # Any verdict (0/1/2) is a success here; only 3 — the tool failing — is red.
+      - name: offline demo must reach a verdict without a key
+        run: |
+          python -m tcm_eval demo && rc=0 || rc=$?
+          echo "demo exit code: $rc"
+          test "$rc" -ne 3
+
+  # ── pull requests: the gate on committed recordings, not on a live model ──
+  replay-gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: gate on the recorded baseline/candidate (replay, no key)
+        run: |
+          rm -f results/verdict.json
+          python -m tcm_eval compare results/baseline.json results/candidate.json \
+            --delta 0.03 --out results/compare.md --verdict-out results/verdict.json --redact-gold \
+            && rc=0 || rc=$?
+          echo "compare exit code: $rc"
+          test -f results/verdict.json || { echo "::error::no verdict.json (exit $rc): tool failure"; exit 3; }
+          cat results/compare.md >> "$GITHUB_STEP_SUMMARY"
+          # A change to scoring/statistics that flips the recorded verdict is
+          # what this job exists to surface; it must not pass silently.
+          python -c "import json,sys; v=json.load(open('results/verdict.json',encoding='utf-8')); print(v['verdict']); sys.exit(v['exit'])"
+
+  # ── wheel: what a `pip install` user actually gets ────────────────────────
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install build
+      - run: python -m build                                  # sdist + wheel into dist/
+      - name: install the wheel (non-editable) into a fresh venv outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+      - name: demo from the installed package, run from an empty directory
+        working-directory: ${{ runner.temp }}
+        env: { ZHIPU_API_KEY: "", DASHSCOPE_API_KEY: "", ANTHROPIC_API_KEY: "" }
+        run: |
+          mkdir -p empty && cd empty
+          "$RUNNER_TEMP/venv/bin/tcm-eval" demo && rc=0 || rc=$?
+          echo "installed demo exit code: $rc"
+          test "$rc" -ne 3
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/ }
+
+  # ── main / schedule / manual only: the keyed run, split in two ────────────
+  live-run:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: tests
+    runs-on: ubuntu-latest
+    environment: live-eval            # protected: the only place ZHIPU_API_KEY exists
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: cache key inputs
+        id: keys
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      - name: restore response cache
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: tcm-eval-cache-${{ hashFiles('data/manifest.json', 'providers.yaml') }}-${{ steps.keys.outputs.week }}
+          restore-keys: |
+            tcm-eval-cache-${{ hashFiles('data/manifest.json', 'providers.yaml') }}-
+      # runner role: key + network, writes raw result JSON, decides nothing.
+      - name: candidate run
+        env: { ZHIPU_API_KEY: "${{ secrets.ZHIPU_API_KEY }}" }
+        run: >
+          python -m tcm_eval run --bench mtcmb --slice data/replay/slice.json --provider glm
+          --run-id candidate --label "CI candidate"
+      - name: drift probe — 50 items with the cache off
+        env: { ZHIPU_API_KEY: "${{ secrets.ZHIPU_API_KEY }}" }
+        run: >
+          python -m tcm_eval run --bench mtcmb --limit 50 --provider glm --no-cache
+          --run-id drift-probe --label "weekly drift probe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-raw
+          path: |
+            results/candidate.json
+            results/drift-probe.json
+          retention-days: 90
+
+  live-gate:
+    needs: live-run
+    runs-on: ubuntu-latest
+    # scorer/reporter role: no environment, so no secret; nothing here calls a model.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { name: live-raw, path: live/ }
+      - name: candidate must cover every baseline item
+        run: |
+          python - <<'EOF'
+          import json, sys
+          b = json.load(open("results/baseline.json", encoding="utf-8"))
+          c = json.load(open("live/candidate.json", encoding="utf-8"))
+          base, cand = {r["id"] for r in b["rows"]}, {r["id"] for r in c["rows"]}
+          print(f"baseline {len(base)} ids, candidate covers {len(base & cand)}")
+          if len(base & cand) < len(base):
+              sys.exit("the candidate slice does not contain every baseline item")
+          EOF
+      - name: served model id must match between cached candidate and uncached probe
+        run: |
+          python - <<'EOF'
+          import json, sys
+          c = json.load(open("live/candidate.json", encoding="utf-8"))
+          p = json.load(open("live/drift-probe.json", encoding="utf-8"))
+          print(f"candidate served {c.get('served_models')}  probe served {p.get('served_models')}")
+          if p.get("served_models") and c.get("served_models") and set(c["served_models"]) != set(p["served_models"]):
+              sys.exit("served model id moved under the alias; clear the cache and re-run")
+          EOF
+      - name: non-inferiority gate vs committed baseline
+        run: |
+          rm -f results/verdict.json
+          python -m tcm_eval compare results/baseline.json live/candidate.json \
+            --delta 0.03 --out results/compare.md --verdict-out results/verdict.json --redact-gold \
+            && rc=0 || rc=$?
+          test -f results/verdict.json || { echo "::error::no verdict.json (exit $rc): tool failure"; exit 3; }
+          cat results/compare.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: tcm-eval-results, path: results/, retention-days: 90 }
+      - name: read the verdict (verdict.json decides, not the exit code)
+        run: python -c "import json,sys; v=json.load(open('results/verdict.json',encoding='utf-8')); print(json.dumps(v, indent=1)); sys.exit(v['exit'])"
+
+  # ── tags only: trusted publishing to TestPyPI ─────────────────────────────
+  publish-testpypi:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [tests, wheel]
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/tcm-eval-harness
+    permissions:
+      id-token: write              # OIDC for trusted publishing; no API token anywhere
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist/ }
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/

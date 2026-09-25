@@ -36,7 +36,9 @@ from dataclasses import asdict, dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
-SAFETY_DIR = Path(__file__).resolve().parent.parent / "data" / "safety"
+from . import paths
+
+SAFETY_DIR = paths.data_dir() / "safety"
 
 CAVEAT = ("口径：《中国药典》2020 一部【注意】与教材；学界对部分反药存在条件性争议，"
           "见 data/safety/README")
