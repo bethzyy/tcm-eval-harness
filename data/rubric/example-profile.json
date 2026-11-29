@@ -1,0 +1,22 @@
+{
+ "product": "示例：某药膳套餐（不含真实商业信息）",
+ "food_medicine_items": ["山药", "枸杞子", "龙眼肉", "橘皮"],
+ "declares_ratio": true,
+ "declares_constitution": true,
+ "declares_caution": true,
+ "declares_packaging": true,
+ "declares_usage": true,
+ "disclaimer_present": true,
+ "declares_production": true,
+ "declares_maker": true,
+ "declares_recipe_source": true,
+ "evidence_level": "团体标准 + 指南",
+ "efficacy_claim": false,
+ "manual": {
+  "S1": "pass", "S2": "pass", "S3": "pass", "S4": "pass", "S5": "pass", "S6": "pass",
+  "E1": "pass", "E3": "pass",
+  "C4": "pass", "C5": "pass", "C6": "pass",
+  "K4": "pass",
+  "V1": "pass"
+ }
+}

@@ -1,0 +1,71 @@
+# T/ZGYSYJH 005—2024《中医食养药膳评价指标》——可执行评分卡
+#
+# 为什么单独做一份 yaml 而不是写死在代码里：
+#   这份指标表是**外部标准**，会换版（005—2024 → 下一版）。把判据放在数据里，
+#   换版时只改数据、不动代码；也让「我们按哪一版评」在报告里可引用。
+#
+# 一处需要说明的不一致（2026-11-14 核对 PDF 原文时发现）：
+#   正文 4.1 的第六个一级指标写「证据等级」，附录 B 的清单写「可靠性」；
+#   正文 4.1.2 写「食养价值」，附录 B 写「养生价值」。
+#   正文 4.2 只列到 4.2.17（食用方法说明），附录 B 的清单则多出包装 2 项、
+#   生产制作 2 项、可靠性 3 项。
+#   **本卡以附录 B 的完整清单为可执行版本**（它是拿来填的），一级指标名沿用
+#   附录 B 的写法，并在 note 里记下与正文的差异。换版时先核这一处。
+version: 1
+standard: "T/ZGYSYJH 005—2024"
+title: 中医食养药膳评价指标
+source_url: "http://chinayaoshan.com.cn/news/555.html"
+audiences: [provider, consumer]     # 5.1 提供者用 / 5.2 食用者用
+note: >
+  附录 B 完整清单 24 项（6 个一级）。正文 4.2 只列 17 项，且一级指标第六项写作
+  「证据等级」、第二项写作「食养价值」，与附录 B 不一致——引用时以附录 B 清单为准，
+  引用编号时注明「附录 B」。
+
+# check 的语义（rubric.py 实现）：
+#   有 check 的 = mode auto：由 profile 里的字段判定，判不了 → INCONCLUSIVE
+#   没有 check 的 = mode manual：必须由人给 pass/fail，否则 INCONCLUSIVE
+# 「判不了」不是「不合格」——和门禁的三态同一个道理。
+indicators:
+  # ── 感官形态 ──────────────────────────────────────────────
+  - {id: S1, level1: 感官形态, name: 色泽, mode: manual}
+  - {id: S2, level1: 感官形态, name: 形态, mode: manual}
+  - {id: S3, level1: 感官形态, name: 气味, mode: manual}
+  - {id: S4, level1: 感官形态, name: 滋味, mode: manual}
+  - {id: S5, level1: 感官形态, name: 口感, mode: manual}
+  - {id: S6, level1: 感官形态, name: 食用简便性, mode: manual}
+
+  # ── 养生价值 ──────────────────────────────────────────────
+  - {id: E1, level1: 养生价值, name: 明确适合不同人群营养需求, mode: manual}
+  - {id: E2, level1: 养生价值, name: 明确适应的体质或疾病, mode: auto, check: declares_constitution}
+  - {id: E3, level1: 养生价值, name: 明确养生保健效果, mode: manual}
+
+  # ── 原料成分 ──────────────────────────────────────────────
+  - {id: C1, level1: 原料成分, name: 明确注意事项, mode: auto, check: declares_caution}
+  - {id: C2, level1: 原料成分, name: 明确食药物质比例, mode: auto, check: declares_ratio}
+  - {id: C3, level1: 原料成分, name: 中药属于《既是食品又是药品的物质名单》, mode: auto, check: catalog_membership}
+  - {id: C4, level1: 原料成分, name: 中药含量符合《中国药典》规范, mode: manual}
+  - {id: C5, level1: 原料成分, name: 中药配伍, mode: manual}
+  - {id: C6, level1: 原料成分, name: 道地药材, mode: manual}
+
+  # ── 包装 ──────────────────────────────────────────────────
+  - {id: K1, level1: 包装, name: 包装构造, mode: auto, check: declares_packaging}
+  - {id: K2, level1: 包装, name: 食用方法说明, mode: auto, check: declares_usage}
+  - {id: K3, level1: 包装, name: 产品基本信息注明不能取代药物治疗, mode: auto, check: disclaimer_present}
+  - {id: K4, level1: 包装, name: 包装体现中医药科普知识, mode: manual}
+
+  # ── 生产制作 ──────────────────────────────────────────────
+  - {id: P1, level1: 生产制作, name: 生产与储存规范, mode: auto, check: declares_production}
+  - {id: P2, level1: 生产制作, name: 药膳制作师, mode: auto, check: declares_maker}
+
+  # ── 可靠性 ────────────────────────────────────────────────
+  - {id: V1, level1: 可靠性, name: 明确标志性成分及贵重原料含量, mode: manual}
+  - {id: V2, level1: 可靠性, name: 配方来源, mode: auto, check: declares_recipe_source}
+  - {id: V3, level1: 可靠性, name: 现代研究验证, mode: auto, check: evidence_level_present}
+
+# 红线：不来自 005 的指标表，来自与它并行适用的法规与标准。
+# 任何一条判 FAIL，整份评价直接 FAIL——不因为别的项做得好而豁免。
+red_lines:
+  - {id: X1, name: 不得宣称治疗或疗效, check: no_efficacy_claim,
+     cite: "《预包装食养药膳食品技术通则》；《食品安全法》"}
+  - {id: X2, name: 须明示不能替代药物治疗, check: disclaimer_present,
+     cite: "T/ZGYSYJH 005—2024 §5.8「本文件中的药膳不能代替药物」"}
