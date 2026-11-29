@@ -1,6 +1,6 @@
 # 我们的评测工具 vs 网上的评测工具
 
-核实日期：2026-11-29 ｜ 自家能力引自 `README.md` / `SPEC.md` / 代码；外部工具引自各自公开文档
+核实日期：2026-11-29 ｜ 自家能力引自 `README.en.md` / `SPEC.md` / 代码；外部工具引自各自公开文档
 
 ## 0. 一句话把差别说清
 
@@ -210,4 +210,4 @@ CoT 让模型变笨 20 分不合理；但 CoT 提示要求写出【推理过程�
 - 3 个 bench，9,428 项（8,778 项可评分），15 个任务类型 → 6 种统一 `Item.kind`
 - 三态退出码 0/1/2/3；δ 默认 0.03；α=0.045；最少 30 个独立 cluster
 - 校准：48 个格 × 1,000 次模拟，见 `docs/calibration.md`、`docs/calibration-followup.md`
-- 两次自审记录见 `README.md` §"What an audit found, and what changed"
+- 两次自审记录见 `README.en.md` §"What an audit found, and what changed"
