@@ -2,8 +2,13 @@
 
 [中文](README.md) | **English**
 
-**A regression gate for Traditional Chinese Medicine LLM benchmarks — one that
-can say "I don't know yet" and mean it.**
+**An evaluation tool for Traditional Chinese Medicine LLMs: it gives a verdict,
+not just a score.**
+
+Change the model or the prompt, run one command, and it answers one question —
+**is this version worse than the last one?** Three answers: **PASS**, **FAIL**,
+or **not enough questions to tell**. The third one actually blocks the release,
+because "no difference found" is not "no difference".
 
 中医大模型评测 harness：多题源、多模型提供方、聚类稳健统计、非劣性门禁、CI 自动运行。
 
