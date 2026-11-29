@@ -28,7 +28,7 @@ import json
 import random
 import re
 import sys
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -80,6 +80,176 @@ EXTRACT_INSTRUCTION = (
     "【答案】: 原文片段 <eoa>"
 )
 OPEN_INSTRUCTION = "请回答下面的问题。"
+
+# ── prompt variants ─────────────────────────────────────────────────────────
+#
+# A score is only comparable inside one question shape. MTCMB's own tables carry
+# three rows per model (zero-shot / few-shot / CoT) because those three numbers
+# are not alternatives, they are three different questions. This harness had one
+# shape; `--prompt-variant` adds the other two.
+#
+# Two rules, both enforced below rather than promised:
+#
+# 1. `zero` is byte-identical to what this harness has always sent. It is applied
+#    by *not touching the item at all* (identity), and its prompt hashes are
+#    pinned in tests/test_prompt_variant.py. A silent drift here would make every
+#    committed baseline incomparable while looking like a score change.
+# 2. Few-shot examples must not come from the bank being tested. Handing a model
+#    an example that is itself a test item inflates the score and cannot be
+#    compared with anyone. `_examples_not_in_bank` refuses to load if one does.
+PROMPT_VARIANTS = ("zero", "bare", "fewshot", "cot", "bare_cot")
+
+#: Which tasks have a variant template, and why the rest do not.
+#:
+#: These three are single-answer multiple choice: the question shape is fixed, so
+#: the only thing a variant changes is how much scaffolding the model gets. The
+#: structured and generated tasks (JSON diagnosis, free prescription, passage
+#: extraction) end in a strict last-line format, and a reasoning preamble before
+#: that line is a *different* failure mode — one worth designing on purpose, not
+#: by copying a multiple-choice template. They stay on `zero` until then.
+VARIANT_TASKS = ("TCM_ED_A", "TCM_ED_B", "TCM_SE_B")
+
+#: Two examples, not five: enough to fix the answer shape, few enough that the
+#: model is still being tested on the bank rather than steered by the prompt.
+#: Both are textbook-certain facts (桂枝汤 for 太阳中风, 四君子汤's composition),
+#: written here rather than lifted from the benchmark, and checked against the
+#: bank at load time.
+_FEWSHOT_EXAMPLES = (
+    ("《伤寒论》中，太阳中风证的代表方剂是：\nA. 麻黄汤  B. 桂枝汤  C. 白虎汤  "
+     "D. 小柴胡汤  E. 四逆汤", "B"),
+    ("四君子汤的组成药物是：\nA. 人参、白术、茯苓、甘草  B. 当归、川芎、白芍、熟地黄  "
+     "C. 柴胡、黄芩、半夏、人参  D. 附子、干姜、甘草  E. 桂枝、芍药、生姜、大枣", "A"),
+)
+
+_COT_EXAMPLES = (
+    (_FEWSHOT_EXAMPLES[0][0], "太阳中风证为风邪袭表、营卫不和，治宜解肌祛风、调和营卫，"
+                              "主方为桂枝汤，麻黄汤主治太阳伤寒证（无汗而喘）。", "B"),
+    (_FEWSHOT_EXAMPLES[1][0], "四君子汤为补气基础方，由人参、白术、茯苓、炙甘草四味组成，"
+                              "功用益气健脾；当归、川芎、白芍、熟地黄是四物汤。", "A"),
+)
+
+
+def _fewshot_head() -> str:
+    blocks = []
+    for i, (q, a) in enumerate(_FEWSHOT_EXAMPLES, 1):
+        blocks.append(f"示例{i}：\n题目：{q}\n【答案】: {a}")
+    return ("请只从给出的选项中选出一个最正确的答案，先简要分析，最后一行必须严格写成：\n"
+            "【答案】: X <eoa>\n其中 X 为选项字母。\n\n"
+            "下面先给出两道示例：\n\n" + "\n\n".join(blocks))
+
+
+def _cot_head() -> str:
+    blocks = []
+    for i, (q, reason, a) in enumerate(_COT_EXAMPLES, 1):
+        blocks.append(f"示例{i}：\n题目：{q}\n推理：{reason}\n【答案】: {a}")
+    return ("请只从给出的选项中选出一个最正确的答案，先逐步推理，最后一行必须严格写成：\n"
+            "【答案】: X <eoa>\n其中 X 为选项字母。\n\n"
+            "下面先给出两道带推理的示例：\n\n" + "\n\n".join(blocks))
+
+
+def _bare_head() -> str:
+    """The benchmark's own zero-shot shape: answer only, no analysis.
+
+    This exists to be comparable, not because it is better. MTCMB's zero-shot
+    prompt says 不需要解释，禁止返回其他内容 while this harness has always asked
+    for 先简要分析 — which is why the same model reads 96% here and 89% there.
+    `bare` removes that one sentence and nothing else.
+    """
+    return ("请只从给出的选项中选出一个最正确的答案，不要解释，不要写分析过程。\n"
+            "最后一行必须严格写成：\n【答案】: X <eoa>\n其中 X 为选项字母。")
+
+
+def _bare_cot_head() -> str:
+    """The benchmark's own CoT shape: forbid analysis, then show two reasonings.
+
+    Models copy the examples rather than the instruction, so reasoning appears
+    even though the instruction says not to. That is the shape MTCMB scored and
+    the one whose CoT row loses 10–20 points; reproducing it is the only way to
+    tell "reasoning got worse" from "the first A–E letter got picked out of the
+    reasoning".
+    """
+    blocks = []
+    for i, (q, reason, a) in enumerate(_COT_EXAMPLES, 1):
+        blocks.append(f"示例{i}：\n题目：{q}\n推理：{reason}\n【答案】: {a}")
+    return ("请只从给出的选项中选出一个最正确的答案，不要解释答案。\n"
+            "最后一行必须严格写成：\n【答案】: X <eoa>\n其中 X 为选项字母。\n\n"
+            "下面先给出两道示例：\n\n" + "\n\n".join(blocks))
+
+
+_VARIANT_HEAD = {"bare": _bare_head, "fewshot": _fewshot_head,
+                 "cot": _cot_head, "bare_cot": _bare_cot_head}
+
+
+_LEAK_NOISE = re.compile(r"[\s，,、。．\.;；:：（）()\[\]【】\"'“”‘’\-—～~]")
+
+
+def _leak_norm(s: str) -> str:
+    """Question text with formatting noise removed, for the leak check only."""
+    return _LEAK_NOISE.sub("", s)
+
+
+def variant_example_stems() -> list[str]:
+    """The example questions, normalised — what the bank must not contain."""
+    out = []
+    for head in (h() for h in _VARIANT_HEAD.values()):
+        for line in head.split("\n"):
+            if line.startswith("题目："):
+                out.append(_leak_norm(line[len("题目："):]))
+    return out
+
+
+def assert_examples_not_in_bank(items: Iterable[Item]) -> None:
+    """Refuse to run few-shot if an example is itself a bank item.
+
+    This is the one failure mode that would silently invalidate every number in
+    the run: an example lifted from the bank hands the model the answer and makes
+    the score incomparable with anyone else's. The eight-character floor keeps it
+    from firing on 「如：」-length coincidences in case bodies — and it is low on
+    purpose: one of the shipped examples is only ten characters ("四君子汤的组成
+    药物是"), and a floor above that would have left it unchecked.
+    """
+    stems = [x for x in variant_example_stems() if len(x) >= 8]
+    if not stems:
+        return
+    for it in items:
+        body = _leak_norm(it.prompt.partition("\n\n")[2])
+        for stem in stems:
+            if stem in body or (len(body) >= 12 and body in stem):
+                raise DatasetError(
+                    f"prompt variant example overlaps bank item {it.id}: an example taken "
+                    f"from the bank hands the model the answer; write another one")
+
+
+def apply_prompt_variant(items: list[Item], variant: str) -> list[Item]:
+    """Rewrite prompts for `fewshot` / `cot`; leave `zero` alone.
+
+    `zero` returns the **same objects**, not copies — that identity is the whole
+    guarantee that the default question shape never drifted. Only the instruction
+    head is replaced; the item body (question, options, case) is untouched, so a
+    variant changes scaffolding and nothing else.
+    """
+    if variant not in PROMPT_VARIANTS:
+        raise DatasetError(f"unknown prompt variant {variant!r}; choose from {PROMPT_VARIANTS}")
+    if variant == "zero":
+        return items
+    unsupported = sorted({it.task for it in items
+                          if it.kind != "open" and it.task not in VARIANT_TASKS})
+    if unsupported:
+        raise DatasetError(
+            f"--prompt-variant {variant} has no template for {', '.join(unsupported)}: "
+            f"it covers {', '.join(VARIANT_TASKS)}. Pass --tasks to limit the run to those — "
+            f"mixing two question shapes in one score makes it mean neither.")
+    assert_examples_not_in_bank([it for it in items if it.kind != "open"])
+    head = _VARIANT_HEAD[variant]()
+    out = []
+    for it in items:
+        if it.kind == "open":
+            out.append(it)
+            continue
+        _, _, rest = it.prompt.partition("\n\n")
+        out.append(replace(it, prompt=f"{head}\n\n{rest}", meta={**it.meta,
+                                                                    "prompt_variant": variant}))
+    return out
 
 
 @dataclass

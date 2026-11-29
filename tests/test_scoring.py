@@ -185,3 +185,75 @@ def test_scoring_is_deterministic():
     first = score(it, extract(it, raw))
     for _ in range(100):
         assert score(it, extract(it, raw)) == first
+
+
+# ── the benchmark's own prescription metric, printed beside ours ─────────────
+#
+# PR is the one task where our number and a paper's number are computed by
+# different formulas, so both are now recorded per item. These tests pin the
+# arithmetic (MTCMB's task2_score is verbatim upstream) and pin the difference
+# between the two rulers to *spelling*, which is the only thing it may measure.
+
+def prescription(answer=None):
+    return Item("t:5", "t", "task", "set", "prompt", answer or ["桂枝", "白芍"])
+
+
+def test_task2_matches_upstream_formula_on_a_plain_case():
+    _, d = score(prescription(["桂枝", "白芍"]), ["桂枝", "白芍", "甘草", "生姜"])
+    # hit 2, union 4 → Jaccard .5 · P .5 R 1 → F1 2/3 · size 1-2/4 = .5
+    assert d["task2_official"] == pytest.approx(round((0.5 + 2 / 3 + 0.5) / 3, 4))
+    assert d["task2_normalised"] == d["task2_official"]  # nothing to normalise
+
+
+def test_task2_difference_between_rulers_is_spelling_not_prescribing():
+    # 「附子（制）」 is the pharmacopoeia form of 附子. Predicted as 附子 it is the
+    # same herb; the benchmark's raw-string ruler cannot see that, ours can.
+    _, d = score(prescription(["附子（制）"]), ["附子"])
+    assert d["task2_official"] == pytest.approx(round((0 + 0 + 1.0) / 3, 4))
+    assert d["task2_normalised"] == pytest.approx(1.0)
+
+
+def test_task2_is_recorded_only_on_prescriptions():
+    _, d = score(mcq(), "B")
+    assert "task2_official" not in d and "task2_normalised" not in d
+
+
+def test_task2_never_moves_the_score_the_gate_uses():
+    # Same item, same answer: the alias fix lifts our score to 1.0 while the
+    # benchmark's raw ruler stays at a third. That is the gap being recorded,
+    # and it must not touch the number the gate compares.
+    s, d = score(prescription(["附子（制）"]), ["附子"])
+    assert s == pytest.approx(1.0)
+    assert d["task2_official"] < 0.5
+    # A partial prescription: our F1 and its task2 differ by construction.
+    s2, d2 = score(prescription(["桂枝", "白芍"]), ["桂枝", "白芍", "甘草", "生姜"])
+    assert s2 == pytest.approx(2 / 3, abs=1e-4)
+    assert d2["task2_normalised"] != pytest.approx(s2)
+
+
+def _pr_row(official, normalised):
+    return {"bench": "mtcmb", "task": "TCM_PR", "score": 0.2, "kind": "set",
+            "pred": [], "format_failure": False,
+            "task2_official": official, "task2_normalised": normalised}
+
+
+def test_summary_averages_task2_per_task_and_skips_rows_without_it():
+    from tcm_eval.runner import summarize
+    rows = [_pr_row(0.6, 0.5), _pr_row(0.4, 0.3),
+            # A row written before this field existed carries no task2; it must
+            # be left out of the mean rather than counted as 0.0.
+            {"bench": "mtcmb", "task": "TCM_PR", "score": 0.9, "kind": "set",
+             "pred": [], "format_failure": False}]
+    s = summarize(rows)
+    assert s["task2"]["mtcmb/TCM_PR"]["n"] == 2
+    assert s["task2"]["mtcmb/TCM_PR"]["official"] == pytest.approx(0.5)
+    assert s["task2"]["mtcmb/TCM_PR"]["normalised"] == pytest.approx(0.4)
+    # The second ruler must not leak into the gate's overall.
+    assert s["overall"] == pytest.approx((0.2 + 0.2 + 0.9) / 3, abs=1e-3)
+
+
+def test_summary_has_no_task2_block_when_no_prescriptions_were_scored():
+    from tcm_eval.runner import summarize
+    s = summarize([{"bench": "mtcmb", "task": "TCM_ED_A", "score": 1.0, "kind": "mcq",
+                    "pred": "A", "format_failure": False}])
+    assert s["task2"] == {}

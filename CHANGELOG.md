@@ -1,5 +1,56 @@
 # Changelog
 
+## Unreleased — 2026-11-29
+
+### Added
+
+- **`--prompt-variant {zero,bare,fewshot,cot,bare_cot}`** (`datasets.py`, `cli.py`,
+  `report.py`, 17 tests). The same bank asked five ways, so "the model is weak"
+  can be told apart from "the question was hard to answer in the shape we asked"
+  — and so our numbers can be put next to a published one honestly. Three rules,
+  all enforced rather than promised:
+  - `zero` is **byte-identical** to what this harness has always sent — it
+    returns the same item objects untouched, and four prompt hashes are pinned
+    in `tests/test_prompt_variant.py`. A silent drift there would invalidate
+    every committed baseline while looking like a score move.
+  - few-shot examples **must not come from the bank**. `assert_examples_not_in_bank`
+    refuses the load if a hand-written example collides with any item body, which
+    is the one failure that would inflate a published number invisibly.
+  - one shape per run: the four non-default variants cover `TCM_ED_A`,
+    `TCM_ED_B`, `TCM_SE_B` only, and a mixed selection is refused rather than
+    silently scored. The structured/generated tasks keep `zero` until a template
+    is designed for their last-line JSON/span format instead of copied from
+    multiple choice.
+  `bare` / `bare_cot` mirror the benchmark's own zero-shot and CoT prompts (answer
+  only, no analysis / forbidden explanation plus worked reasonings). Without them
+  our scores are not comparable with a paper's: our `zero` already asks for
+  先简要分析, theirs forbids explaining, and that single sentence is most of the
+  gap between 96% here and 89% there. `compare` warns when the two runs differ in
+  shape, because a Δ across shapes is not a Δ about the models.
+- **Prescription scoring on two rulers** (`scoring.py`, `runner.py`, `report.py`,
+  8 tests). Every `kind=set` item now records `task2_official` — MTCMB's own
+  `(Jaccard + F1 + size agreement)/3` over raw herb strings, ported verbatim from
+  `evaluate/works/TCM_PR.py` — beside `task2_normalised`, the same formula after
+  alias and synonym normalisation. `summary["task2"]` carries the per-task means
+  and the run report prints the pair, with the gap named as spelling rather than
+  prescribing. **The scored column, and therefore the gate, is unchanged**; the
+  second ruler is kept out of `overall` and out of `compare`. Why it was worth
+  the work: our PR column is plain F1 and MTCMB's is task2, so the same model
+  read 0.226 against a paper's 0.390 and looked 16 points worse. On the same
+  formula it is 0.355 against 0.390 — 3.5 points, which is the slicing
+  difference. `rescore` backfilled the three committed runs (scorer hash
+  `0e4844f137f667e3`); the two tests that pin the recordings to the current
+  scorer now pass against it.
+- **`matrix` — one table for many runs** (`tcm_eval/matrix.py`, 14 tests).
+  Per-task point estimates side by side, plus scored counts and
+  `format_failure_rate`, a prescription-rulers block when a run carries
+  `summary.task2`, and a CSV for spreadsheets. It computes **no interval, no
+  p-value and no exit code** and always returns 0: a table that could gate would
+  be a second, uncalibrated gate. The docstring says why it exists: a hand-built
+  table is where a row gets copied one line too far or a column slips one place,
+  and a table read straight from the JSON cannot do either. `overall` is labelled
+  as mixing metrics; the per-task columns are what to quote.
+
 ## v0.5.0-dev — 2026-09-25 (open-standard productisation, unreleased)
 
 Merges the P4-E staging component (`_staging/tcm-eval-productize`), fixes the
@@ -82,6 +133,11 @@ changes the gate's interval after a calibration follow-up.
 - `run --otlp` → `results/<run>.otlp.json` via `tcm_eval/otel_attrs.py`
   (no OpenTelemetry dependency, no bank text). `run --loader module:function`
   for a user bank without editing `datasets.py`.
+- `web [--port 8790] [--no-browser]` → `tcm_eval/web.py`: a read-only localhost
+  viewer — renders `results/*.md`, shows the latest `verdict.json`, one button
+  that runs the offline demo in a subprocess. Stdlib only; the `markdown`
+  package is used when present and the reports fall back to `<pre>` without
+  it. The gate of record stays `verdict.json` and CLI exit codes.
 
 ### Packaging (the installed wheel could not run its own demo)
 

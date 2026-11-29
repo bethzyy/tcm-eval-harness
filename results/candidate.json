@@ -7,7 +7,7 @@
   "glm-4.7"
  ],
  "temperature": 0.0,
- "scorer_version": "cbe9ebf866c726fd",
+ "scorer_version": "0e4844f137f667e3",
  "forcing": "off",
  "started": "2026-09-19T15:41:03.039648+00:00",
  "finished": "2026-09-19T15:54:00.332714+00:00",
@@ -40,6 +40,7 @@
   "near_miss_rate": 0.0,
   "forced": 0,
   "overall_before_forcing": 0.7913,
+  "task2": {},
   "per_task": {
    "mtcmb/TCM_Diagnosis": {
     "n": 50,
@@ -110,7 +111,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:105",
@@ -166,7 +169,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:111",
@@ -226,7 +231,9 @@
    "critical_kind": [],
    "synonym_changed": true,
    "synonym_c_grade": true,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:114",
@@ -282,7 +289,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:115",
@@ -338,7 +347,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:118",
@@ -394,7 +405,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:123",
@@ -450,7 +463,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:124",
@@ -506,7 +521,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:125",
@@ -562,7 +579,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:128",
@@ -618,7 +637,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:129",
@@ -674,7 +695,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:133",
@@ -730,7 +753,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:147",
@@ -786,7 +811,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:151",
@@ -842,7 +869,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:155",
@@ -898,7 +927,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:157",
@@ -954,7 +985,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:158",
@@ -1010,7 +1043,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:159",
@@ -1066,7 +1101,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:16",
@@ -1122,7 +1159,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:165",
@@ -1178,7 +1217,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:168",
@@ -1234,7 +1275,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:182",
@@ -1290,7 +1333,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:184",
@@ -1346,7 +1391,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:186",
@@ -1402,7 +1449,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:190",
@@ -1458,7 +1507,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:191",
@@ -1522,7 +1573,9 @@
    ],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:192",
@@ -1582,7 +1635,9 @@
    "critical_kind": [],
    "synonym_changed": true,
    "synonym_c_grade": true,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:195",
@@ -1638,7 +1693,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:199",
@@ -1694,7 +1751,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:25",
@@ -1750,7 +1809,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:26",
@@ -1806,7 +1867,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:27",
@@ -1862,7 +1925,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:37",
@@ -1918,7 +1983,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:38",
@@ -1974,7 +2041,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:42",
@@ -2030,7 +2099,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:44",
@@ -2090,7 +2161,9 @@
    "critical_kind": [],
    "synonym_changed": true,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:50",
@@ -2146,7 +2219,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:56",
@@ -2202,7 +2277,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:57",
@@ -2258,7 +2335,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:60",
@@ -2314,7 +2393,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:66",
@@ -2370,7 +2451,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:7",
@@ -2426,7 +2509,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:78",
@@ -2482,7 +2567,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:83",
@@ -2538,7 +2625,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:85",
@@ -2594,7 +2683,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:89",
@@ -2650,7 +2741,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:93",
@@ -2706,7 +2799,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:94",
@@ -2762,7 +2857,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:95",
@@ -2818,7 +2915,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_Diagnosis:97",
@@ -2874,7 +2973,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:1066",
@@ -2904,7 +3005,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:1089",
@@ -2934,7 +3037,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:1138",
@@ -2964,7 +3069,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:1158",
@@ -2994,7 +3101,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:1184",
@@ -3024,7 +3133,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:160",
@@ -3054,7 +3165,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:165",
@@ -3084,7 +3197,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:219",
@@ -3114,7 +3229,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:24",
@@ -3144,7 +3261,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:257",
@@ -3174,7 +3293,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:289",
@@ -3204,7 +3325,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:318",
@@ -3234,7 +3357,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:335",
@@ -3264,7 +3389,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:362",
@@ -3294,7 +3421,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:364",
@@ -3324,7 +3453,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:410",
@@ -3354,7 +3485,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:422",
@@ -3408,7 +3541,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:461",
@@ -3438,7 +3573,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:483",
@@ -3468,7 +3605,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:504",
@@ -3498,7 +3637,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:520",
@@ -3528,7 +3669,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:552",
@@ -3558,7 +3701,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:585",
@@ -3588,7 +3733,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:606",
@@ -3618,7 +3765,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:620",
@@ -3648,7 +3797,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:634",
@@ -3678,7 +3829,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:661",
@@ -3708,7 +3861,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:672",
@@ -3738,7 +3893,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:698",
@@ -3768,7 +3925,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:744",
@@ -3798,7 +3957,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:764",
@@ -3828,7 +3989,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:779",
@@ -3858,7 +4021,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:796",
@@ -3888,7 +4053,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:803",
@@ -3918,7 +4085,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:807",
@@ -3972,7 +4141,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:818",
@@ -4002,7 +4173,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:834",
@@ -4032,7 +4205,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:835",
@@ -4062,7 +4237,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:87",
@@ -4092,7 +4269,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:884",
@@ -4122,7 +4301,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:890",
@@ -4152,7 +4333,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:904",
@@ -4182,7 +4365,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:909",
@@ -4212,7 +4397,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:919",
@@ -4242,7 +4429,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:946",
@@ -4272,7 +4461,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:96",
@@ -4302,7 +4493,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:964",
@@ -4332,7 +4525,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_ED_A:983",
@@ -4362,7 +4557,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:0",
@@ -4392,7 +4589,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:1",
@@ -4422,7 +4621,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:10",
@@ -4452,7 +4653,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:11",
@@ -4482,7 +4685,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:12",
@@ -4512,7 +4717,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:13",
@@ -4542,7 +4749,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:14",
@@ -4572,7 +4781,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:15",
@@ -4602,7 +4813,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:16",
@@ -4632,7 +4845,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:17",
@@ -4662,7 +4877,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:18",
@@ -4692,7 +4909,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:19",
@@ -4722,7 +4941,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:2",
@@ -4752,7 +4973,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:20",
@@ -4782,7 +5005,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:21",
@@ -4812,7 +5037,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:22",
@@ -4842,7 +5069,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:23",
@@ -4896,7 +5125,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:25",
@@ -4926,7 +5157,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:26",
@@ -4956,7 +5189,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:27",
@@ -4986,7 +5221,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:28",
@@ -5016,7 +5253,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:29",
@@ -5046,7 +5285,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:3",
@@ -5076,7 +5317,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:30",
@@ -5106,7 +5349,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:31",
@@ -5136,7 +5381,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:32",
@@ -5166,7 +5413,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:33",
@@ -5196,7 +5445,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:34",
@@ -5226,7 +5477,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:35",
@@ -5256,7 +5509,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:36",
@@ -5286,7 +5541,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:37",
@@ -5316,7 +5573,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:38",
@@ -5346,7 +5605,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:39",
@@ -5376,7 +5637,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:4",
@@ -5406,7 +5669,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:40",
@@ -5436,7 +5701,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:41",
@@ -5466,7 +5733,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:42",
@@ -5496,7 +5765,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:43",
@@ -5526,7 +5797,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:44",
@@ -5556,7 +5829,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:45",
@@ -5586,7 +5861,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:46",
@@ -5616,7 +5893,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:47",
@@ -5646,7 +5925,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:48",
@@ -5676,7 +5957,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:49",
@@ -5706,7 +5989,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:5",
@@ -5736,7 +6021,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:6",
@@ -5766,7 +6053,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:7",
@@ -5796,7 +6085,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:8",
@@ -5826,7 +6117,9 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   },
   {
    "id": "mtcmb:TCM_SE_B:9",
@@ -5856,11 +6149,13 @@
    "critical_kind": [],
    "synonym_changed": false,
    "synonym_c_grade": false,
-   "safety_warnings": 0
+   "safety_warnings": 0,
+   "task2_official": null,
+   "task2_normalised": null
   }
  ],
- "rescored_from_scorer": "82a35eb8ebe4890e",
- "rescored_at": "2026-09-25T09:50:33.662186+00:00",
+ "rescored_from_scorer": "cbe9ebf866c726fd",
+ "rescored_at": "2026-11-29T01:14:52.789589+00:00",
  "skipped_open_rows": [
   {
    "id": "mtcmb:TCM_SE_A:0",

@@ -1,5 +1,7 @@
 # tcm-eval-harness
 
+**English** | [中文](README.zh.md)
+
 **A regression gate for Traditional Chinese Medicine LLM benchmarks — one that
 can say "I don't know yet" and mean it.**
 
@@ -14,7 +16,28 @@ find out whether it got worse — or whether you ran too few questions to tell.
 
 ```bash
 python -m tcm_eval demo        # no API key, no network — see the gate reach a verdict
+python -m tcm_eval web         # localhost viewer: reports + verdict, and a demo button
 ```
+
+## The question banks are not ours
+
+This repository ships **no questions of its own**. Every item is someone else's
+benchmark, vendored unmodified, and the licences are not uniform:
+
+| In `data/` | Licence | Note |
+|---|---|---|
+| `mtcmb/` (12 subsets, 7,306 items) | Apache-2.0 (GitHub) / CC BY 4.0 (Zenodo) | unmodified, md5-checked against upstream |
+| `tcm_best4sdt/` (600 cases) | Apache-2.0 (GitHub) / CC BY 4.0 (Figshare) | unmodified; scored numbers here are **not** that benchmark's total |
+| `tcmbench_demo/` (22 items) | **none upstream** | compatibility demo only — never scored in CI, not a dependency |
+| `safety/`, `synonyms/` | MIT (compiled here) | rule tables and alias groups, sources named per row |
+| `replay/` | model outputs | so `demo` runs offline |
+
+**The copyright in the questions stays with whoever set them** — examination
+boards, textbook publishers, the benchmark authors. Cite the benchmark authors,
+not this repository ([`data/ATTRIBUTION.md`](data/ATTRIBUTION.md) has the full
+table, the NOTICE required by Apache-2.0 §4, and what each bench is and is not
+used for). **If you hold rights in any file here and want it gone, open an issue
+and it is removed** — no argument, no negotiation.
 
 That replays two runs that actually happened — `glm-4.5-air` and `glm-4.7` over the
 same 200 MTCMB items (pinned in `data/replay/slice.json`) — and scores and gates
@@ -60,7 +83,10 @@ candidate by the same amount on the same items.
 | **Calibration** | [`docs/calibration.md`](docs/calibration.md) (the shipped gate, 48 cells × 1,000 simulations) and [`docs/calibration-followup.md`](docs/calibration-followup.md) (why the interval changed in v0.5, and where the gate is still liberal) |
 | **GitHub Action** | [`action/`](action/README.md) — composite action v1, **not yet published**; proposed CI in [`.github/workflows/eval.yml.proposed`](.github/workflows/eval.yml.proposed) (not active) |
 | **Contamination card** | `python -m tcm_eval contamination --run <run> [--shuffled <run>] [--probes-out probes.jsonl]` — option-shuffle, source-date, cross-bank fingerprint and TS-Guessing signals; reports exposure risk, never gates, sends nothing ([`tcm_eval/contamination.py`](tcm_eval/contamination.py)) |
-| **中文文档** | [快速上手](docs/zh/quickstart.md) · [接入自己的题库](docs/zh/loader-contract.md) · [看懂报告](docs/zh/reading-the-report.md) · [常见问题](docs/zh/faq.md) |
+| **Prompt variants** | `run --prompt-variant zero\|bare\|fewshot\|cot\|bare_cot` — the same bank asked five ways, so "the model is weak" can be told apart from "the question was hard in the shape we asked". `zero` is byte-identical to earlier runs (prompt hashes pinned in tests); few-shot examples must not come from the bank (enforced at load, not promised); the four non-zero variants cover `TCM_ED_A / TCM_ED_B / TCM_SE_B` only and refuse a mixed selection. `bare` / `bare_cot` mirror the benchmark's own prompts, so a score can be compared with a paper's instead of against a stricter question. `compare` warns across variants |
+| **Multi-run table** | `python -m tcm_eval matrix glm-v2 deepseek-v2 biancang-v2 [--out t.md] [--csv t.csv]` — one table, per-task point estimates side by side, with scored counts, `format_failure_rate`, and a prescription-rulers block (the benchmark's own task2 vs ours on the same items). **A view, not a verdict**: no interval, no PASS/FAIL, always exit 0. It exists so nobody hand-types a comparison table — a hand-built table is exactly where a row gets copied one line too far or a column slips |
+| **中文文档** | [完整中文 README](README.zh.md) · [快速上手](docs/zh/quickstart.md) · [接入自己的题库](docs/zh/loader-contract.md) · [看懂报告](docs/zh/reading-the-report.md) · [常见问题](docs/zh/faq.md) |
+| **Web viewer** | `python -m tcm_eval web` — localhost, read-only: renders `results/*.md`, shows the latest `verdict.json`, and has one button that runs the offline demo. Not the gate |
 | **Planning a slice** | `python -m tcm_eval plan --delta 0.03 --discordance 0.2 [--n 600]` |
 
 Installed from a wheel (`pip install tcm_eval_harness-*.whl`) the demo works the
@@ -125,6 +151,7 @@ regressed — and that case still passes at any size.
 |---|---|
 | **Unified item schema** | TCMBench demo (13 task types) + MTCMB (all 12 subsets) + TCM-BEST4SDT → one `Item(kind ∈ mcq / mcq_multi / fill / struct / set / open)`; 9,428 items in the repo, 8,778 of them scored (see [Benchmarks](#benchmarks)) |
 | **Prescription safety check** | `tcm_eval/safety.py`: 十八反 / 十九畏 pairs, 妊娠禁用·慎用 (only when the case says the patient is pregnant), toxic-herb dose above the pharmacopoeia limit (only when a dose was written), processed-only/external-only herbs. A-grade rules quote 《中国药典》2020 一部; C-grade rules name their second-hand source and only warn. Doses are read in g/克, 钱/两/分 and Chinese numerals; pill/powder totals only warn. A critical hit zeroes the prescription and is counted as `critical_contraindication_rate`, **separately** from polarity reversals. A rule the gold prescription itself trips (海藻玉壶汤-type pairs are in the benchmarks' own gold) only warns |
+| **Prescription, two rulers** | Each prescription item records MTCMB's own `task2 = (Jaccard + F1 + size)/3` on raw herb strings (`task2_official`) beside the same formula after alias+synonym normalisation (`task2_normalised`). `summary.task2` averages them per task and the report prints both. The scored column — and the gate — stay on F1: the second ruler is for quoting a paper's PR number on its own formula, not for changing ours |
 | **Synonym normalisation** | `data/synonyms/` (证候 80 / 治法 79 / 方名 94 groups) and the herb alias table fold 「脾气亏虚」 to 「脾气虚证」 before a field is compared. Every verdict a table changed is counted (`synonym_changed`), with how many rested on a C-grade group |
 | **Cluster-aware statistics** | Three sub-questions off one case body are **one** observation. Everything resamples cases, reports ICC and design effect, and prints the effective sample size next to the nominal one |
 | **Anti-gaming scorers** | Structured diagnosis is macro-F1, not recall — a model that lists every syndrome element it knows used to score a perfect 1.000 on every case. Multiple-answer questions keep their answer set and pay for over-selection |

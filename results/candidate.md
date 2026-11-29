@@ -4,7 +4,7 @@ scored **147** · overall **0.791** · format failures 0.0% · critical errors 0
 critical: polarity 0.7% · contraindication 0.0% · items with safety warnings 0 · verdicts changed by synonym normalisation 3 (of which rest on a C-grade group: 2)
 open items skipped: 50 (kind=open: not sent to the model, not scored, not in any mean) — mtcmb/TCM_SE_A 50; for reference, 4 of the skipped open rows were provider errors (not part of any rate)
 errors by kind: provider 3
-served model(s): `glm-4.7` · scorer `cbe9ebf866c726fd` · forcing `off`
+served model(s): `glm-4.7` · scorer `0e4844f137f667e3` · forcing `off`
 
 | task | n | score | 95% CI | |
 |---|---:|---:|:--:|---|

@@ -487,7 +487,11 @@ def _derived(detail: dict) -> dict:
     return {"critical_kind": list(kinds),
             "synonym_changed": bool(detail.get("synonym_changed")),
             "synonym_c_grade": bool(detail.get("synonym_changed") and detail.get("synonym_c_grade")),
-            "safety_warnings": len(detail.get("safety_warnings") or [])}
+            "safety_warnings": len(detail.get("safety_warnings") or []),
+            # Only prescription (`kind=set`) items carry these; None everywhere
+            # else, so a mean over them cannot silently include a blank as zero.
+            "task2_official": detail.get("task2_official"),
+            "task2_normalised": detail.get("task2_normalised")}
 
 
 def summarize(rows: list[dict], open_skipped: int = 0, open_by_task: dict | None = None) -> dict:
@@ -508,6 +512,22 @@ def summarize(rows: list[dict], open_skipped: int = 0, open_by_task: dict | None
             t = f"{r['bench']}/{r['task']}"
             errors_by_task[t] = errors_by_task.get(t, 0) + 1
     fills = [r for r in ok if r.get("kind") == "fill"]
+    # Prescription items carry the benchmark's own task2_score beside ours.
+    # Averaged per task and kept out of `overall`: it is a second ruler, not a
+    # second vote on the same question.
+    t2: dict[str, list[dict]] = {}
+    for r in ok:
+        if r.get("task2_official") is None and r.get("task2_normalised") is None:
+            continue
+        t2.setdefault(f"{r['bench']}/{r['task']}", []).append(r)
+
+    def _avg(key: str, rs: list[dict]) -> float | None:
+        vals = [r[key] for r in rs if r.get(key) is not None]
+        return round(sum(vals) / len(vals), 4) if vals else None
+
+    task2 = {k: {"n": len(v), "official": _avg("task2_official", v),
+                 "normalised": _avg("task2_normalised", v)}
+             for k, v in sorted(t2.items())}
     return {"overall": round(sum(allv) / len(allv), 4) if allv else 0.0,
             "n": len(allv), "errors": len(rows) - len(ok),
             "errors_by_kind": errors_by_kind, "errors_by_task": errors_by_task,
@@ -536,6 +556,7 @@ def summarize(rows: list[dict], open_skipped: int = 0, open_by_task: dict | None
             "near_miss_rate": round(sum(1 for r in fills if r.get("near_miss")) / len(fills), 4) if fills else 0.0,
             "forced": sum(1 for r in ok if r.get("forced")),
             "overall_before_forcing": round(sum(before) / len(before), 4) if before else None,
+            "task2": task2,
             "per_task": per_task}
 
 

@@ -70,6 +70,15 @@ Consequences that were acted on rather than hoped away:
   recorded here, whichever way it goes. Whether to delete the demo sample is
   the maintainer's decision and has not been taken.
 
+## Removal on request
+
+If you hold rights in any file vendored here and you want it removed, open an
+issue saying which file and it is deleted in the next commit — the loader for
+that bench is registered separately so removal never breaks the rest:
+`--bench mtcmb` keeps working without `tcmbench_demo/`, and each bench folder
+can be dropped on its own. This applies to all of them, not only TCMBench,
+and it is stated once here rather than negotiated case by case.
+
 ## Benchmarks deliberately not used (yet)
 
 - **LingLan / 灵兰秘典** (Beijing Jiaotong University, arXiv:2602.01779). As of

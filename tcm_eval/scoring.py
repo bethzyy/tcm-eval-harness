@@ -409,6 +409,37 @@ def polarity_conflict(gold: str, pred: str, field: str | None = None) -> bool:
     return False
 
 
+def _plain_set(names: list[str]) -> set[str]:
+    """Raw strings, for the benchmark's own prescription metric only.
+
+    Upstream strips and ``set()``s the herb names with no normalisation at all
+    (``evaluate/works/TCM_PR.py``), so 「炒白术」 and 「白术」 are two different
+    herbs there. This stays deliberately crude: a cleverer version would make
+    the side-by-side comparison measure our cleverness, not the difference
+    between the two rulers.
+    """
+    return {s for s in (str(n).strip() for n in names) if s}
+
+
+def _task2(hit: int, n_gold: int, n_pred: int) -> float:
+    """`(Jaccard + F1 + size agreement) / 3` — MTCMB's task2_score, verbatim.
+
+    Takes counts rather than sets because the two rulers count hits differently:
+    on raw strings a hit is a string match, after normalisation it is "any
+    spelling of this gold herb appeared". Both end up as (hit, |gold|, |pred|),
+    which is all the formula needs. Upstream divides by
+    ``max(len(gold), len(pred))`` without guarding the empty-vs-empty case; here
+    it is 1.0, because "predicted nothing against an empty gold" is agreement,
+    not a crash.
+    """
+    jaccard = hit / (n_gold + n_pred - hit) if (n_gold + n_pred - hit) else 0.0
+    precision = hit / n_pred if n_pred else 0.0
+    recall = hit / n_gold if n_gold else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
+    size = (1 - abs(n_gold - n_pred) / max(n_gold, n_pred)) if (n_gold or n_pred) else 1.0
+    return round((jaccard + f1 + size) / 3, 4)
+
+
 def _f1_alias(gold: list[set[str]], pred: set[str]) -> float:
     """F1 where each gold element is a set of acceptable spellings.
 
@@ -523,6 +554,23 @@ def score(item: Item, pred: object) -> tuple[float, dict]:
                   # MTCMB's S_agree: how close the prescription's size is to the gold's.
                   "size_agreement": round(1 - abs(len(g_c) - len(p_c)) / max(len(g_c), len(p_c)), 4)
                   if (g_c or p_c) else 1.0}
+        # ── the benchmark's own prescription metric, side by side with ours ──
+        #
+        # MTCMB scores TCM-PR with task2_score = (Jaccard + F1 + size agreement)/3
+        # over *raw* herb strings (evaluate/works/TCM_PR.py upstream). Ours scores
+        # the prescription as F1 after alias and synonym normalisation. The two
+        # are not the same number and neither is wrong — they answer different
+        # questions — so this harness reports both instead of picking one:
+        #   `task2_official`   the formula on raw strings, i.e. what a paper
+        #                      quoting MTCMB's PR column is actually reporting
+        #   `task2_normalised` the same formula after normalisation, so the gap
+        #                      between the two is readable as "spelling, not
+        #                      prescribing" rather than as a capability difference
+        # Neither changes `score` above: the gate keeps the scorer it was
+        # calibrated on (see docs/vs-public-eval-tools.md §7).
+        g_plain, p_plain = _plain_set(gold_names), _plain_set(_herb_names(pred_list))
+        detail["task2_official"] = _task2(len(g_plain & p_plain), len(g_plain), len(p_plain))
+        detail["task2_normalised"] = _task2(sum(1 for a in g_c if a & p_c), len(g_c), len(p_c))
         if abs(f1 - raw) > 1e-12:
             detail["synonym_changed"] = True
             detail["synonym_c_grade"] = "C" in grades

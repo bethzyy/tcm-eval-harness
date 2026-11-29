@@ -10,6 +10,7 @@
   rescore    re-run the current scorer over a result file's recorded responses
   plan       sample size for a margin, or P(PASS | unchanged) at a given n (SPEC §7)
   contamination  exposure-risk card for a run (never gates; writes files, sends nothing)
+  web        localhost viewer: reports, latest verdict, one button for the offline demo
 
 Exit codes: 0 PASS · 1 FAIL · 2 INCONCLUSIVE (or a usage error) · 3 the tool
 itself failed (unreadable result file, scorer bug, aborted run). CI should treat
@@ -30,7 +31,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, datasets, paths, report, runner, stats
+from . import __version__, datasets, matrix, paths, report, rubric, runner, stats
 from .providers import get_provider
 from .runner import RunAborted, run
 
@@ -115,6 +116,11 @@ def _main(argv: list[str] | None = None) -> int:
     r.add_argument("--forcing", choices=["off", "all"], default="off",
                    help="second extraction pass: 'all' applies it to every item, never only to "
                         "the ones that failed (that asymmetry biases cross-model comparison)")
+    r.add_argument("--prompt-variant", choices=list(datasets.PROMPT_VARIANTS), default="zero",
+                   help="question shape: 'zero' (default, byte-identical to earlier runs), "
+                        "'fewshot' (two worked examples) or 'cot' (two worked examples with "
+                        f"reasoning). The two non-default variants cover {', '.join(datasets.VARIANT_TASKS)} "
+                        "only, and need --tasks so one score never mixes two question shapes")
 
     c = sub.add_parser("compare")
     c.add_argument("baseline")
@@ -195,12 +201,38 @@ def _main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("manifest")
 
+    mx = sub.add_parser(
+        "matrix",
+        help="one table for many runs: per-task point estimates side by side, plus the counts "
+             "and format-failure rate that make them readable. A view, not a verdict — no "
+             "interval, no PASS/FAIL, no exit code; quote `compare` for that")
+    mx.add_argument("runs", nargs="+", help="result files (path or run id)")
+    mx.add_argument("--out", help="write the markdown table here")
+    mx.add_argument("--csv", help="write a spreadsheet-friendly CSV here")
+
     rs = sub.add_parser("rescore",
                         help="re-run extract()+score() over a result file's recorded raw "
                              "responses and update its scorer hash — needed after any scoring.py "
                              "change, or `compare` will refuse the old file as not comparable")
     rs.add_argument("result", nargs="+")
     rs.add_argument("--out", help="write here instead of in place (single result only)")
+
+    w = sub.add_parser(
+        "web",
+        help="localhost viewer: reports and the latest verdict, plus one button that runs the "
+             "offline demo. Read-only — the gate of record stays verdict.json and exit codes")
+    w.add_argument("--host", default="127.0.0.1")
+    w.add_argument("--port", type=int, default=8790)
+    w.add_argument("--no-browser", action="store_true")
+
+    rb = sub.add_parser(
+        "rubric",
+        help="score a 药膳 product profile against T/ZGYSYJH 005—2024: 24 indicators, three "
+             "states. Most items come back INCONCLUSIVE and say what is missing — the same "
+             "refusal the regression gate makes on a thin slice")
+    rb.add_argument("profile", help="product profile JSON/YAML (schema in tcm_eval/rubric.py)")
+    rb.add_argument("--rubric", help=f"rubric file (default data/{rubric.DEFAULT_RUBRIC})")
+    rb.add_argument("--json", action="store_true", help="machine-readable instead of markdown")
 
     a = ap.parse_args(argv)
 
@@ -281,11 +313,15 @@ def _main(argv: list[str] | None = None) -> int:
             open_outside = sum(1 for it in opened if it.cluster not in picked)
         if not any(it.kind != "open" for it in items):
             sys.exit("no scorable items selected")
+        items = datasets.apply_prompt_variant(items, a.prompt_variant)
         prov = get_provider(a.provider, a.model)
         print(f"{sum(it.kind != 'open' for it in items)} items → {prov.tag} "
-              f"({sum(it.kind == 'open' for it in items)} open items skipped)", file=sys.stderr)
+              f"({sum(it.kind == 'open' for it in items)} open items skipped)"
+              + (f" · prompt variant `{a.prompt_variant}`" if a.prompt_variant != "zero" else ""),
+              file=sys.stderr)
         run_meta = {"bench": a.bench, "tasks": a.tasks or None, "limit": a.limit, "seed": a.seed,
-                    "shuffle_options": bool(a.shuffle_options), "slice": a.slice}
+                    "shuffle_options": bool(a.shuffle_options), "slice": a.slice,
+                    "prompt_variant": a.prompt_variant}
         try:
             out = run(items, prov, run_id=a.run_id, workers=a.workers, use_cache=not a.no_cache,
                       label=a.label, forcing=a.forcing, open_outside_slice=open_outside,
@@ -305,6 +341,19 @@ def _main(argv: list[str] | None = None) -> int:
             doc = json.loads(out.read_text(encoding="utf-8"))
             op = otel_attrs.write_otlp_json(doc, out.with_suffix(".otlp.json"), __version__)
             print(f"→ {op}")
+        return 0
+
+    if a.cmd == "matrix":
+        res = matrix.build(matrix.load([_res(r) for r in a.runs]))
+        print(res["markdown"])
+        if a.out:
+            Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(a.out).write_text(res["markdown"], encoding="utf-8")
+        if a.csv:
+            Path(a.csv).parent.mkdir(parents=True, exist_ok=True)
+            Path(a.csv).write_text(res["csv"], encoding="utf-8")
+        # Always 0: this is a view. A number here would let someone gate on a
+        # table that was never allowed to gate.
         return 0
 
     if a.cmd == "compare":
@@ -489,6 +538,20 @@ def _main(argv: list[str] | None = None) -> int:
             for i in r["skipped"]:
                 print(f"  ! skipped {i}: no matching item or prompt moved", file=sys.stderr)
         return 0
+
+    if a.cmd == "rubric":
+        prof = rubric.load_profile(a.profile)
+        res = rubric.evaluate(prof, rubric.load_rubric(a.rubric))
+        print(json.dumps(res, ensure_ascii=False, indent=1) if a.json
+              else rubric.render_markdown(res))
+        return rubric.EXIT[res["verdict"]]
+
+    if a.cmd == "web":
+        # A viewer, not a gate. Imported lazily so the CLI pays nothing for it
+        # and the harness itself keeps no web dependency.
+        from . import web
+        return web.serve(host=a.host, port=a.port, open_browser=not a.no_browser)
+
     return 2
 
 

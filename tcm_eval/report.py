@@ -223,6 +223,10 @@ def run_markdown(p: Path) -> str:
     elif d.get("served_model_reported") is False:
         head.append("served model: *not reported by the endpoint* — alias drift cannot be detected "
                     f"on this run · scorer `{d.get('scorer_version', '?')}`")
+    variant = d.get("prompt_variant") or "zero"
+    if variant != "zero":
+        head.append(f"prompt variant `{variant}` — a different question shape; the scores below are "
+                    f"**not** comparable with a `zero` run on the same bank")
 
     lines = head + ["", "| task | n | score | 95% CI | |", "|---|---:|---:|:--:|---|"]
     by_task_rows: dict[str, list[dict]] = {}
@@ -249,7 +253,31 @@ def run_markdown(p: Path) -> str:
         lines.append(f"> Before the extraction pass the score was "
                      f"{s['overall_before_forcing']:.3f}, after it {s['overall']:.3f}. "
                      f"That gap is format compliance, not knowledge.")
+    lines += _task2_lines(s)
     return "\n".join(lines) + "\n"
+
+
+def _task2_lines(s: dict) -> list[str]:
+    """The prescription column, on two rulers.
+
+    MTCMB's own PR metric (`(Jaccard + F1 + size)/3`) counts raw herb strings, so
+    「炒白术」 misses 「白术」. Ours normalises aliases first. Printing both makes
+    the difference readable as spelling rather than as prescribing, and stops
+    either number being quoted as if it were the other.
+    """
+    t2 = s.get("task2") or {}
+    if not t2:
+        return []
+    out = []
+    for k, v in sorted(t2.items()):
+        if v.get("official") is None or v.get("normalised") is None:
+            continue
+        gap = v["official"] - v["normalised"]
+        out.append(f"> `{k}` on two rulers: the benchmark's own task2 on raw herb strings "
+                   f"{v['official']:.3f}, the same formula after alias+synonym normalisation "
+                   f"{v['normalised']:.3f} (gap {gap:+.3f} is spelling, not prescribing). "
+                   f"The scored column above is normalised F1, not task2.")
+    return out
 
 
 def _critical_line(s: dict) -> str:
@@ -338,6 +366,9 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
     if b.get("forcing") != c.get("forcing"):
         warnings.append(f"Different answer-forcing settings ({b.get('forcing')} vs {c.get('forcing')}); "
                         f"one run had a second extraction pass and the other did not.")
+    w = _variant_warning(b, c)
+    if w:
+        warnings.append(w)
     for name, d in (("baseline", b), ("candidate", c)):
         if d.get("aborted"):
             warnings.append(f"The {name} run was **aborted** ({d.get('abort_reason')}); "
@@ -655,6 +686,20 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
             "report_fields_missing": missing, "redact_gold": redact_gold,
             "baseline_ref": _run_ref(b, base_p), "candidate_ref": _run_ref(c, cand_p),
             "schema_warnings": schema_warnings}
+
+
+def _variant_warning(b: dict, c: dict) -> str | None:
+    """A Δ across two question shapes is not a Δ about the models.
+
+    Only compare runs of the same `--prompt-variant`. A missing field means a run
+    written before variants existed, i.e. `zero`.
+    """
+    bv, cv = b.get("prompt_variant") or "zero", c.get("prompt_variant") or "zero"
+    if bv == cv:
+        return None
+    return (f"Different question shapes (`{bv}` vs `{cv}`): a few-shot or CoT run asks a "
+            f"different question, so the Δ below mixes the scaffold with the model. Only compare "
+            f"runs of the same `--prompt-variant`.")
 
 
 def _run_ref(d: dict, p: Path) -> dict:
