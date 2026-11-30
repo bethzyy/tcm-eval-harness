@@ -715,6 +715,10 @@ def _run_ref(d: dict, p: Path) -> dict:
            "run_schema_version": d.get("schema_version") or "legacy"}
     if d.get("items_manifest_hash"):
         ref["items_manifest_hash"] = d["items_manifest_hash"]
+    # Which terms each side was served under, so a reader of verdict.json
+    # alone can see it without opening the run files.
+    if d.get("tos_versions"):
+        ref["tos_versions"] = d["tos_versions"]
     return ref
 
 

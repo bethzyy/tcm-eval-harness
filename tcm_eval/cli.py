@@ -32,6 +32,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import __version__, datasets, matrix, paths, report, rubric, runner, stats
+from . import tos as tos_mod
 from .providers import get_provider
 from .runner import RunAborted, run
 
@@ -328,6 +329,13 @@ def _main(argv: list[str] | None = None) -> int:
         run_meta = {"bench": a.bench, "tasks": a.tasks or None, "limit": a.limit, "seed": a.seed,
                     "shuffle_options": bool(a.shuffle_options), "slice": a.slice,
                     "prompt_variant": a.prompt_variant}
+        # `compare` refuses to call a report COMPLETE without this (SPEC §8.1);
+        # it records which terms the provider was served under on the run date.
+        tos = tos_mod.load_for(a.provider)
+        run_meta["tos_versions"] = tos if tos is not None else None
+        if tos is None:
+            print("note: no ToS entry for this provider in data/tos/index.json; "
+                  "the verdict will list `tos_versions` as missing", file=sys.stderr)
         try:
             out = run(items, prov, run_id=a.run_id, workers=a.workers, use_cache=not a.no_cache,
                       label=a.label, forcing=a.forcing, open_outside_slice=open_outside,

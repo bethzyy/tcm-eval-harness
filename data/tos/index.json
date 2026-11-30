@@ -23,6 +23,7 @@
     "llama-cpp": {
       "serves": ["biancang (local llama-server, BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf)"],
       "document": "MIT License",
+      "document_updated": "unversioned (master branch at archive date)",
       "url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
       "file": "llama-cpp-2026-11-30.txt",
       "sha256_16": "5D9954BF4E9A93C6",

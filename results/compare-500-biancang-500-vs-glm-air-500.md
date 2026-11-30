@@ -1,6 +1,6 @@
 # Regression gate
 
-**Verdict: FAIL** — Δ -0.204, 91% CI [-0.235, -0.173]; the upper bound is below −0.03. · report **INCOMPLETE** (SPEC §8.1; missing: `margin_rationale`, `contamination`, `selfcheck_noise_floor`, `tos_versions`)
+**Verdict: FAIL** — Δ -0.204, 91% CI [-0.235, -0.173]; the upper bound is below −0.05.
 
 > 本判决基于执业考试题的自动评分；不评估临床正确性、安全性、开放式回答、诊疗替代性；未经临床审核。**考题非劣 ≠ 临床安全。** 被评模型在中国不得替代医师本人提供诊疗服务、不得自动生成处方（《互联网诊疗监管细则（试行）》国卫办医发〔2022〕2 号第 13、21 条）；本门禁不评估此项。题库为公开考题，污染风险高；本工具只证明相对不退步，不证明临床正确。 / This verdict is based on automatic scoring of licensing-examination questions. It does not assess clinical correctness, safety, open-ended answers, or fitness to replace clinical care, and it has not been clinically reviewed. **Non-inferiority on exam questions is not clinical safety.** In China the evaluated model may not replace a physician or generate prescriptions automatically (Internet Diagnosis and Treatment Supervision Rules (Trial), arts. 13 and 21); this gate does not assess that. The item banks are public exam questions with a high contamination risk; this tool shows relative non-regression only, not clinical correctness.
 
@@ -30,15 +30,17 @@ shared items: 498 · only-in-baseline 2 · only-in-candidate 0 · provider error
 
 | **overall** | 498 | **0.583** | **0.379** | **-0.204** | | 🔴 |
 
-- non-inferiority margin δ = 0.03 (no rationale given: `--margin-rationale`); 91% paired interval for Δ is [-0.235, -0.173] (cluster-robust t, CR1 standard error, df = clusters − 1; interval cause `upper_bound_below_margin`)
+- non-inferiority margin δ = 0.05 (rationale: delta=0.05 is the smallest margin that sits above the measured glm-air noise floor of 0.037 (selfcheck 200 items, zero+all, cache off, 2026-11-30). The same model run twice differs by up to 0.037, so a 0.03 margin cannot separate a real change from re-run noise. BianCang has no selfcheck of its own yet (local, temperature 0; a floor is expected but not measured), so the glm-air floor is used as the only measured one and is stated as such.); 91% paired interval for Δ is [-0.235, -0.173] (cluster-robust t, CR1 standard error, df = clusters − 1; interval cause `upper_bound_below_margin`)
 - clusters respected: ICC 0.61, design effect 1.10, effective n ≈ 451 (nominal 498, 459 clusters)
 - McNemar on the 282 disagreements (256 ✓→✗, 26 ✗→✓): p = 0.0000
-- proving non-inferiority at δ=0.03 needs roughly 1431 paired items
-- **at this n, a model that is truly equal to the baseline would PASS 40% of the time**; the rest of the time this gate says INCONCLUSIVE, which is a statement about the slice, not the model
+- proving non-inferiority at δ=0.05 needs roughly 515 paired items
+- **at this n, a model that is truly equal to the baseline would PASS 76% of the time**; the rest of the time this gate says INCONCLUSIVE, which is a statement about the slice, not the model
 
 **Tasks that regressed with evidence** (BH-corrected at q=0.1): mtcmb/TCM_Diagnosis (Δ-0.394, n=62); mtcmb/TCM_FRD (Δ-0.447, n=63); mtcmb/TCM_MSDD (Δ-0.534, n=62); mtcmb/TCM_PR (Δ-0.249, n=60)
 
 → **FAIL**
+
+- selfcheck noise floor 0.037 < δ: the margin is above the model's own re-run noise
 
 <details><summary>items that got worse</summary>
 
@@ -95,6 +97,20 @@ shared items: 498 · only-in-baseline 2 · only-in-candidate 0 · provider error
 - *(gold answers and predictions redacted; pass `--show-gold` to include them)*
 
 </details>
+
+## Contamination card · 污染卡（只报告，不门禁）
+
+> 题库为公开考题，污染风险高。以下各项是暴露风险信号，不是污染证据；不合成单一分数，不进入门禁判决。
+> The item banks are public exam questions and the contamination risk is high. The signals below are exposure-risk indicators, not proof of contamination; they are not combined into one score and do not enter the verdict.
+
+| signal | status | reading |
+|---|---|---|
+| option shuffle 选项重排 | not_run | run the same model with `run --shuffle-options` to measure this |
+| source date 发布日 vs 训练截止 | reported | 500 items, 500 undated; `glm-air`: cutoff unknown (500 items unknown) |
+| fingerprint 跨题库指纹 | reported | `mtcmb` 9/7306 by 8-gram ≥70%, 2/3442 by 50-char (3864 too short); `tcm_best4sdt` 4/2100 by 8-gram ≥70%, 0/2008 by 50-char (92 too short); `tcmbench` 3/22 by 8-gram ≥70%, 2/18 by 50-char (4 too short) |
+| TS-Guessing 遮蔽选项补全 | not_run |  |
+
+Reading guide: a flagged signal is a reason to look, not a finding. 解读：信号亮起是「该去看看」，不是结论。
 
 ---
 
