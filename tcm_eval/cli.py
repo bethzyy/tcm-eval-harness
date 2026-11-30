@@ -177,6 +177,12 @@ def _main(argv: list[str] | None = None) -> int:
     s.add_argument("--bench", default="mtcmb", choices=[*datasets.BENCHES, "all"])
     s.add_argument("--limit", type=int, default=200)
     s.add_argument("--workers", type=int, default=4)
+    # The floor is only comparable to a run measured with the same prompt and
+    # the same forcing; a self-check in the default configuration says nothing
+    # about a `zero` + `all` run (2026-11-30: the 500-item BianCang runs were
+    # exactly that, and the CLI could not express it).
+    s.add_argument("--prompt-variant", default="zero", choices=list(datasets.PROMPT_VARIANTS))
+    s.add_argument("--forcing", default="off", choices=["off", "all"])
     s.add_argument("--out", help="where to write selfcheck.json (default results/selfcheck.json); "
                                  "pass it to `compare --selfcheck`")
 
@@ -413,12 +419,16 @@ def _main(argv: list[str] | None = None) -> int:
         # much of a measured delta is just the model breathing — and any δ worth
         # gating on has to be larger than that.
         items = datasets.load(a.bench, None, a.limit, 0, False)
+        items = datasets.apply_prompt_variant(items, a.prompt_variant)
         prov = get_provider(a.provider, a.model)
-        print(f"self-check: {len(items)} items × 2 passes → {prov.tag}", file=sys.stderr)
+        print(f"self-check: {len(items)} items × 2 passes → {prov.tag} "
+              f"· prompt variant `{a.prompt_variant}` · forcing `{a.forcing}`", file=sys.stderr)
         first = run(items, prov, run_id="selfcheck-a", workers=a.workers, use_cache=False,
-                    label="self-check pass A")
+                    label="self-check pass A", forcing=a.forcing,
+                    run_meta={"bench": a.bench, "limit": a.limit, "prompt_variant": a.prompt_variant})
         second = run(items, prov, run_id="selfcheck-b", workers=a.workers, use_cache=False,
-                     label="self-check pass B")
+                     label="self-check pass B", forcing=a.forcing,
+                     run_meta={"bench": a.bench, "limit": a.limit, "prompt_variant": a.prompt_variant})
         res = report.compare_full(first, second, delta=0.0001)
         print(res["markdown"])
         lo, hi = res["ci"]
@@ -428,6 +438,9 @@ def _main(argv: list[str] | None = None) -> int:
         sc_path.write_text(json.dumps({
             "kind": "selfcheck", "harness_version": __version__, "provider": prov.name,
             "model": prov.model, "bench": a.bench, "limit": a.limit,
+            # The floor is a property of model × prompt × forcing; record the
+            # latter two so `compare` can refuse a floor from another config.
+            "prompt_variant": a.prompt_variant, "forcing": a.forcing,
             "n_pairs": res["n_pairs"], "n_clusters": res["n_clusters"], "delta": res["delta"],
             "ci": [lo, hi], "level": res["level"],
             # SPEC §6.2: the noise floor is the larger end of |90% interval|.

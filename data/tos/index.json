@@ -1,0 +1,33 @@
+{
+  "_about": "Terms of service of every provider used in the 2026-11 runs, archived on the date shown so a reader can check what the models were allowed to be used for at the time. Only the clauses that bear on an evaluation paper are excerpted; the full text is in the sibling files, hashed. Re-archive on every new run campaign; a provider changing its terms is a fact about the run, not about the paper.",
+  "archived_on": "2026-11-30",
+  "providers": {
+    "zhipu-bigmodel": {
+      "serves": ["glm-air (glm-4.5-air)", "glm (glm-4.7)"],
+      "document": "大模型开放平台用户服务协议",
+      "document_updated": "2026-11-27",
+      "url": "https://docs.bigmodel.cn/cn/terms/user-agreement",
+      "file": "zhipu-bigmodel-user-agreement-2026-11-30.txt",
+      "sha256_16": "316CCD677B347D21",
+      "relevant": "The agreement forbids using the platform to develop or improve models that compete with Zhipu, and forbids bypassing its safety measures. It does not forbid publishing benchmark scores. Outputs published externally must be checked for accuracy by the user."
+    },
+    "deepseek": {
+      "serves": ["deepseek (deepseek-chat)"],
+      "document": "DeepSeek 用户协议",
+      "document_updated": "2025-09-04",
+      "url": "https://www.deepseek.com/terms",
+      "file": "deepseek-terms-of-use-2026-11-30.txt",
+      "sha256_16": "0116D54098627D0B",
+      "relevant": "Grants a revocable, non-transferable, non-exclusive right to use the service. Forbids reverse engineering and removing AI-generated-content labels. Published outputs must be checked for accuracy and labelled as AI-generated. Nothing forbids publishing benchmark scores."
+    },
+    "llama-cpp": {
+      "serves": ["biancang (local llama-server, BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf)"],
+      "document": "MIT License",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "file": "llama-cpp-2026-11-30.txt",
+      "sha256_16": "5D9954BF4E9A93C6",
+      "relevant": "MIT: permissive, attribution only. The BianCang weights are not covered by this file; their licence is the model card's and must be cited separately before any redistribution of scores that depend on them."
+    }
+  },
+  "note_on_biancang_weights": "The BianCang gguf was already on the machine at D:\\models; its licence file was not located in this campaign. Before publishing, record the model's own licence from its model card. The llama.cpp MIT licence covers the server, not the weights."
+}
