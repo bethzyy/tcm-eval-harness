@@ -431,10 +431,13 @@ def _main(argv: list[str] | None = None) -> int:
         prov = get_provider(a.provider, a.model)
         print(f"self-check: {len(items)} items × 2 passes → {prov.tag} "
               f"· prompt variant `{a.prompt_variant}` · forcing `{a.forcing}`", file=sys.stderr)
-        first = run(items, prov, run_id="selfcheck-a", workers=a.workers, use_cache=False,
+        # run_id carries the provider: two self-checks running at once must not
+        # overwrite each other's passes (2026-11-30: biancang and glm-air both
+        # wrote selfcheck-a.json and the first one's evidence was lost).
+        first = run(items, prov, run_id=f"selfcheck-{prov.name}-a", workers=a.workers, use_cache=False,
                     label="self-check pass A", forcing=a.forcing,
                     run_meta={"bench": a.bench, "limit": a.limit, "prompt_variant": a.prompt_variant})
-        second = run(items, prov, run_id="selfcheck-b", workers=a.workers, use_cache=False,
+        second = run(items, prov, run_id=f"selfcheck-{prov.name}-b", workers=a.workers, use_cache=False,
                      label="self-check pass B", forcing=a.forcing,
                      run_meta={"bench": a.bench, "limit": a.limit, "prompt_variant": a.prompt_variant})
         res = report.compare_full(first, second, delta=0.0001)
