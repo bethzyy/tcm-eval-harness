@@ -49,7 +49,11 @@ def main() -> None:
         if d.get("schema_version") is None:
             continue
         b_id, c_id = d.get("baseline"), d.get("candidate")
-        if not b_id or not c_id or "biancang" not in (b_id + c_id):
+        if not b_id or not c_id:
+            continue
+        # Every 500-item pair, plus any pair involving biancang; the older
+        # 200-item three-model pairs stay out of this table.
+        if "biancang" not in (b_id + c_id) and "500" not in (b_id + c_id):
             continue
         b, c = load_run(results, b_id), load_run(results, c_id)
         bn, bo = overall(b)
