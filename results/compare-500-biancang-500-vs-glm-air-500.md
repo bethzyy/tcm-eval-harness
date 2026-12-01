@@ -30,7 +30,7 @@ shared items: 498 · only-in-baseline 2 · only-in-candidate 0 · provider error
 
 | **overall** | 498 | **0.583** | **0.379** | **-0.204** | | 🔴 |
 
-- non-inferiority margin δ = 0.05 (rationale: delta=0.05 is the smallest margin that sits above the measured glm-air noise floor of 0.037 (selfcheck 200 items, zero+all, cache off, 2026-11-30). The same model run twice differs by up to 0.037, so a 0.03 margin cannot separate a real change from re-run noise. BianCang has no selfcheck of its own yet (local, temperature 0; a floor is expected but not measured), so the glm-air floor is used as the only measured one and is stated as such.); 91% paired interval for Δ is [-0.235, -0.173] (cluster-robust t, CR1 standard error, df = clusters − 1; interval cause `upper_bound_below_margin`)
+- non-inferiority margin δ = 0.05 (rationale: delta=0.05 is the smallest round margin above both measured noise floors: glm-air 0.037 and biancang 0.025 (selfcheck 200 items each, zero+all, cache off, 2026-11-30/12-01). The harness default 0.03 sits inside the glm-air floor, so it cannot separate a real change from re-run noise on the baseline; 0.05 clears both. biancang's floor is task-dependent: its multiple-choice tasks (ED_A/ED_B/SE_B) are bit-identical between passes, its long-generation tasks are not (37 of 195 items changed, McNemar p=1.0).); 91% paired interval for Δ is [-0.235, -0.173] (cluster-robust t, CR1 standard error, df = clusters − 1; interval cause `upper_bound_below_margin`)
 - clusters respected: ICC 0.61, design effect 1.10, effective n ≈ 451 (nominal 498, 459 clusters)
 - McNemar on the 282 disagreements (256 ✓→✗, 26 ✗→✓): p = 0.0000
 - proving non-inferiority at δ=0.05 needs roughly 515 paired items
@@ -40,7 +40,7 @@ shared items: 498 · only-in-baseline 2 · only-in-candidate 0 · provider error
 
 → **FAIL**
 
-- selfcheck noise floor 0.037 < δ: the margin is above the model's own re-run noise
+- selfcheck noise floor 0.025 < δ: the margin is above the model's own re-run noise
 
 <details><summary>items that got worse</summary>
 

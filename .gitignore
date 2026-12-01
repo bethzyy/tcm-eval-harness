@@ -5,6 +5,9 @@ __pycache__/
 results/*.json
 !results/baseline.json
 !results/candidate.json
+# selfcheck.json is 400 bytes and is the exact file `compare --selfcheck`
+# consumes; without it in git the margin has no versioned evidence.
+!results/selfcheck-*.json
 __pycache__/
 *.pyc
 .pytest_cache/

@@ -1,0 +1,20 @@
+{
+ "kind": "selfcheck",
+ "harness_version": "0.5.0.dev0",
+ "provider": "biancang",
+ "model": "biancang",
+ "bench": "mtcmb",
+ "limit": 200,
+ "prompt_variant": "zero",
+ "forcing": "all",
+ "n_pairs": 195,
+ "n_clusters": 191,
+ "delta": -0.007889025820022233,
+ "ci": [
+  -0.024661201817885642,
+  0.008883150177841177
+ ],
+ "level": 0.91,
+ "noise_floor": 0.024661201817885642,
+ "time": "2026-12-01T05:45:48+00:00"
+}
