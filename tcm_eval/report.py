@@ -36,6 +36,7 @@ from pathlib import Path
 from . import __version__
 from . import stats as _stats
 from .datasets import Item
+from .degeneration import is_answer_loop
 from .safety import CAVEAT as SAFETY_CAVEAT
 from .stats import (benjamini_hochberg, bootstrap_asl, cluster_bootstrap_delta, cluster_mean_ci,
                     clustered_mcnemar, icc_and_design_effect, icc_estimate, mcnemar,
@@ -109,6 +110,12 @@ ASYMMETRY_GAP = 0.10
 #: delta is partly a configuration effect.
 TRUNCATION_GAP = 0.05
 
+#: Provider settings that shape every answer. When they differ between the two
+#: runs the Δ is partly the setting, so they are named at the top of the report
+#: rather than left for a reader to dig out of two provider_snapshots. (A
+#: truncation gap is the symptom; this is the cause, when it is recorded.)
+PARITY_FIELDS = ("max_tokens", "temperature", "timeout")
+
 
 class ReportError(ValueError):
     """A result file that cannot be compared (missing keys, not JSON)."""
@@ -166,6 +173,22 @@ def _rows_ok(d: dict) -> list[dict]:
     return [r for r in d["rows"] if not r.get("error")]
 
 
+def _loss_counts(rs: list[dict]) -> dict[str, int]:
+    """Where a task's points went: format failures, truncations, answer loops,
+    zeros. Printed per task, because the three losses have three different
+    remedies (prompt, budget, nothing — a cycle is the model's) and a task
+    mean alone cannot tell them apart. BianCang's 0.120 on TCM_FRD read as
+    "does not know the formula"; 23 of its 63 zeros were cycles."""
+    return {"fmt": sum(1 for r in rs if r.get("format_failure")),
+            "trunc": sum(1 for r in rs if r.get("truncated")),
+            "loop": sum(1 for r in rs if is_answer_loop(r)),
+            "zero": sum(1 for r in rs if (r.get("score") or 0.0) == 0.0)}
+
+
+def _loss_cell(c: dict[str, int]) -> str:
+    return f"fmt {c['fmt']} · trunc {c['trunc']} · loop {c['loop']} · zero {c['zero']}"
+
+
 def _interval(values: list[float], clusters: list[str]) -> tuple[float, float]:
     """A 95% interval that behaves at the edges *and* respects clustering.
 
@@ -204,11 +227,16 @@ def run_markdown(p: Path) -> str:
     values = [r["score"] for r in ok]
     rho, deff, n_eff, icc_note = _icc_line(values, clusters)
 
+    loop_rate = s.get("loop_rate")
+    if loop_rate is None:                      # a run summarised before the flag
+        loop_rate = (sum(1 for r in ok if is_answer_loop(r)) / len(ok)) if ok else 0.0
+
     head = [f"# {d['run_id']}  ·  {d['provider']}:{d['model']}", f"{d.get('label','')}  ",
             f"scored **{s['n']}** · overall **{s['overall']:.3f}** · "
             f"format failures {s.get('format_failure_rate', 0):.1%} · "
             f"critical errors {s.get('critical_error_rate', 0):.1%} · "
             f"truncated {s.get('truncated_rate', 0):.1%} · "
+            f"loops {loop_rate:.1%} · "
             f"provider errors {s.get('errors', 0)} · cache hits {d.get('cache_hits', 0)}"]
     head.append(_critical_line(s))
     head.append(_open_line(d, s))
@@ -228,7 +256,8 @@ def run_markdown(p: Path) -> str:
         head.append(f"prompt variant `{variant}` — a different question shape; the scores below are "
                     f"**not** comparable with a `zero` run on the same bank")
 
-    lines = head + ["", "| task | n | score | 95% CI | |", "|---|---:|---:|:--:|---|"]
+    lines = head + ["", "| task | n | score | 95% CI | fmt fail | trunc | loop | |",
+                    "|---|---:|---:|:--:|---:|---:|---:|---|"]
     by_task_rows: dict[str, list[dict]] = {}
     for r in ok:
         by_task_rows.setdefault(f"{r['bench']}/{r['task']}", []).append(r)
@@ -236,10 +265,20 @@ def run_markdown(p: Path) -> str:
         n = len(rs)
         vals = [r["score"] for r in rs]
         lo, hi = _interval(vals, [r.get("cluster") or r["id"] for r in rs])
+        lc = _loss_counts(rs)
         lines.append(f"| {k} | {n} | {sum(vals) / n:.3f} | {lo:.2f}–{hi:.2f} | "
+                     f"{lc['fmt']} | {lc['trunc']} | {lc['loop']} | "
                      f"{'⚠ underpowered' if n < MIN_N_TASK else ''} |")
     olo, ohi = _interval(values, clusters)
-    lines.append(f"| **overall** | {s['n']} | **{s['overall']:.3f}** | {olo:.2f}–{ohi:.2f} | |")
+    lines.append(f"| **overall** | {s['n']} | **{s['overall']:.3f}** | {olo:.2f}–{ohi:.2f} | "
+                 f"{sum(1 for r in ok if r.get('format_failure'))} | "
+                 f"{sum(1 for r in ok if r.get('truncated'))} | "
+                 f"{sum(1 for r in ok if is_answer_loop(r))} | |")
+    lines += ["", "> Read a task's mean together with its losses. **fmt fail** = no parseable answer "
+              "after the extraction pass (a format problem; the knowledge may be there). "
+              "**trunc** = cut off by `max_tokens` (a budget problem). "
+              "**loop** = the scored response fell into a repetition cycle (the model's problem; "
+              "no larger budget fixes it). A task whose zeros are mostly loops is not a knowledge gap."]
 
     lines += ["",
               f"> Intervals are cluster-robust at 95%: sub-questions that share one case body are "
@@ -380,6 +419,27 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
         warnings.append(f"Truncation rate differs ({bt:.1%} vs {ct:.1%}): responses cut off by "
                         f"`max_tokens` are a configuration effect, and part of any Δ below is that, "
                         f"not knowledge.")
+    # The cause, when it is recorded: a setting that shaped every answer on one
+    # side and not the other. BianCang ran at max_tokens 512 (it does not stop)
+    # against cloud models at 4096; the reader is told so at the top, not left
+    # to infer it from a truncation gap.
+    bp, cp = b.get("provider_snapshot") or {}, c.get("provider_snapshot") or {}
+    parity = [(k, bp.get(k), cp.get(k)) for k in PARITY_FIELDS
+              if bp.get(k) != cp.get(k) and not (bp.get(k) is None and cp.get(k) is None)]
+    if parity:
+        warnings.append("Provider settings differ between the runs — "
+                        + ", ".join(f"`{k}` {x!r} → {y!r}" for k, x, y in parity)
+                        + " (baseline → candidate). Part of any Δ below measures the setting, "
+                          "not the model.")
+    # The extraction pass's text is part of the contract too. Only a real
+    # difference, or a fingerprint present on one side only, is worth a line:
+    # runs from before 2026-12-03 all lack the key and all used the same text.
+    br, cr = b.get("rules_of_engagement") or {}, c.get("rules_of_engagement") or {}
+    bs, cs = br.get("force_suffix_sha256"), cr.get("force_suffix_sha256")
+    if (bs and cs and bs != cs) or (bool(bs) != bool(cs) and (br.get("forcing") == "all" or cr.get("forcing") == "all")):
+        warnings.append(f"Extraction-pass suffix differs between the runs (`force_suffix_sha256` "
+                        f"{bs or 'not recorded'} → {cs or 'not recorded'}): the second pass shapes "
+                        f"format-failure rates, so those are not comparable across these runs.")
 
     # ── candidate error rows: excluded from the means, but not free ──
     n_c = len(c["rows"])
@@ -400,6 +460,7 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
 
     by: dict[str, list[tuple[float, float]]] = {}
     by_cluster: dict[str, list[str]] = {}
+    by_rows: dict[str, tuple[list[dict], list[dict]]] = {}
     pairs_all: list[tuple[float, float]] = []
     clusters_all: list[str] = []
     down = up = 0
@@ -410,6 +471,9 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
         cl = bi[i].get("cluster") or i
         by.setdefault(k, []).append(pair)
         by_cluster.setdefault(k, []).append(cl)
+        rb, rc = by_rows.setdefault(k, ([], []))
+        rb.append(bi[i])
+        rc.append(ci[i])
         pairs_all.append(pair)
         clusters_all.append(cl)
         if pair[0] > pair[1]:
@@ -492,6 +556,27 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
         else:
             mark = ""
         lines.append(f"| {k} | {n} | {mb:.3f} | {mc:.3f} | {d:+.3f} | {pv:.3f} | {mark} |")
+
+    # ── where the points went, per task ──
+    # The score table above says how much; this says what kind of loss it was.
+    # Same items on both sides (the shared set), so the cells are comparable.
+    loss_by_task = {k: {"baseline": _loss_counts(rb), "candidate": _loss_counts(rc)}
+                    for k, (rb, rc) in sorted(by_rows.items())}
+    if any(any(side.values()) for t in loss_by_task.values() for side in t.values()):
+        lines += ["", "**Where the points went** (same items both sides)", "",
+                  "| task | baseline: fmt · trunc · loop · zero | candidate: fmt · trunc · loop · zero |",
+                  "|---|---|---|"]
+        for k, t in loss_by_task.items():
+            lines.append(f"| {k} | {_loss_cell(t['baseline'])} | {_loss_cell(t['candidate'])} |")
+        lines += ["", "> **fmt** = no parseable answer after the extraction pass · "
+                      "**trunc** = cut off by `max_tokens` · **loop** = the scored response fell into a "
+                      "repetition cycle (a loop is usually also truncated — the model would still be "
+                      "cycling; a trunc that is not a loop is a budget effect) · **zero** = rows scoring 0. "
+                      "A task whose zeros are mostly loops is "
+                      "a generation failure, not a knowledge gap, and its Δ is not a Δ about TCM."]
+    else:
+        lines += ["", "No format failures, truncations or repetition loops on either side: "
+                      "every point in the table above is a scored answer."]
 
     # ── the gate itself ──
     # The verdict is settled here, in full — interval, --strict, reason codes —
@@ -681,6 +766,11 @@ def compare_full(base_p: Path, cand_p: Path, delta: float = DEFAULT_DELTA,
             "degenerate": degenerate, "interval_cause": interval_cause,
             "task_regressions": task_regressions, "margin_rationale":
                 margin_rationale.strip() if margin_rationale and margin_rationale.strip() else None,
+            # Per task, on the shared items: format failures / truncations /
+            # answer loops / zeros on each side, and the provider settings that
+            # differed. Numbers behind the "where the points went" table.
+            "loss_by_task": loss_by_task,
+            "provider_parity": [{"field": k, "baseline": x, "candidate": y} for k, x, y in parity],
             "selfcheck_noise_floor": noise_floor, "contamination": contamination,
             "scope_statement": SCOPE_STATEMENT, "report_completeness": completeness,
             "report_fields_missing": missing, "redact_gold": redact_gold,

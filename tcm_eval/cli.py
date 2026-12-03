@@ -326,6 +326,16 @@ def _main(argv: list[str] | None = None) -> int:
               f"({sum(it.kind == 'open' for it in items)} open items skipped)"
               + (f" · prompt variant `{a.prompt_variant}`" if a.prompt_variant != "zero" else ""),
               file=sys.stderr)
+        if prov.kind == "local" and a.workers > 1:
+            # A local server usually serves one slot (`--parallel 1`). Workers
+            # beyond that do not run concurrently; they queue, each one's clock
+            # already running, and the longest items are the ones that time
+            # out. Those become error rows: a non-random exclusion biased
+            # against exactly the items a verbose model needs. (biancang-500:
+            # 2 timeouts, both TCM_PR, the task with the longest answers.)
+            print(f"note: {a.workers} workers against a local server — if it serves fewer "
+                  f"slots, use --workers 1; queued requests time out non-randomly "
+                  f"(long items first) and become error rows", file=sys.stderr)
         run_meta = {"bench": a.bench, "tasks": a.tasks or None, "limit": a.limit, "seed": a.seed,
                     "shuffle_options": bool(a.shuffle_options), "slice": a.slice,
                     "prompt_variant": a.prompt_variant}

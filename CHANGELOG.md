@@ -1,5 +1,72 @@
 # Changelog
 
+## Unreleased — 2026-12-03
+
+### Added
+
+- **Loops are named, not repaired** (`tcm_eval/degeneration.py`, `runner.py`,
+  `report.py`, `cli.py`, 22 tests in `tests/test_degeneration.py`). BianCang-500f
+  scored 0.120 on `TCM_FRD` and that read as "does not know the formula". The
+  stored text says otherwise: of its 32 zeros, 23 are repetition cycles —
+  "鹿角片、鹿角霜、鹿角胶、" until the budget runs out — and every one of its
+  truncations was a cycle. A further 15 `TCM_PR` items cycled only in the
+  extraction pass (`finish_reason` records the first pass, so they were never
+  marked truncated; the score fell back to the first answer). The detector
+  finds the cyclic tail of each pass (`tail_cycle`, largest span, period ≤ 400,
+  ≥ 3 repeats, ≥ 24 chars, punctuation-only tails ignored), split on the
+  extraction marker; 500 rows in 0.07 s. Checked against three stored runs:
+  all 46 flagged rows in biancang-500f end in a repeated herb/dose unit
+  (listed and read), and glm-air-500 and deepseek-500 (1,000 rows) raise no
+  flag at all. **The score is not touched** — a loop is still a 0; the
+  point is that a zero can now be read as "cannot stop" rather than "does not
+  know". Rows carry `degenerate` / `degeneration` (with `pass_index`);
+  `summary` carries `loop_rate` (first-pass cycles), `loop_by_task` and
+  `loop_extraction_pass`; for runs stored before the flag the reports derive
+  the same evidence from `raw`, so old files read the same way as new ones.
+- **Where the points went** (`report.py`). The single-run per-task table gains
+  `fmt fail | trunc | loop` columns and the headline a `loops %`;
+  `compare` prints, right under the score table, `fmt · trunc · loop · zero`
+  per task on both sides over the shared items, or says there were none.
+  `verdict.json` carries the numbers as `loss_by_task`. It paid for itself on
+  the first real report: the table showed 48 of 62 `TCM_MSDD` items as
+  **format failures** for BianCang — not loops — and that led to the raw text:
+  the model states the syndrome in prose, the extraction pass answers
+  "【答案】: 气虚血瘀证 <eoa>" instead of the two-field JSON, and the parser
+  gets nothing. Read no further than three examples and it looks like 48
+  points lost to format; the count is 9 (first-pass text contains the gold
+  syndrome) and 4 (both fields). So MSDD 0.091 is knowledge, not format — a
+  reading the score alone could not give, in either direction.
+- **Provider-setting parity** (`report.py`). `compare` names a `max_tokens` /
+  `temperature` / `timeout` difference at the top of the report, next to the
+  truncation-gap warning it explains (BianCang ran at 512 against cloud models
+  at 4096; `glm-air-500 → biancang-500f` now says so in one line), and
+  stores `provider_parity` in `verdict.json`.
+- **The extraction suffix is fingerprinted** (`runner.py`, `report.py`).
+  `rules_of_engagement.force_suffix_sha256` (when `forcing: all`); `compare`
+  warns when the two runs' suffixes differ, or when only one side records one.
+  The suffix itself is **unchanged** tonight — it has been the same text since
+  v0.2 (`625f800`), which is why two runs that both lack the key stay quiet.
+  Making it spell out the required answer shape (the MSDD finding above) is a
+  contract change: it alters what is sent, needs the second passes re-run, and
+  gets its own decision. When it happens, old and new runs cannot be mixed
+  without the report saying so.
+- **`--workers` against a local server** (`cli.py`). A note when the provider
+  is `kind: local` and workers > 1: llama-server's default is one slot, queued
+  requests time out non-randomly (long items first) and become error rows
+  (biancang-500: 2 timeouts, both `TCM_PR`, its longest-answer task).
+
+### Provenance
+
+- `data/models/index.json`: the BianCang chain (QLU-NLP safetensors →
+  mradermacher Q4_K_M GGUF → local file; local sha256 equals the HF LFS oid)
+  and the control arm's Qwen2.5-7B-Instruct base. Neither BianCang repo
+  declares a license: evaluation only, no redistribution. The Qwen2.5 weights
+  are Apache-2.0 (`data/tos/qwen2.5-7b-instruct-LICENSE-2024-09-20.txt`).
+- `providers.yaml`: `qwen-base` — same server, same settings as `biancang`,
+  so the only difference between the two arms is the weights.
+- README / ATTRIBUTION / ToS index reworded to say what the bank is: public,
+  published benchmarks, cited to their authors.
+
 ## Unreleased — 2026-11-29
 
 ### Added

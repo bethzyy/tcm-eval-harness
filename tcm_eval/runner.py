@@ -36,6 +36,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed, wait
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,6 +45,8 @@ import httpx
 
 from . import __version__, paths, scoring
 from .datasets import Item
+from .degeneration import detect as detect_loop
+from .degeneration import is_answer_loop, row_loop
 from .providers import Completion, Provider, ProviderError
 from .scoring import extract, score
 
@@ -216,7 +219,8 @@ def _error_row(it: Item, e: BaseException, kind: str) -> dict:
             "forced": False, "format_failure": False, "critical": False,
             "score_before_forcing": None, "finish_reason": "", "served_model": "",
             "served_model_reported": False, "truncated": False, "latency_s": 0.0,
-            "fingerprint": it.fingerprint, "raw": "", "error": True, "error_kind": kind}
+            "fingerprint": it.fingerprint, "raw": "", "error": True, "error_kind": kind,
+            "degenerate": False, "degeneration": None}
 
 
 def run(items: list[Item], provider: Provider, *, run_id: str | None = None, workers: int = 4,
@@ -291,6 +295,11 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
                     r["fatal"] = True
                     out_rows.append(r)
                     continue
+                # A cycle is named, not repaired: the score stands, and the
+                # per-task breakdown in `compare` can then say a task's zeros
+                # are loops rather than ignorance. Checked over the whole stored
+                # text, first pass and extraction pass separately.
+                loop = detect_loop(raw_it)
                 out_rows.append({
                     "id": it.id, "bench": it.bench, "task": it.task, "kind": it.kind,
                     "cluster": it.cluster, "score": s, "pred": pred, "gold": it.answer,
@@ -303,6 +312,7 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
                     "finish_reason": comp.finish_reason, "served_model": comp.model,
                     "served_model_reported": comp.served_model_reported,
                     "truncated": comp.finish_reason in TRUNCATED_REASONS,
+                    "degenerate": loop is not None, "degeneration": loop,
                     "latency_s": round(dt, 2), "fingerprint": it.fingerprint, "raw": raw_it,
                     "usage": comp.usage})
             return out_rows
@@ -389,7 +399,13 @@ def run(items: list[Item], provider: Provider, *, run_id: str | None = None, wor
                "forcing": forcing,
                "system_prompt_sha256": (hashlib.sha256(system.encode("utf-8")).hexdigest()
                                         if system else None),
-               "max_tokens": getattr(provider, "max_tokens", None)},
+                # The second pass is part of the measurement contract: a suffix
+                # that spells out the required answer shape extracts more from
+                # some models than one that says "【答案】: X". Two runs that
+                # both say `forcing: all` are comparable only if this matches.
+                "force_suffix_sha256": (hashlib.sha256(FORCE_SUFFIX.encode("utf-8")).hexdigest()[:16]
+                                        if forcing == "all" else None),
+                "max_tokens": getattr(provider, "max_tokens", None)},
            "served_models": served,
            "served_model_reported": any(r.get("served_model_reported") for r in rows),
            "temperature": provider.temperature,
@@ -553,6 +569,14 @@ def summarize(rows: list[dict], open_skipped: int = 0, open_by_task: dict | None
             # knowledge effect. Shrinking max_tokens used to show up as the model
             # "getting dumber"; now it shows up here.
             "truncated_rate": round(sum(1 for r in ok if r.get("truncated")) / len(ok), 4) if ok else 0.0,
+            # A cycle is a generation failure no budget fixes; a truncation
+            # that is not a cycle is a budget effect. Counted apart, by task,
+            # because a task whose zeros are mostly cycles is not "the model
+            # does not know the formula" — it is "the model cannot stop".
+            "loop_rate": _rate(ok, is_answer_loop),
+            "loop_by_task": dict(sorted(Counter(
+                f"{r['bench']}/{r['task']}" for r in ok if is_answer_loop(r)).items())),
+            "loop_extraction_pass": sum(1 for r in ok if row_loop(r) and not is_answer_loop(r)),
             "near_miss_rate": round(sum(1 for r in fills if r.get("near_miss")) / len(fills), 4) if fills else 0.0,
             "forced": sum(1 for r in ok if r.get("forced")),
             "overall_before_forcing": round(sum(before) / len(before), 4) if before else None,
