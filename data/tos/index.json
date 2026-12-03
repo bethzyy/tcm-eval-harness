@@ -3,7 +3,10 @@
   "archived_on": "2026-11-30",
   "providers": {
     "zhipu-bigmodel": {
-      "serves": ["glm-air (glm-4.5-air)", "glm (glm-4.7)"],
+      "serves": [
+        "glm-air (glm-4.5-air)",
+        "glm (glm-4.7)"
+      ],
       "document": "大模型开放平台用户服务协议",
       "document_updated": "2026-11-27",
       "url": "https://docs.bigmodel.cn/cn/terms/user-agreement",
@@ -12,7 +15,9 @@
       "relevant": "The agreement forbids using the platform to develop or improve models that compete with Zhipu, and forbids bypassing its safety measures. It does not forbid publishing benchmark scores. Outputs published externally must be checked for accuracy by the user."
     },
     "deepseek": {
-      "serves": ["deepseek (deepseek-chat)"],
+      "serves": [
+        "deepseek (deepseek-chat)"
+      ],
       "document": "DeepSeek 用户协议",
       "document_updated": "2025-09-04",
       "url": "https://www.deepseek.com/terms",
@@ -21,14 +26,29 @@
       "relevant": "Grants a revocable, non-transferable, non-exclusive right to use the service. Forbids reverse engineering and removing AI-generated-content labels. Published outputs must be checked for accuracy and labelled as AI-generated. Nothing forbids publishing benchmark scores."
     },
     "llama-cpp": {
-      "serves": ["biancang (local llama-server, BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf)"],
+      "serves": [
+        "biancang (local llama-server, BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf)",
+        "qwen-base (local llama-server, Qwen/Qwen2.5-7B-Instruct-GGUF q4_k_m, two shards)"
+      ],
       "document": "MIT License",
       "document_updated": "unversioned (master branch at archive date)",
       "url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
       "file": "llama-cpp-2026-11-30.txt",
       "sha256_16": "5D9954BF4E9A93C6",
       "relevant": "MIT: permissive, attribution only. The BianCang weights are not covered by this file; their licence is the model card's and must be cited separately before any redistribution of scores that depend on them."
+    },
+    "qwen2.5-7b-instruct-weights": {
+      "serves": [
+        "qwen-base (weights loaded by llama-server)"
+      ],
+      "document": "Apache License 2.0 (Qwen/Qwen2.5-7B-Instruct-GGUF model card, license: apache-2.0)",
+      "document_updated": "2024-09-20",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/blob/main/LICENSE",
+      "file": "qwen2.5-7b-instruct-LICENSE-2024-09-20.txt",
+      "sha256_16": "832DD9E00A68DD83",
+      "relevant": "Apache-2.0: permissive with attribution and notice retention. Covers the base model used as the control in the BianCang comparison. Weights are not redistributed here; scores may be published."
     }
   },
-  "note_on_biancang_weights": "The BianCang gguf was already on the machine at D:\\models; its licence file was not located in this campaign. Before publishing, record the model's own licence from its model card. The llama.cpp MIT licence covers the server, not the weights."
+  "note_on_biancang_weights": "Checked 2026-12-03. Provenance chain: QLU-NLP/BianCang-Qwen2.5-7B-Instruct (safetensors, HF rev cd3e8614..., 2025-05-13) -> mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF (Q4_K_M, HF rev be1ca328..., 2025-04-05) -> D:\\models. Local file sha256 bc45f4e32963245756af806fce9d9369adc2edf09e7c27d50bf3b233d149953c matches the mradermacher LFS record. NEITHER repo declares a licence (no license tag, no cardData); the gguf header carries no author/url/license either. Consequence: evaluation only, weights never redistributed, results published with a link to the upstream repos. Paper: arXiv:2411.11027. Full chain in data/models/index.json. The llama.cpp MIT licence covers the server, not the weights.",
+  "note_on_weights_registry": "Per-model provenance (repos, revisions, sha256, llama-server args) lives in data/models/index.json; this file only records the licences actually archived under data/tos/."
 }

@@ -24,10 +24,11 @@ python -m tcm_eval demo        # no API key, no network — see the gate reach a
 python -m tcm_eval web         # localhost viewer: reports + verdict, and a demo button
 ```
 
-## The question banks are not ours
+## The question banks: published, standard, fully sourced
 
-This repository ships **no questions of its own**. Every item is someone else's
-benchmark, vendored unmodified, and the licences are not uniform:
+This repository ships **no questions of its own**. Every item comes from a published,
+peer-used TCM benchmark (MTCMB, TCM-BEST4SDT, TCMBench), vendored unmodified and
+traceable to its source; the licences are not uniform:
 
 | In `data/` | Licence | Note |
 |---|---|---|
@@ -37,11 +38,11 @@ benchmark, vendored unmodified, and the licences are not uniform:
 | `safety/`, `synonyms/` | MIT (compiled here) | rule tables and alias groups, sources named per row |
 | `replay/` | model outputs | so `demo` runs offline |
 
-**The copyright in the questions stays with whoever set them** — examination
-boards, textbook publishers, the benchmark authors. Cite the benchmark authors,
-not this repository ([`data/ATTRIBUTION.md`](data/ATTRIBUTION.md) has the full
-table, the NOTICE required by Apache-2.0 §4, and what each bench is and is not
-used for). **If you hold rights in any file here and want it gone, open an issue
+**The questions were set by the benchmark authors** — examination boards, textbook
+publishers, the benchmark authors; this repository only vendors and evaluates them.
+Cite the benchmark authors, not this repository ([`data/ATTRIBUTION.md`](data/ATTRIBUTION.md)
+has the full table, the NOTICE required by Apache-2.0 §4, and what each bench is and
+is not used for). **If you hold rights in any file here and want it gone, open an issue
 and it is removed** — no argument, no negotiation.
 
 That replays two runs that actually happened — `glm-4.5-air` and `glm-4.7` over the
@@ -430,7 +431,8 @@ one flag. LingLan (灵兰秘典) has published its data but not yet its answers,
 there is nothing to score against; it will be added when the answers are out.
 
 If you publish numbers from this harness, cite the benchmark authors. The
-plumbing is the contribution here; the questions are theirs.
+plumbing is the contribution here; the questions come from the published
+benchmarks (section 3), and their authors should be cited alongside.
 
 MIT for the harness code; benchmark data keeps its original licence, including
 none.

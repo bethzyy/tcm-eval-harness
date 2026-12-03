@@ -67,6 +67,18 @@ biancang:
   max_tokens: 512
   timeout: 600
 
+# 底座对照（2026-12-03 起）：扁仓声明的底座 Qwen2.5-7B-Instruct，同一量化 Q4_K_M、
+# 同一 llama-server 参数，只换权重——回答"扁仓的中医微调到底加了多少"：
+# 底座≈扁仓 → 微调在考证上没加东西；底座<扁仓 → 加了但不够追通用大模型。
+# 来源 Qwen/Qwen2.5-7B-Instruct-GGUF（apache-2.0），两片 sha256 记在
+# results/logs/download-qwen-base.log。与 biancang 段逐字段相同，只改 model（= 服务端 --alias）。
+qwen-base:
+  kind: local
+  base_url: http://127.0.0.1:8080/v1
+  model: qwen-base
+  max_tokens: 512
+  timeout: 600
+
 # DeepSeek：商用 API，OpenAI 兼容接口，价格约为 GLM 的 1/3。
 # 2026-11-29 加入对比测试。
 deepseek:

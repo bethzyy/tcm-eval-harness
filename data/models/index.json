@@ -1,0 +1,85 @@
+{
+  "_doc": "Weights provenance for every locally served model in this harness. One entry per gguf actually loaded by llama-server. sha256 is of the local file; verified_against names the upstream record it was matched to. Keep in sync with providers.yaml (kind: local entries). No secrets here.",
+  "recorded": "2026-12-03",
+  "models": {
+    "biancang": {
+      "served_as": "biancang",
+      "local_file": "D:/models/BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf",
+      "size_bytes": 4683073856,
+      "sha256": "bc45f4e32963245756af806fce9d9369adc2edf09e7c27d50bf3b233d149953c",
+      "verified_against": "https://huggingface.co/mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF (lfs oid, 2026-12-03 via hf-mirror API)",
+      "quantization": "Q4_K_M",
+      "chain": [
+        {
+          "stage": "upstream weights (safetensors, bf16, 7,615,616,512 params)",
+          "repo": "QLU-NLP/BianCang-Qwen2.5-7B-Instruct",
+          "url": "https://huggingface.co/QLU-NLP/BianCang-Qwen2.5-7B-Instruct",
+          "revision": "cd3e86142ed04a6d2d40b262e8bf36c3c3b267bc",
+          "last_modified": "2025-05-13",
+          "license": "NOT DECLARED (no license tag, no cardData on the model card)",
+          "paper": "arXiv:2411.11027",
+          "code": "https://github.com/QLU-NLP/BianCang",
+          "authors": "QLU-NLP (齐鲁理工学院), with 山东中医药大学 / 超算 logos on the card",
+          "declared_base": "Qwen2.5-7B-Instruct; two-stage training: domain continued pretraining (BianCang-Qwen2.5-7B) then SFT",
+          "gguf_header_general": {
+            "name": "BianCang Qwen2.5 7B Instruct",
+            "basename": "BianCang-Qwen2.5",
+            "finetune": "Instruct",
+            "size_label": "7B",
+            "architecture": "qwen2",
+            "note": "no general.author / general.url / general.license embedded"
+          }
+        },
+        {
+          "stage": "third-party quantization",
+          "repo": "mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF",
+          "url": "https://huggingface.co/mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF",
+          "revision": "be1ca328d0da08c795ceec6791a3db9189e2defd",
+          "last_modified": "2025-04-05",
+          "license": "NOT DECLARED (inherits none from upstream)",
+          "file": "BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf",
+          "lfs_sha256": "bc45f4e32963245756af806fce9d9369adc2edf09e7c27d50bf3b233d149953c"
+        }
+      ],
+      "usage_in_this_repo": "evaluation only; weights are not redistributed. Upstream declares no license, so results are reported, weights are linked, nothing is hosted.",
+      "used_in_runs": ["biancang-500", "biancang-500f", "selfcheck-biancang-200 (a/b passes)"]
+    },
+    "qwen-base": {
+      "served_as": "qwen-base",
+      "local_files": [
+        "D:/models/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+        "D:/models/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf"
+      ],
+      "size_bytes": [3993201344, 689872288],
+      "sha256": [
+        "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+        "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+      ],
+      "verified_against": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF (lfs oid, 2026-12-03 via hf-mirror API); local check in results/logs/download-qwen-base.log",
+      "quantization": "Q4_K_M (same scheme as biancang; total size differs by 224 bytes of metadata)",
+      "chain": [
+        {
+          "stage": "upstream + official quantization",
+          "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
+          "last_modified": "2024-09-20",
+          "license": "apache-2.0",
+          "license_document": "D:/models/qwen2.5-7b-instruct-LICENSE.txt (sha1 git blob 6634c8cc3133b3848ec74b9f275acaaa1ea618ab)",
+          "base_model": "Qwen/Qwen2.5-7B-Instruct",
+          "params": 7615616512
+        }
+      ],
+      "role": "base-model control for biancang: identical quantization, identical llama-server args (-c 4096 -ngl 99 --parallel 1), identical provider settings (max_tokens 512, timeout 600, no system prompt). Only the weights differ.",
+      "used_in_runs": []
+    }
+  },
+  "llama_server_args": {
+    "biancang": "-m D:\\models\\BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf --port 8080 --host 127.0.0.1 -c 4096 -ngl 99 --parallel 1 --alias biancang",
+    "qwen-base": "-m D:\\models\\qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf --port 8080 --host 127.0.0.1 -c 4096 -ngl 99 --parallel 1 --alias qwen-base",
+    "hardware_note": "This machine has no discrete GPU (Intel Iris Xe, 2 GB). `-ngl 99` is a no-op; both models run on CPU at ~1.3 tok/s generation, ~5-6 tok/s prompt. Identical for both arms of the control. Observed 2026-12-03 on qwen-base (two probes); BianCang per-item latencies in biancang-500f.json are consistent with the same speed."
+  },
+  "run_schedule": {
+    "qwen-base-500f": "launched 2026-12-03 20:44 Asia/Shanghai; command identical to biancang-500f except --provider/--run-id: run --bench mtcmb --limit 500 --provider qwen-base --run-id qwen-base-500f --prompt-variant zero --forcing all (defaults seed 0, workers 4). Expected 8-15 h on CPU."
+  }
+}

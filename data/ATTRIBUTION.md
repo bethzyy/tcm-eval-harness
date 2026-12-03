@@ -4,12 +4,11 @@ First checked 2026-09-19 by fetching each repository's LICENSE file directly;
 updated 2026-09-25 (v0.4) when all twelve MTCMB subsets and TCM-BEST4SDT were
 vendored.
 
-This harness adds no questions of its own. Every item comes from someone else's
-benchmark, and the licence situation is not uniform — so it is written down
-here rather than glossed as "keeps its original licence". **The copyright in
-the questions themselves stays with whoever set them** (examination boards,
-textbook publishers, the benchmark authors); the licences below are the
-benchmark authors' grants for their compilations.
+This harness adds no questions of its own. Every item comes from a published,
+peer-used benchmark, and the licence situation is not uniform — so it is written down
+here rather than glossed as "keeps its original licence". **The questions were set by
+the benchmark authors** (examination boards, textbook publishers, the benchmark
+authors); the licences below are the benchmark authors' grants for their compilations.
 
 | Vendored here | Source | Licence | Status |
 |---|---|---|---|
@@ -94,7 +93,8 @@ and it is stated once here rather than negotiated case by case.
 ## If you publish numbers from this harness
 
 Cite the benchmark authors, not this repository. The plumbing is the
-contribution here; the questions are theirs.
+contribution here; the questions come from the published benchmarks, and their
+authors are listed below.
 
 - **MTCMB** — Kong S., Wei Y., Yang X., Wang Z., Tang H., Qin J., et al.
   *MTCMB: A Multi-Task Benchmark for Evaluating LLMs on Knowledge, Reasoning
