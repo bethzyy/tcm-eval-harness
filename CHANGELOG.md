@@ -9,9 +9,9 @@
   scored 0.120 on `TCM_FRD` and that read as "does not know the formula". The
   stored text says otherwise: of its 32 zeros, 23 are repetition cycles —
   "鹿角片、鹿角霜、鹿角胶、" until the budget runs out — and every one of its
-  truncations was a cycle. A further 15 `TCM_PR` items cycled only in the
-  extraction pass (`finish_reason` records the first pass, so they were never
-  marked truncated; the score fell back to the first answer). The detector
+  truncations was a cycle. A further 17 `TCM_PR` items cycled only in the
+  extraction pass (15 of them never marked truncated: `finish_reason` records
+  the first pass; the score fell back to the first answer). The detector
   finds the cyclic tail of each pass (`tail_cycle`, largest span, period ≤ 400,
   ≥ 3 repeats, ≥ 24 chars, punctuation-only tails ignored), split on the
   extraction marker; 500 rows in 0.07 s. Checked against three stored runs:
@@ -36,6 +36,15 @@
   points lost to format; the count is 9 (first-pass text contains the gold
   syndrome) and 4 (both fields). So MSDD 0.091 is knowledge, not format — a
   reading the score alone could not give, in either direction.
+  The control run settled what kind of fact it is: `qwen-base-500f` —
+  BianCang's own base weights on the same server, same settings, same 500
+  items — has 1 format failure, 1 truncation and 1 loop in total (BianCang:
+  71 / 31 / 29). The loops, the JSON collapse and the 16 formula-name answers
+  on `TCM_PR` are introduced by the fine-tuning, not inherited from Qwen2.5.
+  `results/compare-500-qwen-base-500f-vs-biancang-500f.md`: Δ −0.052,
+  91% CI [−0.081, −0.022], INCONCLUSIVE at δ = 0.05 (McNemar p < 1e-4 on 282
+  disagreements); exam tasks up (+0.106 / +0.139), every structured clinical
+  task down; the reverse direction (base non-inferior to BianCang) PASSes.
 - **Provider-setting parity** (`report.py`). `compare` names a `max_tokens` /
   `temperature` / `timeout` difference at the top of the report, next to the
   truncation-gap warning it explains (BianCang ran at 512 against cloud models
