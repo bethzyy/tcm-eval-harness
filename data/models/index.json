@@ -48,8 +48,8 @@
       "served_as": "biancang-q8",
       "local_file": "D:/models/BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf",
       "size_bytes": 8098525504,
-      "sha256": null,
-      "sha256_note": "UNVERIFIED at the time of this entry (2026-12-05, download in progress). The run chain refuses to start unless the local file's sha256 equals lfs_sha256 below; fill this field from results/logs/download-biancang-q8.log once it does.",
+      "sha256": "b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae",
+      "sha256_note": "Verified 2026-12-05 23:36: the assembled file was hashed locally with two independent hashers (Python hashlib via tools/q8_verify_weights.py, and Windows Get-FileHash) and the upstream record was re-read at that minute (HF API tree/main, revision be1ca328..., last modified 2025-04-05); size 8098525504 and the LFS oid are both equal. Record: results/logs/q8-verify-weights.json; download log: results/logs/download-biancang-q8.log.",
       "verified_against": "https://huggingface.co/mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF (LFS oid, read 2026-12-05 22:40 via HF API tree/main)",
       "quantization": "Q8_0",
       "chain": [
