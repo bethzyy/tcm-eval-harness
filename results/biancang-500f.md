@@ -1,6 +1,6 @@
 # biancang-500f  ·  biancang:biancang
   
-scored **500** · overall **0.452** · format failures 14.2% · critical errors 2.6% · truncated 6.2% · loops 5.8% · provider errors 0 · cache hits 498
+scored **500** · overall **0.452** · format failures 14.2% · critical errors 2.6% · truncated 6.2% · loops 5.8% · provider errors 0 · cache hits 500
 critical: polarity 1.8% · contraindication 0.8% · items with safety warnings 1 · verdicts changed by synonym normalisation 38 (of which rest on a C-grade group: 36)
 open items skipped: 0 (kind=open: not sent to the model, not scored, not in any mean); 350 more open items in the selected tasks were outside this slice
 served model(s): `D:\models\BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf`, `biancang` · scorer `0e4844f137f667e3` · forcing `all`

@@ -1,6 +1,6 @@
 # qwen-base-500f  ·  qwen-base:qwen-base
   
-scored **500** · overall **0.503** · format failures 0.2% · critical errors 1.0% · truncated 0.2% · loops 0.2% · provider errors 0 · cache hits 0
+scored **500** · overall **0.503** · format failures 0.2% · critical errors 1.0% · truncated 0.2% · loops 0.2% · provider errors 0 · cache hits 500
 critical: polarity 0.8% · contraindication 0.2% · items with safety warnings 1 · verdicts changed by synonym normalisation 46 (of which rest on a C-grade group: 45)
 open items skipped: 0 (kind=open: not sent to the model, not scored, not in any mean); 350 more open items in the selected tasks were outside this slice
 served model(s): `qwen-base` · scorer `0e4844f137f667e3` · forcing `all`

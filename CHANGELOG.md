@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 2026-12-03
+## Unreleased — 2026-12-05
 
 ### Added
 
@@ -75,6 +75,36 @@
   so the only difference between the two arms is the weights.
 - README / ATTRIBUTION / ToS index reworded to say what the bank is: public,
   published benchmarks, cited to their authors.
+
+### Results — the control comparison, reports COMPLETE
+
+- `results/selfcheck-qwen-base-200.json`: the control arm's own noise floor is
+  **0.028** (Δ A→B +0.010, 91% CI [−0.009, +0.028], 29 of 200 items changed,
+  McNemar p = 0.71, no provider errors). Floors now: glm-air 0.037, biancang
+  0.025, qwen-base 0.028; every 500-item verdict uses δ = 0.05, above all
+  three. Pass B was re-run alone after a harness restart killed the job
+  between the passes; the item selection is the `selfcheck` command's own.
+- Both control verdicts are re-issued as COMPLETE reports
+  (`results/compare-500-{qwen-base-500f-vs-biancang-500f,
+  biancang-500f-vs-qwen-base-500f}.md`, with the `verdict.json` next to each,
+  local as ever): forward
+  **INCONCLUSIVE** (Δ −0.052, 91% CI [−0.081, −0.022], straddles −0.05),
+  reverse **PASS**. Each carries the candidate's floor, a margin rationale
+  and a contamination card (`results/qwen-base-500f.contamination.*` is new).
+  The verdicts did not move when the report became complete.
+- Run documents re-issued from cache, outputs byte-identical. `qwen-base-500f`
+  started before the ToS index had an entry for `qwen-base`, so its document
+  said `tos_versions: null`; both it and `biancang-500f` predate the suffix
+  fingerprint. Re-running `run` with the same arguments hit the cache for
+  every request (`cache hits 500`, no server contacted for biancang), and the
+  rows' `score`, `raw` and `pred` were compared item by item with the original
+  files before the old copies were set aside (`*.before-reissue.json`, local).
+  Both documents now record `force_suffix_sha256 59d1af028c0815dd` — the
+  forcing contract is the same on both sides, which the forward report
+  previously could only flag as "not recorded". **`started` / `finished` in
+  the re-issued documents are the re-issue time, not the generation time**
+  (qwen-base: 2026-12-03 12:44Z → 2026-12-04 05:36Z; biancang: 2026-11-29
+  18:30Z → 21:20Z, as its original document recorded).
 
 ## Unreleased — 2026-11-29
 

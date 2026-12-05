@@ -1,0 +1,21 @@
+{
+ "kind": "selfcheck",
+ "harness_version": "0.5.0.dev0",
+ "provider": "qwen-base",
+ "model": "qwen-base",
+ "bench": "mtcmb",
+ "limit": 200,
+ "prompt_variant": "zero",
+ "forcing": "all",
+ "n_pairs": 200,
+ "n_clusters": 196,
+ "delta": 0.00968830945059014,
+ "ci": [
+  -0.008518423692100843,
+  0.027895042593281124
+ ],
+ "level": 0.91,
+ "noise_floor": 0.027895042593281124,
+ "time": "2026-12-05T08:07:42+00:00",
+ "note": "pass A from `selfcheck` (2026-12-04 13:39-20:14 UTC+8); pass B re-run alone with `run` after a harness restart killed the job: same item selection (load mtcmb, limit 200, seed 0), no cache, workers 1."
+}
