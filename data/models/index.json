@@ -44,6 +44,43 @@
       "usage_in_this_repo": "evaluation only; weights are not redistributed. Upstream declares no license, so results are reported, weights are linked, nothing is hosted.",
       "used_in_runs": ["biancang-500", "biancang-500f", "selfcheck-biancang-200 (a/b passes)"]
     },
+    "biancang-q8": {
+      "served_as": "biancang-q8",
+      "local_file": "D:/models/BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf",
+      "size_bytes": 8098525504,
+      "sha256": null,
+      "sha256_note": "UNVERIFIED at the time of this entry (2026-12-05, download in progress). The run chain refuses to start unless the local file's sha256 equals lfs_sha256 below; fill this field from results/logs/download-biancang-q8.log once it does.",
+      "verified_against": "https://huggingface.co/mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF (LFS oid, read 2026-12-05 22:40 via HF API tree/main)",
+      "quantization": "Q8_0",
+      "chain": [
+        {
+          "stage": "upstream weights (safetensors, bf16, 7,615,616,512 params) — identical to biancang",
+          "repo": "QLU-NLP/BianCang-Qwen2.5-7B-Instruct",
+          "url": "https://huggingface.co/QLU-NLP/BianCang-Qwen2.5-7B-Instruct",
+          "revision": "cd3e86142ed04a6d2d40b262e8bf36c3c3b267bc",
+          "last_modified": "2025-05-13",
+          "license": "NOT DECLARED (no license tag, no cardData on the model card)",
+          "paper": "arXiv:2411.11027",
+          "rechecked": "2026-12-05 22:30 via HF API: same revision, same lastModified — upstream has not changed"
+        },
+        {
+          "stage": "third-party quantization — same quantiser and same repo revision as biancang, different file",
+          "repo": "mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF",
+          "url": "https://huggingface.co/mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF",
+          "revision": "be1ca328d0da08c795ceec6791a3db9189e2defd",
+          "last_modified": "2025-04-05",
+          "license": "NOT DECLARED (inherits none from upstream)",
+          "file": "BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf",
+          "lfs_sha256": "b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae",
+          "lfs_size": 8098525504
+        }
+      ],
+      "usage_in_this_repo": "evaluation only; weights are not redistributed. Upstream declares no license, so results are reported, weights are linked, nothing is hosted.",
+      "role": "quantisation caveat run for biancang: the only intended difference from biancang (Q4_K_M) is the quantisation of the same weights. The base model stays at its Q4_K_M reading and is not re-run — a known asymmetry, stated in the plan.",
+      "plan": "docs/q8-caveat-run-plan-2026-12-05.md (committed before the run)",
+      "download_log": "results/logs/download-biancang-q8.log",
+      "used_in_runs": []
+    },
     "qwen-base": {
       "served_as": "qwen-base",
       "local_files": [
@@ -77,6 +114,7 @@
   "llama_server_args": {
     "biancang": "-m D:\\models\\BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf --port 8080 --host 127.0.0.1 -c 4096 -ngl 99 --parallel 1 --alias biancang",
     "qwen-base": "-m D:\\models\\qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf --port 8080 --host 127.0.0.1 -c 4096 -ngl 99 --parallel 1 --alias qwen-base",
+    "biancang-q8": "-m D:\\models\\BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf --port 8080 --host 127.0.0.1 -c 4096 -ngl 99 --parallel 1 --alias biancang-q8",
     "hardware_note": "This machine has no discrete GPU (Intel Iris Xe, 2 GB). `-ngl 99` is a no-op; both models run on CPU at ~1.3 tok/s generation, ~5-6 tok/s prompt. Identical for both arms of the control. Observed 2026-12-03 on qwen-base (two probes); BianCang per-item latencies in biancang-500f.json are consistent with the same speed."
   },
   "run_schedule": {
