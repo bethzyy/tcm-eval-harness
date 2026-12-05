@@ -106,6 +106,17 @@
   (qwen-base: 2026-12-03 12:44Z → 2026-12-04 05:36Z; biancang: 2026-11-29
   18:30Z → 21:20Z, as its original document recorded).
 
+### Fixed
+
+- `run --slice` together with `--shuffle-options` refused every id
+  (`--slice: 138 ids not in bench mtcmb`). A shuffled item is `<id>#shuf`;
+  the slice lookup was made in the already-shuffled bank. The lookup is now
+  made before the shuffle and the shuffle applied to the selection, so a
+  slice names bank ids under either flag. Found by the option-shuffle probe
+  on the control's 138 exam items (`data/slices/mtcmb-ed-138.json`: the
+  `TCM_ED_A` / `TCM_ED_B` items of the 500-item slice, both arms identical);
+  regression test in `tests/test_v04_review.py`. 490 tests pass.
+
 ## Unreleased — 2026-11-29
 
 ### Added

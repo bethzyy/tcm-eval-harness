@@ -241,6 +241,27 @@ def test_run_slice_runs_exactly_those_ids(monkeypatch, tmp_path):
     assert sorted(r["id"] for r in doc["rows"]) == sorted(scored)
 
 
+def test_run_slice_with_shuffled_options_selects_then_shuffles(monkeypatch, tmp_path):
+    # 2026-12-05: `--slice` looked its ids up in the already-shuffled bank,
+    # where an item is `<id>#shuf`, and refused every id.
+    mcq = [it for it in datasets.load("mtcmb")
+           if it.kind == "mcq" and isinstance(it.options, dict) and it.answer in it.options][:4]
+    ids = [it.id for it in mcq]
+    f = tmp_path / "s.json"
+    f.write_text(json.dumps({"ids": ids}), encoding="utf-8")
+    shuffled = [datasets.perturb_shuffle(it, 1) for it in mcq]
+    assert [s.id for s in shuffled] == [i + "#shuf" for i in ids]
+    # the replay is keyed by the shuffled prompt: an unshuffled request would miss
+    prov = Provider(name="t", kind="replay", base_url="", model="m", api_key="local",
+                    replay={replay_key(s.prompt): {"raw": "【答案】: A <eoa>"} for s in shuffled})
+    monkeypatch.setattr(cli, "get_provider", lambda *a, **k: prov)
+    assert cli.main(["run", "--provider", "x", "--bench", "mtcmb", "--slice", str(f), "--no-cache",
+                     "--shuffle-options", "--seed", "1", "--run-id", "slshuf"]) == 0
+    doc = json.loads((runner.RESULTS_DIR / "slshuf.json").read_text(encoding="utf-8"))
+    assert sorted(r["id"] for r in doc["rows"]) == sorted(i + "#shuf" for i in ids)
+    assert not any(r.get("error") for r in doc["rows"])
+
+
 # ── gate boundary (review §2) ────────────────────────────────────────────────
 
 def _res(tmp: Path, name: str, rows: list[dict], **extra) -> Path:

@@ -302,11 +302,17 @@ def _main(argv: list[str] | None = None) -> int:
             a.bench = datasets.register_loader(a.loader)
         if a.slice:
             ids = json.loads(Path(a.slice).read_text(encoding="utf-8"))["ids"]
-            by_id = {it.id: it for it in datasets.load(a.bench, a.tasks, None, a.seed, a.shuffle_options)}
+            # A slice names items by their bank ids. A shuffled item carries
+            # `<id>#shuf`, so the lookup must be made before the shuffle and
+            # the shuffle applied to the selection (2026-12-05: `--slice` with
+            # `--shuffle-options` refused every id).
+            by_id = {it.id: it for it in datasets.load(a.bench, a.tasks, None, a.seed, False)}
             missing = [i for i in ids if i not in by_id]
             if missing:
                 sys.exit(f"--slice: {len(missing)} ids not in bench {a.bench}, e.g. {missing[:3]}")
             items = [by_id[i] for i in ids]
+            if a.shuffle_options:
+                items = [datasets.perturb_shuffle(it, a.seed) for it in items]
         else:
             items = datasets.load(a.bench, a.tasks, a.limit, a.seed, a.shuffle_options)
         if a.limit and not a.slice:
