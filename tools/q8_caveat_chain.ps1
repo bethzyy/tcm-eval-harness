@@ -8,7 +8,9 @@
 #   2. refuse to start unless the model file's size and sha256 equal the upstream LFS record
 #   3. one llama-server with the control's args, alias biancang-q8; one smoke request
 #      sent directly over HTTP (it never touches the harness cache)
-#   4. run 500 items, the control's exact settings   -> results/biancang-q8-500f.json
+#   4. run 500 items, the control's settings except the request timeout (600 -> 1800 s,
+#      plan revision 2: at Q8 speed a full-length answer needs about 670 s)
+#                                                    -> results/biancang-q8-500f.json
 #   5. integrity checks (tools/q8_integrity_check.py); stop before any comparison if one fails
 #   6. selfcheck 200 x 2, cache off                  -> results/selfcheck-biancang-q8-200.json
 #   7. compare R1 (base Q4 -> BianCang Q8) and R2 (BianCang Q4 -> BianCang Q8), each with

@@ -27,12 +27,34 @@
 | 换的 | 不换的 |
 |---|---|
 | 扁仓权重文件：`BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf` → `…Q8_0.gguf`（同一上游、同一量化者 mradermacher、同一仓库版本 `be1ca328…`） | 500 题（`--bench mtcmb --limit 500 --seed 0`，题单指纹 `64de6743fb8a9a511a416eb975bbc747fa956ce085650c078b677b38ee20a9a2`） |
-| | 题面 `prompt-variant zero`、`forcing all`、`workers 1`、温度 0、`max_tokens 512`、超时 600 秒、不加系统提示 |
+| **请求超时 600 秒 → 1800 秒**（v2 修订，2026-12-05 23:50，见 §2.1；第一次尝试仍用 600，已停止并作废） | 题面 `prompt-variant zero`、`forcing all`、`workers 1`、温度 0、`max_tokens 512`、不加系统提示 |
 | | llama-server 参数：`-c 4096 -ngl 99 --parallel 1`（本机无独显，`-ngl 99` 不起作用，纯 CPU 推理） |
 | | 同一台机器、同一个评分器（`scorer_version` 应为 `0e4844f137f667e3`，2026-12-05 22:40 核对一致） |
 | | δ = 0.05 与门禁默认的区间算法（cluster-robust t，单侧 α = 0.045，即 91% 区间，`iters 20000`、`seed 0`） |
 
 **底座不重跑。** Q8 的底座不在本次范围：底座在 CPU 上跑 500 题要十几到二十小时，且这次要回答的是「扁仓的差距在更高精度下还在不在」，参照物就是已经测过的底座读数。这带来一个已知的不对称，写在 §5。
+
+### 2.1 请求超时：唯一一处与 Q4 对照不同的设置（v2 新增，2026-12-05 23:50）
+
+**依据（全部来自服务器的计时日志，汇总在 `results/logs/q8-attempt1-speed.jsonl`；没有看任何一题的回答）**
+
+| | 生成速度（中位，tok/s） | 答到 512 上限约需 |
+|---|---|---|
+| 扁仓 Q4_K_M（2026-12-05 选项重排那台服务器，274 次请求） | 1.68 | 304 秒 |
+| 底座 Q4_K_M（同一份日志，1756 次请求；最长一次 483.7 秒） | 1.56 | 328 秒 |
+| 扁仓 Q8_0（第一次尝试，12 次请求） | 0.76（0.58–0.81） | 671 秒（最慢 883 秒） |
+
+- harness 对超时的处理：读超时后退避重试，最多 6 次，然后记成一行 `error`（`tcm_eval/providers.py` 的 `complete`）。
+- 两个 Q4 对照都是 `errors = 0`；扁仓 Q4 有 31 题答到 512 上限（`finish_reason = length`），它们都在 600 秒内完成。所以在 Q4 下这条线不构成约束。
+- 在 Q8 下它构成约束：模型最长的那些回答会因为「时钟」变成报错行，而不是像 Q4 那样以截断回答的身份被评分。按 §4 第 1 项，只要有一行报错，这次运行就走不到判定——也就是说 600 秒下根本得不到结论，不存在「两种超时下挑一个好看的判决」这回事。
+
+**改动**：`providers.yaml` 里 `biancang-q8` 的 `timeout` 600 → 1800（约为实测最坏情况的 2 倍）。`tools/q8_integrity_check.py` 与本文件 §4 第 5 项随之要求 `timeout = 1800.0`。
+
+**没变的**：请求体（题面、温度 0、`max_tokens 512`、无系统提示）、题单、评分器、llama-server 参数。超时不发给服务器、不进缓存键，模型看到的东西一个字都不变。1800 秒下，一道长题的结局仍然是「答到 512 上限被截断」，与它在两个 Q4 对照里的处境相同。
+
+**它会怎么出现**：`compare` 会在两份报告的开头打印「Provider settings differ — `timeout` 600.0 → 1800.0」，并写进结论文件的 `provider_parity`。这条警告是预期中的，不删；论文写到对照实验时一并说明。
+
+**第一次尝试的处置**：23:37:53 启动，23:45:54 由操作者停止，服务器共处理 12 次请求，结果文件从未写出。它的 11 个缓存回答移到 `results/logs/q8-attempt1-cache-biancang-q8/` 封存、不重放；日志改名为 `*.attempt1.*`；链日志末尾有操作者注明。第二次尝试用同一个运行名从头跑，`cache_hits` 必须为 0。
 
 ## 3. 判定规则（开跑前写定）
 
@@ -73,7 +95,7 @@
 2. `served_models` 含 `D:\models\BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf` 与别名 `biancang-q8`
 3. `cache_hits = 0`（全新提供方名 = 全新缓存目录，干净的一遍；若因中断续跑则会 > 0，必须在结果小节写明）
 4. `scorer_version = 0e4844f137f667e3`
-5. `provider_snapshot`：temperature 0.0、max_tokens 512、timeout 600.0；`rules_of_engagement`：forcing `all`、system_prompt_sha256 `null`、force_suffix_sha256 `59d1af028c0815dd`
+5. `provider_snapshot`：temperature 0.0、max_tokens 512、timeout **1800.0**（v1 写的是 600.0，v2 改，见 §2.1）；`rules_of_engagement`：forcing `all`、system_prompt_sha256 `null`、force_suffix_sha256 `59d1af028c0815dd`
 6. 模型文件：大小 8098525504 字节，sha256 `b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae`（对上游 LFS 记录）
 
 链式脚本在这六项全过之后才做对比；任何一项不过，只记日志、停链、等人来看。
@@ -85,6 +107,7 @@
 - **每个配置只跑一遍。** R3 只给噪声地板，不给区间修正。
 - **统计功效不变。** 还是 500 题，真正相等的模型也有约 14% 的时候得到 INCONCLUSIVE。
 - **截断 / 循环的疑点不处理。** 扁仓 Q4 有 6.2% 的回答被截断或陷入循环（底座 0.2%），`max_tokens 512` 对两个模型一样；放宽长度是另一个实验。
+- **请求超时与 Q4 对照不同。** Q8 这一侧 1800 秒，两个 Q4 对照 600 秒（§2.1）。它不改变任何一题的题面，在 Q4 下也不构成约束（两边都是 0 报错）；但两份报告都会在开头点名这处差异，读报告时不要把它当成疏漏。
 - **主结果不替换。** 不论结果如何，Q4 的判决是登记在案的主结果；Q8 是稳健性检查，与主结果并列报告。
 
 ## 6. 来源链
@@ -93,8 +116,8 @@
 |---|---|
 | 上游权重 | `QLU-NLP/BianCang-Qwen2.5-7B-Instruct`，版本 `cd3e86142ed04a6d2d40b262e8bf36c3c3b267bc`，最后修改 2025-05-13，**未声明许可** |
 | 量化版 | `mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF`，版本 `be1ca328d0da08c795ceec6791a3db9189e2defd`，最后修改 2025-04-05 |
-| 文件 | `BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf`，大小 8098525504，LFS sha256 `b8c7fb40…f4baae`（Hugging Face API `tree/main`，2026-12-05 22:40 读） |
-| 本地核对 | 下载日志 `results/logs/download-biancang-q8.log`；核对结果记入 `data/models/index.json` |
+| 文件 | `BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf`，大小 8098525504，LFS sha256 `b8c7fb40…f4baae`（Hugging Face API `tree/main`，2026-12-05 22:40 读，23:36 重读一致） |
+| 本地核对 | 下载日志 `results/logs/download-biancang-q8.log`（23:34，`allOk=True`）。下载脚本自己的勾不直接采信：23:36 用两套互不相干的哈希器（Python `hashlib`，`tools/q8_verify_weights.py`；Windows `Get-FileHash`）各算一遍，并当场重读上游记录，大小与 sha256 全部一致；记录 `results/logs/q8-verify-weights.json`，结果记入 `data/models/index.json` |
 | 许可处理 | 上游未声明许可：只评测、只链接，不托管、不转发权重 |
 
 上游没有更新：2026-12-05 22:30 核对，两个仓库的版本号与 `data/models/index.json`（2026-12-03 记录）一致。
@@ -102,8 +125,8 @@
 ## 7. 脚本与排期
 
 - 下载：`results/logs/download-biancang-q8.ps1`，日志 `download-biancang-q8.log`（12 路分块、断点续传、下完核大小和 sha256）。线路实测合计约 2.4 MB/s，约 50 分钟。
-- 运行：`tools/q8_caveat_chain.ps1`，日志 `results/logs/q8-caveat-chain.log`。脱离会话运行（WMI 创建），会话重启不影响。
-- 耗时估算（CPU 推理，Q8 比 Q4 慢）：500 题约 7–9 小时，自检 400 题约 5–7 小时。估算不是承诺。
+- 运行：`tools/q8_caveat_chain.ps1`，日志 `results/logs/q8-caveat-chain.log`。脱离会话运行（WMI 创建），会话重启不影响。每条退出路径都写完成标记 `q8-caveat-chain.done.txt`（带退出码）：0 = 全部步骤跑完（判决是数据，不是进程结果）；3 = 拒绝启动；4 = 某一步失败后停下。第一次尝试的日志带 `.attempt1` 后缀。
+- 耗时：v1 估 500 题约 7–9 小时、自检约 5–7 小时。第一次尝试的实测（12 次请求）：短题 21–56 秒、中位 39 秒；答到 512 上限的长题按 0.76 tok/s 约 11–15 分钟一道，Q4 对照里这类题有 31 道。按此重估：500 题约 11–13 小时，自检约 8–10 小时。仍是估算，不是承诺。
 
 ## 结果
 
@@ -111,4 +134,9 @@
 
 ## 修订记录
 
-- 2026-12-05 v1：开跑前写定。
+- 2026-12-05 v1：开跑前写定（提交 `a70590b`，22:50:42，早于任何数据）。
+- 2026-12-05 v2（23:50，提交见 git；早于任何结果，第一次尝试已被停止）：**请求超时 600 秒 → 1800 秒**，只此一处。
+  - 改了什么：§2 表格「不换的」一栏里的「超时 600 秒」移到「换的」一栏；新增 §2.1；§4 第 5 项的期望值 600.0 → 1800.0；§5 加一条；§6 补 23:36 的独立核对；§7 补实测耗时。**R1、R2、R3 三条判定规则一个字没动。**
+  - 为什么：Q8 在本机生成 0.76 tok/s，答到 512 上限要约 671 秒，600 秒会把模型最长的回答变成报错行（§2.1 有数据）。在 600 秒下这次运行到不了判定。
+  - 什么时候：第一次尝试 23:37:53 启动，23:45:54 停止；修订写于结果文件存在之前，期间没有读过任何一题的回答。
+  - 同时改的两处代码：`providers.yaml`（`biancang-q8` 的 `timeout`）、`tools/q8_integrity_check.py`（期望值）。`tools/q8_caveat_chain.ps1` 另有一处只关乎监控的修正（`d787dc5`，23:11，第一次启动之前）：每条退出路径都写完成标记；运行设置与两段说明文字与 `a70590b` 逐字一致（`git diff -w` 核过）。

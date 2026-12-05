@@ -52,6 +52,8 @@
       "sha256_note": "Verified 2026-12-05 23:36: the assembled file was hashed locally with two independent hashers (Python hashlib via tools/q8_verify_weights.py, and Windows Get-FileHash) and the upstream record was re-read at that minute (HF API tree/main, revision be1ca328..., last modified 2025-04-05); size 8098525504 and the LFS oid are both equal. Record: results/logs/q8-verify-weights.json; download log: results/logs/download-biancang-q8.log.",
       "verified_against": "https://huggingface.co/mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF (LFS oid, read 2026-12-05 22:40 via HF API tree/main)",
       "quantization": "Q8_0",
+      "request_timeout_s": 1800,
+      "request_timeout_note": "The Q4 runs used 600 s. Revision 2 of the plan (2026-12-05 23:50) raised it to 1800 s for this provider only: at Q8 this machine decodes about 0.76 tok/s, so a 512-token answer needs about 670 s and 600 would turn the longest answers into provider errors. The timeout is not sent to the server and changes nothing the model sees; both comparison reports name the difference. A first attempt with 600 s was stopped after 12 requests, before any answer was read.",
       "chain": [
         {
           "stage": "upstream weights (safetensors, bf16, 7,615,616,512 params) — identical to biancang",

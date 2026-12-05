@@ -58,8 +58,11 @@ def main(argv: list[str]) -> int:
         ("served alias is biancang-q8", ALIAS in served),
         ("cache hits = 0 (a clean pass, nothing replayed)", d.get("cache_hits") == 0),
         (f"scorer version = {SCORER}", d.get("scorer_version") == SCORER),
-        ("provider settings: temperature 0.0, max_tokens 512, timeout 600",
-         ps.get("temperature") == 0.0 and ps.get("max_tokens") == 512 and ps.get("timeout") == 600.0
+        # timeout: 600 in the plan's v1, 1800 since revision 2 (2026-12-05 23:50). The first
+        # attempt was stopped before any answer was read: at Q8 speed a full-length answer
+        # needs about 670 s, so 600 would have turned it into a provider error by the clock.
+        ("provider settings: temperature 0.0, max_tokens 512, timeout 1800 (plan revision 2)",
+         ps.get("temperature") == 0.0 and ps.get("max_tokens") == 512 and ps.get("timeout") == 1800.0
          and ps.get("model") == ALIAS),
         ("rules of engagement: forcing all, no system prompt, same force suffix",
          roe.get("forcing") == "all" and roe.get("system_prompt_sha256") is None
