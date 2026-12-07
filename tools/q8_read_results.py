@@ -35,7 +35,7 @@ MARGIN = 0.05
 EXTRACTION_MARKER = "\n\n--- extraction pass ---\n"
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from q8_speed_from_server_log import read_log as read_speed_log  # noqa: E402  (same folder, timing lines only)
+from q8_speed_from_server_log import parse, summary, read_log as read_speed_log  # noqa: E402  (same folder, timing lines only)
 
 
 def rule(ci):
@@ -140,15 +140,29 @@ def read_selfcheck(name):
 
 
 def read_chain_log(path):
+    """The chain's log, or the continuation's (tools/q8_caveat_continue.ps1): phase lines and
+    every integrity-check line. No score is in these logs. The marker is named after the log."""
     if not path.exists():
         print(f"--- {path.name}: not present")
         return
     print(f"--- {path.name}")
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        if re.search(r"INTEGRITY|STOP|FAIL|selfcheck|compare|chain done|main run|server ready|model verified", line):
+        if re.search(r"INTEGRITY|\] +(PASS|FAIL) |STOP|selfcheck|compare|chain done|continuation|main run|server ready|model verified|smoke|OPERATOR NOTE", line):
             print("  " + line[:220])
-    marker = path.with_name("q8-caveat-chain.done.txt")
-    print(f"  marker: {marker.read_text(encoding='utf-8').strip() if marker.exists() else 'none'}")
+    marker = path.with_name(path.stem + ".done.txt")
+    print(f"  marker {marker.name}: {marker.read_text(encoding='utf-8').strip() if marker.exists() else 'none'}")
+
+
+def launched_and_resent(text, completed):
+    """(launched, in flight, re-sent) from line order: in flight = launch lines after the last
+    completion line. launched - completed - in flight = requests that did not complete normally
+    and were sent again. (An earlier version assumed exactly one request in flight, which reads
+    0 on a finished log.)"""
+    lines = text.splitlines()
+    last_done = max((i for i, l in enumerate(lines) if "total time =" in l), default=-1)
+    launch_lines = [i for i, l in enumerate(lines) if "launch_slot_: " in l and "processing task" in l]
+    inflight = sum(1 for i in launch_lines if i > last_done)
+    return len(launch_lines), inflight, max(0, len(launch_lines) - completed - inflight)
 
 
 def read_server_log(path):
@@ -158,10 +172,10 @@ def read_server_log(path):
         return
     d = read_speed_log(str(path))
     t = path.read_text(encoding="utf-8", errors="replace")
-    launched = len(re.findall(r"launch_slot_: .*processing task", t))
+    launched, inflight, resent = launched_and_resent(t, d["requests"])
     pc, f, e = d["pairing_check"], d["main_first_answers"], d["main_extraction_passes"]
     print(f"--- {path.name}")
-    print(f"  requests completed {d['requests']}  launched {launched}  re-sent after a failed request: {max(0, launched - d['requests'] - 1)}"
+    print(f"  requests completed {d['requests']}  launched {launched} (in flight {inflight})  re-sent after a failed request: {resent}"
           f"  items finished (two requests each) {d['items_finished_two_requests_each']}"
           + (f"  requests after the main run (selfcheck) {d['requests_after_main_run_selfcheck']['requests']}" if d["requests_after_main_run_selfcheck"] else ""))
     st = pc["suffix_tokens"]
@@ -177,6 +191,24 @@ def read_server_log(path):
           f"  server truncated-flag ones {d['server_truncated_flag_ones']}")
 
 
+def read_selfcheck_server_log(path):
+    """The continuation's server log (the selfcheck). Timing lines only. Request #1 is the smoke
+    request; under `--forcing all` every item-pass is two requests, so item-passes finished =
+    (requests - 1) / 2, out of 400 (200 items x 2 passes)."""
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8", errors="replace")
+    reqs, anomalies, open_tail = parse(text)
+    a = summary(reqs[1:]) if len(reqs) > 1 else None
+    launched, inflight, resent = launched_and_resent(text, len(reqs))
+    print(f"--- {path.name} (selfcheck server log)")
+    print(f"  requests completed {len(reqs)} (the first one is the smoke)  launched {launched} (in flight {inflight})  re-sent after a failed request: {resent}"
+          f"  a request open at log end: {open_tail}  sequence anomalies {anomalies}")
+    if a:
+        print(f"  item-passes finished about {(len(reqs) - 1) // 2} of 400  at the 512 cap {a['answers_at_max_tokens_512']}  over 600 s {a['requests_over_600s']}  over 1800 s {a['requests_over_1800s']}"
+              f"  longest {a['longest_request_s']} s  total {a['request_hours']} h  decode tok/s median {a['decode_tok_s']['median'] if a['decode_tok_s'] else None}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-doc", default="biancang-q8-500f.json")
@@ -186,10 +218,19 @@ def main():
     ap.add_argument("--r1", default="compare-500-qwen-base-500f-vs-biancang-q8-500f.verdict.json")
     ap.add_argument("--r2", default="compare-500-biancang-500f-vs-biancang-q8-500f.verdict.json")
     ap.add_argument("--chain-log", default=str(RES / "logs" / "q8-caveat-chain.log"))
+    ap.add_argument("--continue-log", default=str(RES / "logs" / "q8-caveat-continue.log"),
+                    help="the continuation after the chain's integrity stop (plan revision 3)")
     ap.add_argument("--server-log", default=str(RES / "logs" / "llama-server-biancang-q8.err.log"))
+    ap.add_argument("--continue-server-log", default=str(RES / "logs" / "llama-server-biancang-q8.continue.err.log"))
+    ap.add_argument("--logs-only", action="store_true",
+                    help="print the logs (timing and phase lines only) and stop: no run document, no selfcheck file, no verdict")
     a = ap.parse_args()
     read_chain_log(pathlib.Path(a.chain_log))
+    read_chain_log(pathlib.Path(a.continue_log))
     read_server_log(pathlib.Path(a.server_log))
+    read_selfcheck_server_log(pathlib.Path(a.continue_server_log))
+    if a.logs_only:
+        return
     read_run(a.run_doc)
     if a.ref_run_doc:
         read_run(a.ref_run_doc)
