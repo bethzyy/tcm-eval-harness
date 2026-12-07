@@ -93,6 +93,7 @@
 
 1. `n = 500`，`errors = 0`，`items_manifest_hash = 64de6743fb8a9a511a416eb975bbc747fa956ce085650c078b677b38ee20a9a2`
 2. `served_models` 含 `D:\models\BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf` 与别名 `biancang-q8`
+   〔v3 更正：这一项的检查方法写错了——该字段记的是服务器自报的名字，带别名启动时不会有路径。现行检查与依据见修订记录 2026-12-07 v3；原文保留不改。〕
 3. `cache_hits = 0`（全新提供方名 = 全新缓存目录，干净的一遍；若因中断续跑则会 > 0，必须在结果小节写明）
 4. `scorer_version = 0e4844f137f667e3`
 5. `provider_snapshot`：temperature 0.0、max_tokens 512、timeout **1800.0**（v1 写的是 600.0，v2 改，见 §2.1）；`rules_of_engagement`：forcing `all`、system_prompt_sha256 `null`、force_suffix_sha256 `59d1af028c0815dd`
@@ -144,3 +145,12 @@
   - 哈希对照：`a70590b` → `9f046bc`（v1）；`60c8572` → `677dca1`；`d787dc5` → `5bc48e9`；`9e8f53a` → `5721923`；`113b906` → `bf77a52`（v2）。
   - 原始提交对象仍保存在本机仓库的本地引用 `refs/archive/q8-pre-scrub-20261206`（不推送）。`results/logs/q8-caveat-chain.log` 启动时记下的「plan committed: 113b906」指原始对象，即现在的 `bf77a52`。
   - 链式脚本在启动时已被 PowerShell 整体读入内存，正在运行的链不受文件改动影响。
+- 2026-12-07 v3（13:40，主跑结束、链按 §4 停下之后；自检与对比尚未开始）：**§4 第 2 项的检查方法写错了**。**R1、R2、R3 一个字没动。**
+  - 发生了什么：主跑 12-07 13:15:34 结束（exit 0，用时 2,243 分钟）。完整性检查 13 项中 12 项通过，第 2 项 FAIL，链按设计停链（exit 4）：没有跑自检，没有做任何对比，服务器已关。
+  - 查到的原因：`served_models` 不是 harness 向服务器查来的模型清单，而是**每条回答里服务器自报的 `model` 名字**的去重集合（`tcm_eval/runner.py`，`served = sorted({...})`）。带 `--alias` 启动的 llama-server 自报的是别名，不是文件路径。Q4_K_M 那份结果里「路径 + 别名」都有，是因为它 500 行全部回放缓存，而缓存出自几次不同的服务器启动：`.cache/biancang` 里 11-15 至 11-29 写的 1234 条自报文件路径（当时的服务器没带别名），11-29 至 12-05 写的 514 条自报 `biancang`。v1 把这个偶然现象当成了应有的样子。
+  - Q8 这次的实际情况：500 行全部自报 `biancang-q8`（这个别名只有这次启动在用）；`.cache/biancang-q8` 的 1000 条缓存（500 题 × 2 次请求）同样全部如此；服务器日志第 4 行是 `loading model 'D:\models\BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf'`，整份日志只有这一次加载；启动前链已核过该文件的大小与 sha256。
+  - 改了什么：`tools/q8_integrity_check.py` 的第 2 项换成两道检查——每一行自报的名字只能是 `biancang-q8`；服务器启动日志写明加载的是该文件、且只加载一次。§4 第 2 项原文保留，加了一句指向本条的标注。改后对 Q8 结果文件 14 项全过；两个反向对照（喂 11-29 那份服务器日志、喂不存在的日志）都在这一项上失败，不会误放行。
+  - 没改的：题目、设置、评分器、模型文件、结果文件 `results/biancang-q8-500f.json`（13:15:33 写出后未动）；R1、R2、R3；δ；两份对比的命令与理由文字。主跑不重跑。
+  - 接下去：剩下的第 6–8 步（自检 200 题 × 2 遍 → 两份对比 → 关服务器）由 `tools/q8_caveat_continue.ps1` 用原命令接续，日志 `results/logs/q8-caveat-continue.log`，完成标记 `q8-caveat-continue.done.txt`。服务器的日志另存为 `llama-server-biancang-q8.continue.err.log`，主跑那份不被覆盖。
+  - 必须披露的一点：13:15 守护脚本的输出里带出了运行日志末行的摘要（总分和几项比率）。操作者看到了这几个数，**没有据此做任何判断或改动**——本条的每一条依据都是字段含义、缓存记录和服务器日志，不涉及分数，之后的步骤也不以它们为依据。写在这里，由读者自行权衡。
+  - 本条在自检开始之前提交。
