@@ -1,0 +1,27 @@
+﻿[2026-12-07T13:25:53] continuation start (chain stopped at the integrity gate; plan revision 3)
+[2026-12-07T13:25:53] plan committed: bb88c03 2026-12-07T13:25:38+08:00 Pre-register revision 3: correct the served-model integrity check
+[2026-12-07T13:25:53] chain marker: exit=4 at 2026-12-07T13:15:55
+[2026-12-07T13:26:18] model verified: size 8098525504, sha256 b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae
+[2026-12-07T13:26:31]   PASS  run_id = biancang-q8-500f
+[2026-12-07T13:26:31]   PASS  n = 500 and n_requested = 500
+[2026-12-07T13:26:31]   PASS  no error rows
+[2026-12-07T13:26:31]   PASS  items manifest hash is the control's 500 items
+[2026-12-07T13:26:31]   PASS  every row names the alias biancang-q8 and nothing else (the alias of this launch alone)
+[2026-12-07T13:26:31]   PASS  the server's startup line names the Q8_0 gguf, loaded once (llama-server-biancang-q8.err.log)
+[2026-12-07T13:26:31]   PASS  served alias is biancang-q8
+[2026-12-07T13:26:31]   PASS  cache hits = 0 (a clean pass, nothing replayed)
+[2026-12-07T13:26:31]   PASS  scorer version = 0e4844f137f667e3
+[2026-12-07T13:26:31]   PASS  provider settings: temperature 0.0, max_tokens 512, timeout 1800 (plan revision 2)
+[2026-12-07T13:26:31]   PASS  rules of engagement: forcing all, no system prompt, same force suffix
+[2026-12-07T13:26:31]   PASS  not aborted, not partial
+[2026-12-07T13:26:31]   PASS  model file size = upstream record
+[2026-12-07T13:26:31]   PASS  model file sha256 = upstream LFS oid
+[2026-12-07T13:26:31]   INTEGRITY OK
+[2026-12-07T13:26:49] server ready (pid 31276)
+[2026-12-07T13:26:55] smoke: model=biancang-q8 answer=好 predicted tok/s=1.33
+[2026-12-07T13:26:55] selfcheck started: 200 items x 2 passes, cache off
+[2026-12-08T08:19:55] selfcheck exit 0 after 1,133 min
+[2026-12-08T08:19:56] compare qwen-base-500f -> biancang-q8-500f exit 2 (0 PASS / 1 FAIL / 2 INCONCLUSIVE)
+[2026-12-08T08:19:58] compare biancang-500f -> biancang-q8-500f exit 0 (0 PASS / 1 FAIL / 2 INCONCLUSIVE)
+[2026-12-08T08:20:03] server stopped
+[2026-12-08T08:20:03] continuation done (exit 0)

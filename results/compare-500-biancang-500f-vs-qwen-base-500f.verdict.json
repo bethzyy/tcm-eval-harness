@@ -1,0 +1,307 @@
+{
+ "schema_version": "1.0",
+ "harness_version": "0.5.0.dev0",
+ "verdict": "PASS",
+ "overridden": false,
+ "reason": null,
+ "actor": null,
+ "time": "2026-12-05T08:11:47+00:00",
+ "delta": 0.051679683295007536,
+ "ci": [
+  0.022158614227453268,
+  0.0812007523625618
+ ],
+ "margin": 0.05,
+ "margin_rationale": "delta=0.05 is the smallest round margin above all three measured noise floors: glm-air 0.037, biancang 0.025 and qwen-base 0.028 (selfcheck 200 items each, zero+all, cache off; 2026-11-30, 12-01, 12-05). The harness default 0.03 sits inside the glm-air floor, so it cannot separate a real change from re-run noise on that baseline; 0.05 clears all three. This is the control comparison: same server, same provider settings, same 500 items, same quantisation class; only the weights differ. Margin set by bethz on 2026-12-01 for every 500-item verdict and kept unchanged here.",
+ "level": 0.91,
+ "alpha": 0.045,
+ "method": "cluster_robust_t",
+ "iters": 20000,
+ "seed": 0,
+ "n_pairs": 500,
+ "n_clusters": 461,
+ "min_clusters": 30,
+ "icc": 0.39922712508271674,
+ "icc_raw": 0.39922712508271674,
+ "design_effect": 1.0670701570138963,
+ "effective_n": 468.572751954011,
+ "needed_n": 515,
+ "p_pass_if_equal": 0.8554591330530971,
+ "all_tied": false,
+ "degenerate": false,
+ "interval_verdict": "PASS",
+ "interval_cause": "lower_bound_clears_margin",
+ "reasons": [],
+ "strict": false,
+ "task_regressions": [
+  "mtcmb/TCM_ED_A",
+  "mtcmb/TCM_ED_B"
+ ],
+ "candidate_error_rate": 0.0,
+ "baseline_error_rate": 0.0,
+ "max_error_rate": 0.02,
+ "headline": "**Verdict: PASS** \u2014 \u0394 +0.052, 91% CI [+0.022, +0.081]; the lower bound clears \u22120.05 on 500 shared items (461 clusters).",
+ "baseline": "biancang-500f",
+ "candidate": "qwen-base-500f",
+ "baseline_ref": {
+  "run_id": "biancang-500f",
+  "provider": "biancang",
+  "model": "biancang",
+  "served_models": [
+   "D:\\models\\BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf",
+   "biancang"
+  ],
+  "scorer_version": "0e4844f137f667e3",
+  "sha256": "a1a866b744c4c5e5e5ac5a8617d311eb34ef93ede7699179f456b2bc9b86ec1a",
+  "run_schema_version": "1.0",
+  "items_manifest_hash": "64de6743fb8a9a511a416eb975bbc747fa956ce085650c078b677b38ee20a9a2",
+  "tos_versions": {
+   "document": "MIT License",
+   "document_updated": "unversioned (master branch at archive date)",
+   "url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+   "file": "llama-cpp-2026-11-30.txt",
+   "sha256_16": "5D9954BF4E9A93C6",
+   "archived_on": "2026-11-30"
+  }
+ },
+ "candidate_ref": {
+  "run_id": "qwen-base-500f",
+  "provider": "qwen-base",
+  "model": "qwen-base",
+  "served_models": [
+   "qwen-base"
+  ],
+  "scorer_version": "0e4844f137f667e3",
+  "sha256": "d7929a513a65fddb2ec95f3e2781b467851cf3180fbb7b735b348fc52384119e",
+  "run_schema_version": "1.0",
+  "items_manifest_hash": "64de6743fb8a9a511a416eb975bbc747fa956ce085650c078b677b38ee20a9a2",
+  "tos_versions": {
+   "document": "MIT License",
+   "document_updated": "unversioned (master branch at archive date)",
+   "url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+   "file": "llama-cpp-2026-11-30.txt",
+   "sha256_16": "5D9954BF4E9A93C6",
+   "archived_on": "2026-11-30"
+  }
+ },
+ "selfcheck_noise_floor": 0.027895042593281124,
+ "contamination": {
+  "card_version": "1.0",
+  "gates": false,
+  "declaration_zh": "\u9898\u5e93\u4e3a\u516c\u5f00\u8003\u9898\uff0c\u6c61\u67d3\u98ce\u9669\u9ad8\u3002\u4ee5\u4e0b\u5404\u9879\u662f\u66b4\u9732\u98ce\u9669\u4fe1\u53f7\uff0c\u4e0d\u662f\u6c61\u67d3\u8bc1\u636e\uff1b\u4e0d\u5408\u6210\u5355\u4e00\u5206\u6570\uff0c\u4e0d\u8fdb\u5165\u95e8\u7981\u5224\u51b3\u3002",
+  "declaration_en": "The item banks are public exam questions and the contamination risk is high. The signals below are exposure-risk indicators, not proof of contamination; they are not combined into one score and do not enter the verdict.",
+  "signals": {
+   "option_shuffle": {
+    "status": "not_run",
+    "note": "run the same model with `run --shuffle-options` to measure this"
+   },
+   "source_date": {
+    "status": "reported",
+    "n_items": 500,
+    "n_items_undated": 500,
+    "providers": {
+     "qwen-base": {
+      "model": "qwen-base",
+      "training_cutoff": "unknown",
+      "before_cutoff": 0,
+      "after_cutoff": 0,
+      "ambiguous": 0,
+      "unknown": 500,
+      "share_before_cutoff": 0.0,
+      "by_bench": {
+       "mtcmb": {
+        "before_cutoff": 0,
+        "after_cutoff": 0,
+        "ambiguous": 0,
+        "unknown": 500
+       }
+      }
+     }
+    }
+   },
+   "fingerprint": {
+    "status": "reported",
+    "banks": [
+     "mtcmb",
+     "tcm_best4sdt",
+     "tcmbench"
+    ],
+    "ngram_n": 8,
+    "ngram_threshold": 0.7,
+    "substring_len": 50,
+    "substring_samples": 3,
+    "per_bank": {
+     "mtcmb": {
+      "n": 7306,
+      "ngram_flagged": 9,
+      "substring_flagged": 2,
+      "too_short_for_substring": 3864,
+      "too_short_for_ngram": 0,
+      "against": {
+       "tcm_best4sdt": {
+        "ngram": 6,
+        "substring": 0
+       },
+       "tcmbench": {
+        "ngram": 3,
+        "substring": 2
+       }
+      }
+     },
+     "tcm_best4sdt": {
+      "n": 2100,
+      "ngram_flagged": 4,
+      "substring_flagged": 0,
+      "too_short_for_substring": 92,
+      "too_short_for_ngram": 0,
+      "against": {
+       "mtcmb": {
+        "ngram": 4,
+        "substring": 0
+       }
+      }
+     },
+     "tcmbench": {
+      "n": 22,
+      "ngram_flagged": 3,
+      "substring_flagged": 2,
+      "too_short_for_substring": 4,
+      "too_short_for_ngram": 0,
+      "against": {
+       "mtcmb": {
+        "ngram": 3,
+        "substring": 2
+       }
+      }
+     }
+    },
+    "examples": [
+     {
+      "id": "tcmbench:first_level:FKU:263",
+      "other_bank": "mtcmb",
+      "method": "8gram",
+      "share": 1.0
+     },
+     {
+      "id": "tcmbench:first_level:FKU:263",
+      "other_bank": "mtcmb",
+      "method": "50char"
+     },
+     {
+      "id": "tcmbench:second_level:CBF:0",
+      "other_bank": "mtcmb",
+      "method": "8gram",
+      "share": 1.0
+     },
+     {
+      "id": "tcmbench:second_level:PF:0",
+      "other_bank": "mtcmb",
+      "method": "8gram",
+      "share": 1.0
+     },
+     {
+      "id": "tcmbench:second_level:PF:0",
+      "other_bank": "mtcmb",
+      "method": "50char"
+     },
+     {
+      "id": "mtcmb:TCM_ED_A:841",
+      "other_bank": "tcm_best4sdt",
+      "method": "8gram",
+      "share": 0.765
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:681",
+      "other_bank": "tcm_best4sdt",
+      "method": "8gram",
+      "share": 0.909
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:748",
+      "other_bank": "tcm_best4sdt",
+      "method": "8gram",
+      "share": 0.767
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:749",
+      "other_bank": "tcm_best4sdt",
+      "method": "8gram",
+      "share": 0.933
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:923",
+      "other_bank": "tcmbench",
+      "method": "8gram",
+      "share": 0.949
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:987",
+      "other_bank": "tcmbench",
+      "method": "8gram",
+      "share": 0.967
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:987",
+      "other_bank": "tcmbench",
+      "method": "50char"
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:1106",
+      "other_bank": "tcmbench",
+      "method": "8gram",
+      "share": 0.961
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:1106",
+      "other_bank": "tcmbench",
+      "method": "50char"
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:1885",
+      "other_bank": "tcm_best4sdt",
+      "method": "8gram",
+      "share": 0.735
+     },
+     {
+      "id": "mtcmb:TCM_ED_B:2181",
+      "other_bank": "tcm_best4sdt",
+      "method": "8gram",
+      "share": 0.944
+     },
+     {
+      "id": "tcm_best4sdt:Basic_Knowledge:11",
+      "other_bank": "mtcmb",
+      "method": "8gram",
+      "share": 0.758
+     },
+     {
+      "id": "tcm_best4sdt:Basic_Knowledge:72",
+      "other_bank": "mtcmb",
+      "method": "8gram",
+      "share": 1.0
+     },
+     {
+      "id": "tcm_best4sdt:Basic_Knowledge:73",
+      "other_bank": "mtcmb",
+      "method": "8gram",
+      "share": 1.0
+     },
+     {
+      "id": "tcm_best4sdt:Basic_Knowledge:80",
+      "other_bank": "mtcmb",
+      "method": "8gram",
+      "share": 1.0
+     }
+    ]
+   },
+   "ts_guessing": {
+    "status": "not_run"
+   }
+  }
+ },
+ "scope_statement": "\u672c\u5224\u51b3\u57fa\u4e8e\u6267\u4e1a\u8003\u8bd5\u9898\u7684\u81ea\u52a8\u8bc4\u5206\uff1b\u4e0d\u8bc4\u4f30\u4e34\u5e8a\u6b63\u786e\u6027\u3001\u5b89\u5168\u6027\u3001\u5f00\u653e\u5f0f\u56de\u7b54\u3001\u8bca\u7597\u66ff\u4ee3\u6027\uff1b\u672a\u7ecf\u4e34\u5e8a\u5ba1\u6838\u3002**\u8003\u9898\u975e\u52a3 \u2260 \u4e34\u5e8a\u5b89\u5168\u3002** \u88ab\u8bc4\u6a21\u578b\u5728\u4e2d\u56fd\u4e0d\u5f97\u66ff\u4ee3\u533b\u5e08\u672c\u4eba\u63d0\u4f9b\u8bca\u7597\u670d\u52a1\u3001\u4e0d\u5f97\u81ea\u52a8\u751f\u6210\u5904\u65b9\uff08\u300a\u4e92\u8054\u7f51\u8bca\u7597\u76d1\u7ba1\u7ec6\u5219\uff08\u8bd5\u884c\uff09\u300b\u56fd\u536b\u529e\u533b\u53d1\u30142022\u30152 \u53f7\u7b2c 13\u300121 \u6761\uff09\uff1b\u672c\u95e8\u7981\u4e0d\u8bc4\u4f30\u6b64\u9879\u3002\u9898\u5e93\u4e3a\u516c\u5f00\u8003\u9898\uff0c\u6c61\u67d3\u98ce\u9669\u9ad8\uff1b\u672c\u5de5\u5177\u53ea\u8bc1\u660e\u76f8\u5bf9\u4e0d\u9000\u6b65\uff0c\u4e0d\u8bc1\u660e\u4e34\u5e8a\u6b63\u786e\u3002 / This verdict is based on automatic scoring of licensing-examination questions. It does not assess clinical correctness, safety, open-ended answers, or fitness to replace clinical care, and it has not been clinically reviewed. **Non-inferiority on exam questions is not clinical safety.** In China the evaluated model may not replace a physician or generate prescriptions automatically (Internet Diagnosis and Treatment Supervision Rules (Trial), arts. 13 and 21); this gate does not assess that. The item banks are public exam questions with a high contamination risk; this tool shows relative non-regression only, not clinical correctness.",
+ "report_completeness": "COMPLETE",
+ "report_fields_missing": [],
+ "redact_gold": true,
+ "exit": 0
+}

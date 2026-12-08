@@ -1,0 +1,20 @@
+{
+ "kind": "selfcheck",
+ "harness_version": "0.5.0.dev0",
+ "provider": "biancang-q8",
+ "model": "biancang-q8",
+ "bench": "mtcmb",
+ "limit": 200,
+ "prompt_variant": "zero",
+ "forcing": "all",
+ "n_pairs": 200,
+ "n_clusters": 196,
+ "delta": -0.0013921514262076385,
+ "ci": [
+  -0.012986959952233817,
+  0.010202657099818541
+ ],
+ "level": 0.91,
+ "noise_floor": 0.012986959952233817,
+ "time": "2026-12-08T00:19:55+00:00"
+}

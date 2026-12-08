@@ -28,14 +28,15 @@
     "llama-cpp": {
       "serves": [
         "biancang (local llama-server, BianCang-Qwen2.5-7B-Instruct.Q4_K_M.gguf)",
-        "qwen-base (local llama-server, Qwen/Qwen2.5-7B-Instruct-GGUF q4_k_m, two shards)"
+        "qwen-base (local llama-server, Qwen/Qwen2.5-7B-Instruct-GGUF q4_k_m, two shards)",
+        "biancang-q8 (local llama-server, BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf by mradermacher)"
       ],
       "document": "MIT License",
       "document_updated": "unversioned (master branch at archive date)",
       "url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
       "file": "llama-cpp-2026-11-30.txt",
       "sha256_16": "5D9954BF4E9A93C6",
-      "relevant": "MIT: permissive, attribution only. The BianCang weights are not covered by this file; their licence is the model card's and must be cited separately before any redistribution of scores that depend on them."
+      "relevant": "MIT: permissive, attribution only. The BianCang weights (Q4_K_M and Q8_0 alike) are not covered by this file; their licence is the model card's and must be cited separately before any redistribution of scores that depend on them."
     },
     "qwen2.5-7b-instruct-weights": {
       "serves": [
@@ -50,5 +51,6 @@
     }
   },
   "note_on_biancang_weights": "Checked 2026-12-03. Provenance chain: QLU-NLP/BianCang-Qwen2.5-7B-Instruct (safetensors, HF rev cd3e8614..., 2025-05-13) -> mradermacher/BianCang-Qwen2.5-7B-Instruct-GGUF (Q4_K_M, HF rev be1ca328..., 2025-04-05) -> D:\\models. Local file sha256 bc45f4e32963245756af806fce9d9369adc2edf09e7c27d50bf3b233d149953c matches the mradermacher LFS record. NEITHER repo declares a licence (no license tag, no cardData); the gguf header carries no author/url/license either. Consequence: evaluation only, weights never redistributed, results published with a link to the upstream repos. Paper: arXiv:2411.11027. Full chain in data/models/index.json. The llama.cpp MIT licence covers the server, not the weights.",
-  "note_on_weights_registry": "Per-model provenance (repos, revisions, sha256, llama-server args) lives in data/models/index.json; this file only records the licences actually archived under data/tos/."
+  "note_on_weights_registry": "Per-model provenance (repos, revisions, sha256, llama-server args) lives in data/models/index.json; this file only records the licences actually archived under data/tos/",
+  "note_on_q8_run": "Checked 2026-12-08, after the biancang-q8 run (2026-12-05 to 12-08). That run was served by the same binary as the November and Q4_K_M runs (D:\\tools\\llama-cpp\\llama-server.exe, file dated 2026-11-15, version 1.0.0-dev build 12359 commit b1b770d90), so the llama.cpp licence archived on 2026-11-30 is the one in force for it; nothing was re-archived. The provider had no entry when the run started, so its run document first carried tos_versions = null and both Q8 verdicts were written INCOMPLETE (missing contamination, tos_versions). On 2026-12-08 this entry was added and tos_versions backfilled into results/biancang-q8-500f.json (original kept as results/biancang-q8-500f.before-tos.json), and the two comparisons were run again with identical arguments; the verdict files first written by the run itself are kept under results/logs/q8-chain-produced-2026-12-08T08-19/. Scores and intervals did not change. The Q8_0 file is a third-party quantisation (mradermacher, same repo revision as the Q4_K_M file) and, like the upstream weights, declares no licence."
 }

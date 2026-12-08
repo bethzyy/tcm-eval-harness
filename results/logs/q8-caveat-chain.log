@@ -1,0 +1,25 @@
+﻿[2026-12-05T23:51:16] chain start
+[2026-12-05T23:51:16] plan committed: 113b906 2026-12-05T23:51:02+08:00 Pre-register revision 2: Q8 request timeout 600 -> 1800 s
+[2026-12-05T23:51:48] model verified: size 8098525504, sha256 b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae
+[2026-12-05T23:52:00] server ready (pid 2364)
+[2026-12-05T23:52:21] smoke: model=biancang-q8 answer=非常抱歉，我无法理解您的问题 predicted tok/s=0.73
+[2026-12-05T23:52:21] main run started: 500 items, seed 0, zero, forcing all, workers 1
+[2026-12-07T13:15:34] main run exit 0 after 2,243 min
+[2026-12-07T13:15:50]   PASS  run_id = biancang-q8-500f
+[2026-12-07T13:15:50]   PASS  n = 500 and n_requested = 500
+[2026-12-07T13:15:50]   PASS  no error rows
+[2026-12-07T13:15:50]   PASS  items manifest hash is the control's 500 items
+[2026-12-07T13:15:50]   FAIL  served model file is the Q8_0 gguf
+[2026-12-07T13:15:50]   PASS  served alias is biancang-q8
+[2026-12-07T13:15:50]   PASS  cache hits = 0 (a clean pass, nothing replayed)
+[2026-12-07T13:15:50]   PASS  scorer version = 0e4844f137f667e3
+[2026-12-07T13:15:50]   PASS  provider settings: temperature 0.0, max_tokens 512, timeout 1800 (plan revision 2)
+[2026-12-07T13:15:50]   PASS  rules of engagement: forcing all, no system prompt, same force suffix
+[2026-12-07T13:15:50]   PASS  not aborted, not partial
+[2026-12-07T13:15:50]   PASS  model file size = upstream record
+[2026-12-07T13:15:50]   PASS  model file sha256 = upstream LFS oid
+[2026-12-07T13:15:50]   INTEGRITY FAIL
+[2026-12-07T13:15:50] STOP: integrity checks failed or run did not exit 0; no comparison will be made
+[2026-12-07T13:15:55] server stopped
+[2026-12-07T13:15:55] chain done (exit 4)
+[2026-12-07T13:25:24] OPERATOR NOTE (bethz's agent, at her request): the chain stopped here by design. The failed item expected the model file's path in the run document's served_models; that field holds the names the server reports in its answers, which is the alias. Evidence: tcm_eval/runner.py (served = sorted set of per-answer names); .cache/biancang entries written 11-15..11-29 by an unaliased server name the file (1234), those written 11-29..12-05 name the alias (514), so the Q4_K_M document mixes both; this run's 500 rows and 1000 cache entries all name biancang-q8; this server's log line 4 names the Q8_0 file and it is the only load. The check is corrected (tools/q8_integrity_check.py) and the correction is recorded as plan revision 3 before anything else ran. No score was read to decide this; the one summary line that a watcher printed is disclosed in the plan. Remaining steps (selfcheck 200 x 2, two comparisons) are continued by tools/q8_caveat_continue.ps1, log results/logs/q8-caveat-continue.log.

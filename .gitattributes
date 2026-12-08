@@ -1,0 +1,10 @@
+# Evidence files whose sha256 is cited elsewhere (verdict JSONs cite the run documents;
+# the pre-registration cites the verdict and run documents). Stored byte for byte:
+# no line-ending conversion, so a hash computed from any clone equals the cited one.
+results/*.verdict.json -text
+results/*.contamination.json -text
+results/qwen-base-500f.json -text
+results/biancang-500f.json -text
+results/biancang-q8-500f.json -text
+results/biancang-q8-500f.before-tos.json -text
+results/selfcheck-biancang-q8-*.json -text

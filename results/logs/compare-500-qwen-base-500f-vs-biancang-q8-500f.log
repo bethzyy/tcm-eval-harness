@@ -1,0 +1,120 @@
+﻿# Regression gate
+
+**Verdict: INCONCLUSIVE** 鈥?螖 -0.055, 91% CI [-0.083, -0.026] straddles 鈭?.05; 500 shared items (461 clusters) are too few to tell. 路 report **INCOMPLETE** (SPEC 搂8.1; missing: `contamination`, `tos_versions`)
+
+> 鏈垽鍐冲熀浜庢墽涓氳€冭瘯棰樼殑鑷姩璇勫垎锛涗笉璇勪及涓村簥姝ｇ‘鎬с€佸畨鍏ㄦ€с€佸紑鏀惧紡鍥炵瓟銆佽瘖鐤楁浛浠ｆ€э紱鏈粡涓村簥瀹℃牳銆?*鑰冮闈炲姡 鈮?涓村簥瀹夊叏銆?* 琚瘎妯″瀷鍦ㄤ腑鍥戒笉寰楁浛浠ｅ尰甯堟湰浜烘彁渚涜瘖鐤楁湇鍔°€佷笉寰楄嚜鍔ㄧ敓鎴愬鏂癸紙銆婁簰鑱旂綉璇婄枟鐩戠缁嗗垯锛堣瘯琛岋級銆嬪浗鍗姙鍖诲彂銆?022銆? 鍙风 13銆?1 鏉★級锛涙湰闂ㄧ涓嶈瘎浼版椤广€傞搴撲负鍏紑鑰冮锛屾薄鏌撻闄╅珮锛涙湰宸ュ叿鍙瘉鏄庣浉瀵逛笉閫€姝ワ紝涓嶈瘉鏄庝复搴婃纭€?/ This verdict is based on automatic scoring of licensing-examination questions. It does not assess clinical correctness, safety, open-ended answers, or fitness to replace clinical care, and it has not been clinically reviewed. **Non-inferiority on exam questions is not clinical safety.** In China the evaluated model may not replace a physician or generate prescriptions automatically (Internet Diagnosis and Treatment Supervision Rules (Trial), arts. 13 and 21); this gate does not assess that. The item banks are public exam questions with a high contamination risk; this tool shows relative non-regression only, not clinical correctness.
+
+baseline **qwen-base-500f** (qwen-base:qwen-base)  鈫? candidate **biancang-q8-500f** (biancang-q8:biancang-q8)
+shared items: 500 路 only-in-baseline 0 路 only-in-candidate 0 路 cache hits 500 / 0
+
+- critical errors, baseline 鈫?candidate: polarity 0.8% 鈫?0.8% 路 contraindication 0.2% 鈫?0.2%
+- open items skipped: 0 / 0 (not sent, not scored)
+- 鍙ｅ緞锛氥€婁腑鍥借嵂鍏搞€?020 涓€閮ㄣ€愭敞鎰忋€戜笌鏁欐潗锛涘鐣屽閮ㄥ垎鍙嶈嵂瀛樺湪鏉′欢鎬т簤璁紝瑙?data/safety/README
+
+> 鈿?Truncation rate differs (0.2% vs 7.8%): responses cut off by `max_tokens` are a configuration effect, and part of any 螖 below is that, not knowledge.
+> 鈿?Provider settings differ between the runs 鈥?`timeout` 600.0 鈫?1800.0 (baseline 鈫?candidate). Part of any 螖 below measures the setting, not the model.
+
+| task | n | baseline | candidate | 螖 | p | |
+|---|---:|---:|---:|---:|---:|---|
+| mtcmb/TCM_Diagnosis | 62 | 0.269 | 0.226 | -0.044 | 0.035 |  |
+| mtcmb/TCM_ED_A | 66 | 0.818 | 0.924 | +0.106 | 0.052 | 馃煝 |
+| mtcmb/TCM_ED_B | 72 | 0.792 | 0.931 | +0.139 | 0.004 | 馃煝 |
+| mtcmb/TCM_FRD | 63 | 0.313 | 0.094 | -0.219 | 0.001 | 馃敶 |
+| mtcmb/TCM_LitData | 63 | 0.397 | 0.421 | +0.024 | 0.665 |  |
+| mtcmb/TCM_MSDD | 62 | 0.492 | 0.024 | -0.468 | 0.001 | 馃敶 |
+| mtcmb/TCM_PR | 62 | 0.221 | 0.184 | -0.037 | 0.108 |  |
+| mtcmb/TCM_SE_B | 50 | 0.700 | 0.740 | +0.040 | 0.564 |  |
+
+**Where the points went** (same items both sides)
+
+| task | baseline: fmt 路 trunc 路 loop 路 zero | candidate: fmt 路 trunc 路 loop 路 zero |
+|---|---|---|
+| mtcmb/TCM_Diagnosis | fmt 0 路 trunc 0 路 loop 0 路 zero 9 | fmt 1 路 trunc 0 路 loop 0 路 zero 16 |
+| mtcmb/TCM_ED_A | fmt 0 路 trunc 0 路 loop 0 路 zero 12 | fmt 0 路 trunc 0 路 loop 0 路 zero 5 |
+| mtcmb/TCM_ED_B | fmt 0 路 trunc 0 路 loop 0 路 zero 15 | fmt 0 路 trunc 0 路 loop 0 路 zero 5 |
+| mtcmb/TCM_FRD | fmt 0 路 trunc 0 路 loop 0 路 zero 4 | fmt 31 路 trunc 14 路 loop 14 路 zero 39 |
+| mtcmb/TCM_LitData | fmt 0 路 trunc 0 路 loop 0 路 zero 31 | fmt 0 路 trunc 0 路 loop 0 路 zero 31 |
+| mtcmb/TCM_MSDD | fmt 0 路 trunc 0 路 loop 0 路 zero 2 | fmt 59 路 trunc 9 路 loop 4 路 zero 59 |
+| mtcmb/TCM_PR | fmt 0 路 trunc 1 路 loop 1 路 zero 8 | fmt 0 路 trunc 16 路 loop 6 路 zero 21 |
+| mtcmb/TCM_SE_B | fmt 1 路 trunc 0 路 loop 0 路 zero 15 | fmt 0 路 trunc 0 路 loop 0 路 zero 13 |
+
+> **fmt** = no parseable answer after the extraction pass 路 **trunc** = cut off by `max_tokens` 路 **loop** = the scored response fell into a repetition cycle (a loop is usually also truncated 鈥?the model would still be cycling; a trunc that is not a loop is a budget effect) 路 **zero** = rows scoring 0. A task whose zeros are mostly loops is a generation failure, not a knowledge gap, and its 螖 is not a 螖 about TCM.
+
+| **overall** | 500 | **0.503** | **0.449** | **-0.055** | | 鈿?|
+
+- non-inferiority margin 未 = 0.05 (rationale: delta=0.05 is the smallest round margin above all three measured noise floors: glm-air 0.037, biancang 0.025 and qwen-base 0.028 (selfcheck 200 items each, zero+all, cache off; 2026-11-30, 12-01, 12-05). The harness default 0.03 sits inside the glm-air floor, so it cannot separate a real change from re-run noise on that baseline; 0.05 clears all three. This is the quantisation caveat run planned in docs/q8-caveat-run-plan-2026-12-05.md before the data existed: same server args, same provider settings, same 500 items; the candidate is BianCang at Q8_0 and the baseline is the base model at Q4_K_M, so quantisation is deliberately NOT matched here - the comparison asks whether the Q4_K_M deficit survives at higher precision. The base model was not run at Q8_0. Margin set by bethz on 2026-12-01 for every 500-item verdict and kept unchanged here.); 91% paired interval for 螖 is [-0.083, -0.026] (cluster-robust t, CR1 standard error, df = clusters 鈭?1; interval cause `straddles_margin`)
+- clusters respected: ICC 0.35, design effect 1.06, effective n 鈮?472 (nominal 500, 461 clusters)
+- McNemar on the 275 disagreements (187 鉁撯啋鉁? 88 鉁椻啋鉁?: p = 0.0000
+- proving non-inferiority at 未=0.05 needs roughly 515 paired items
+- **at this n, a model that is truly equal to the baseline would PASS 87% of the time**; the rest of the time this gate says INCONCLUSIVE, which is a statement about the slice, not the model
+- **the interval straddles 鈭?.05, so this run neither showed a regression nor ruled one out.** That is a blocking result, not a pass: run a larger slice (鈮?15 items) or accept the risk explicitly with `--allow-inconclusive --reason "鈥?`.
+
+**Tasks that regressed with evidence** (BH-corrected at q=0.1): mtcmb/TCM_FRD (螖-0.219, n=63); mtcmb/TCM_MSDD (螖-0.468, n=62)
+
+鈫?**INCONCLUSIVE**
+
+- selfcheck noise floor 0.013 < 未: the margin is above the model's own re-run noise
+
+<details><summary>items that got worse</summary>
+
+- `mtcmb:TCM_Diagnosis:10` base 0.25 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:109` base 0.25 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:110` base 0.17 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:112` base 0.42 鈫?cand 0.17
+- `mtcmb:TCM_Diagnosis:119` base 0.38 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:12` base 0.38 鈫?cand 0.12
+- `mtcmb:TCM_Diagnosis:135` base 0.12 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:148` base 0.17 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:149` base 0.33 鈫?cand 0.17
+- `mtcmb:TCM_Diagnosis:15` base 0.38 鈫?cand 0.17
+- `mtcmb:TCM_Diagnosis:165` base 0.52 鈫?cand 0.42
+- `mtcmb:TCM_Diagnosis:168` base 0.50 鈫?cand 0.25
+- `mtcmb:TCM_Diagnosis:172` base 0.25 鈫?cand 0.12
+- `mtcmb:TCM_Diagnosis:178` base 0.62 鈫?cand 0.54
+- `mtcmb:TCM_Diagnosis:181` base 0.33 鈫?cand 0.25
+- `mtcmb:TCM_Diagnosis:187` base 0.12 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:198` base 0.25 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:24` base 0.55 鈫?cand 0.33
+- `mtcmb:TCM_Diagnosis:30` base 0.67 鈫?cand 0.42
+- `mtcmb:TCM_Diagnosis:42` base 0.38 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:47` base 0.25 鈫?cand 0.12
+- `mtcmb:TCM_Diagnosis:48` base 0.38 鈫?cand 0.10
+- `mtcmb:TCM_Diagnosis:5` base 0.42 鈫?cand 0.33
+- `mtcmb:TCM_Diagnosis:71` base 0.33 鈫?cand 0.17
+- `mtcmb:TCM_Diagnosis:74` base 0.17 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:78` base 0.12 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:84` base 0.17 鈫?cand 0.00
+- `mtcmb:TCM_Diagnosis:9` base 0.88 鈫?cand 0.67
+- `mtcmb:TCM_ED_A:1138` base 1.00 鈫?cand 0.00
+- `mtcmb:TCM_ED_A:335` base 1.00 鈫?cand 0.00
+- `mtcmb:TCM_ED_A:422` base 1.00 鈫?cand 0.00
+- `mtcmb:TCM_ED_B:744` base 1.00 鈫?cand 0.00
+- `mtcmb:TCM_FRD:106` base 0.18 鈫?cand 0.00
+- `mtcmb:TCM_FRD:107` base 0.15 鈫?cand 0.00
+- `mtcmb:TCM_FRD:115` base 0.24 鈫?cand 0.17
+- `mtcmb:TCM_FRD:120` base 0.21 鈫?cand 0.00
+- `mtcmb:TCM_FRD:122` base 0.26 鈫?cand 0.00
+- `mtcmb:TCM_FRD:123` base 0.46 鈫?cand 0.00
+- `mtcmb:TCM_FRD:129` base 0.13 鈫?cand 0.00
+- `mtcmb:TCM_FRD:13` base 0.44 鈫?cand 0.00
+- `mtcmb:TCM_FRD:132` base 0.28 鈫?cand 0.00
+- `mtcmb:TCM_FRD:140` base 0.62 鈫?cand 0.00
+- `mtcmb:TCM_FRD:145` base 0.07 鈫?cand 0.00
+- `mtcmb:TCM_FRD:151` base 0.67 鈫?cand 0.00
+- `mtcmb:TCM_FRD:154` base 0.57 鈫?cand 0.00
+- `mtcmb:TCM_FRD:16` base 0.39 鈫?cand 0.17
+- `mtcmb:TCM_FRD:164` base 0.39 鈫?cand 0.37
+- `mtcmb:TCM_FRD:166` base 0.44 鈫?cand 0.00
+- `mtcmb:TCM_FRD:168` base 0.17 鈫?cand 0.00
+- `mtcmb:TCM_FRD:170` base 0.03 鈫?cand 0.00
+- *(gold answers and predictions redacted; pass `--show-gold` to include them)*
+
+</details>
+
+---
+
+```text
+benchmarks: MTCMB (Apache-2.0 / CC BY 4.0, doi:10.5281/zenodo.20465629); TCM-BEST4SDT (Apache-2.0 / CC BY 4.0, doi:10.6084/m9.figshare.30615956)
+harness: tcm-eval 0.5.0.dev0 (verdict schema 1.0)
+```
+

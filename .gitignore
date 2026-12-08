@@ -8,6 +8,15 @@ results/*.json
 # selfcheck.json is 400 bytes and is the exact file `compare --selfcheck`
 # consumes; without it in git the margin has no versioned evidence.
 !results/selfcheck-*.json
+# Verdicts, contamination cards and the run documents that the registered comparisons
+# hash are versioned too (same reason as the selfcheck file above): a clone can re-run
+# `compare` and check every cited sha256. .gitattributes keeps their bytes unchanged.
+!results/*.verdict.json
+!results/*.contamination.json
+!results/qwen-base-500f.json
+!results/biancang-500f.json
+!results/biancang-q8-500f.json
+!results/biancang-q8-500f.before-tos.json
 __pycache__/
 *.pyc
 .pytest_cache/

@@ -42,7 +42,14 @@
         }
       ],
       "usage_in_this_repo": "evaluation only; weights are not redistributed. Upstream declares no license, so results are reported, weights are linked, nothing is hosted.",
-      "used_in_runs": ["biancang-500", "biancang-500f", "selfcheck-biancang-200 (a/b passes)"]
+      "used_in_runs": [
+        "biancang-v2 (2026-11-28, 200 items)",
+        "biancang-var-zero (2026-11-29, 300 items)",
+        "biancang-500 (2026-11-29, 500 items)",
+        "selfcheck-biancang-200 (a/b passes, 2026-12-01)",
+        "biancang-500f (2026-12-05, 500 items, all rows replayed from cache)",
+        "biancang-ed138-shuf (2026-12-05, 138 items, options shuffled)"
+      ]
     },
     "biancang-q8": {
       "served_as": "biancang-q8",
@@ -81,7 +88,10 @@
       "role": "quantisation caveat run for biancang: the only intended difference from biancang (Q4_K_M) is the quantisation of the same weights. The base model stays at its Q4_K_M reading and is not re-run — a known asymmetry, stated in the plan.",
       "plan": "docs/q8-caveat-run-plan-2026-12-05.md (committed before the run)",
       "download_log": "results/logs/download-biancang-q8.log",
-      "used_in_runs": []
+      "used_in_runs": [
+        "biancang-q8-500f (started 2026-12-05 23:52:23, finished 2026-12-07 13:15:33; a first attempt with a 600 s timeout was stopped after 12 requests and is not used)",
+        "selfcheck-biancang-q8-200 (a/b passes, 2026-12-07 13:26:55 to 2026-12-08 08:19:55)"
+      ]
     },
     "qwen-base": {
       "served_as": "qwen-base",
@@ -110,7 +120,11 @@
         }
       ],
       "role": "base-model control for biancang: identical quantization, identical llama-server args (-c 4096 -ngl 99 --parallel 1), identical provider settings (max_tokens 512, timeout 600, no system prompt). Only the weights differ.",
-      "used_in_runs": []
+      "used_in_runs": [
+        "selfcheck-qwen-base-200 (a/b passes, 2026-12-05)",
+        "qwen-base-500f (started 2026-12-05 16:08:53, 500 items)",
+        "qwen-base-ed138-shuf (2026-12-05, 138 items, options shuffled)"
+      ]
     }
   },
   "llama_server_args": {

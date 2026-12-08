@@ -1,0 +1,24 @@
+{
+ "local": {
+  "size": 8098525504,
+  "sha256": "b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae",
+  "hash_seconds": 13.3
+ },
+ "upstream": {
+  "host": "hf-mirror.com",
+  "path": "BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf",
+  "size": 8098525504,
+  "lfs_oid": "b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae",
+  "lfs_size": 8098525504,
+  "read_at": "2026-12-05 23:37"
+ },
+ "revision": {
+  "host": "hf-mirror.com",
+  "sha": "be1ca328d0da08c795ceec6791a3db9189e2defd",
+  "lastModified": "2025-04-05T13:26:13.000Z"
+ },
+ "tried": [
+  "hf-mirror.com: HTTP 200"
+ ],
+ "MATCH": true
+}

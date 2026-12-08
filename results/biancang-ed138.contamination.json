@@ -1,0 +1,226 @@
+{
+ "card_version": "1.0",
+ "gates": false,
+ "declaration_zh": "题库为公开考题，污染风险高。以下各项是暴露风险信号，不是污染证据；不合成单一分数，不进入门禁判决。",
+ "declaration_en": "The item banks are public exam questions and the contamination risk is high. The signals below are exposure-risk indicators, not proof of contamination; they are not combined into one score and do not enter the verdict.",
+ "signals": {
+  "option_shuffle": {
+   "status": "reported",
+   "n_pairs": 138,
+   "n_clusters": 138,
+   "score_original": 0.927536231884058,
+   "score_shuffled": 0.9202898550724637,
+   "delta": -0.007246376811594203,
+   "ci90": [
+    -0.043478260869565216,
+    0.028985507246376812
+   ],
+   "right_to_wrong": 5,
+   "wrong_to_right": 4,
+   "exposure_signal": false,
+   "model": "biancang:biancang"
+  },
+  "source_date": {
+   "status": "reported",
+   "n_items": 500,
+   "n_items_undated": 500,
+   "providers": {
+    "biancang": {
+     "model": "biancang",
+     "training_cutoff": "unknown",
+     "before_cutoff": 0,
+     "after_cutoff": 0,
+     "ambiguous": 0,
+     "unknown": 500,
+     "share_before_cutoff": 0.0,
+     "by_bench": {
+      "mtcmb": {
+       "before_cutoff": 0,
+       "after_cutoff": 0,
+       "ambiguous": 0,
+       "unknown": 500
+      }
+     }
+    }
+   }
+  },
+  "fingerprint": {
+   "status": "reported",
+   "banks": [
+    "mtcmb",
+    "tcm_best4sdt",
+    "tcmbench"
+   ],
+   "ngram_n": 8,
+   "ngram_threshold": 0.7,
+   "substring_len": 50,
+   "substring_samples": 3,
+   "per_bank": {
+    "mtcmb": {
+     "n": 7306,
+     "ngram_flagged": 9,
+     "substring_flagged": 2,
+     "too_short_for_substring": 3864,
+     "too_short_for_ngram": 0,
+     "against": {
+      "tcm_best4sdt": {
+       "ngram": 6,
+       "substring": 0
+      },
+      "tcmbench": {
+       "ngram": 3,
+       "substring": 2
+      }
+     }
+    },
+    "tcm_best4sdt": {
+     "n": 2100,
+     "ngram_flagged": 4,
+     "substring_flagged": 0,
+     "too_short_for_substring": 92,
+     "too_short_for_ngram": 0,
+     "against": {
+      "mtcmb": {
+       "ngram": 4,
+       "substring": 0
+      }
+     }
+    },
+    "tcmbench": {
+     "n": 22,
+     "ngram_flagged": 3,
+     "substring_flagged": 2,
+     "too_short_for_substring": 4,
+     "too_short_for_ngram": 0,
+     "against": {
+      "mtcmb": {
+       "ngram": 3,
+       "substring": 2
+      }
+     }
+    }
+   },
+   "examples": [
+    {
+     "id": "tcmbench:first_level:FKU:263",
+     "other_bank": "mtcmb",
+     "method": "8gram",
+     "share": 1.0
+    },
+    {
+     "id": "tcmbench:first_level:FKU:263",
+     "other_bank": "mtcmb",
+     "method": "50char"
+    },
+    {
+     "id": "tcmbench:second_level:CBF:0",
+     "other_bank": "mtcmb",
+     "method": "8gram",
+     "share": 1.0
+    },
+    {
+     "id": "tcmbench:second_level:PF:0",
+     "other_bank": "mtcmb",
+     "method": "8gram",
+     "share": 1.0
+    },
+    {
+     "id": "tcmbench:second_level:PF:0",
+     "other_bank": "mtcmb",
+     "method": "50char"
+    },
+    {
+     "id": "mtcmb:TCM_ED_A:841",
+     "other_bank": "tcm_best4sdt",
+     "method": "8gram",
+     "share": 0.765
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:681",
+     "other_bank": "tcm_best4sdt",
+     "method": "8gram",
+     "share": 0.909
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:748",
+     "other_bank": "tcm_best4sdt",
+     "method": "8gram",
+     "share": 0.767
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:749",
+     "other_bank": "tcm_best4sdt",
+     "method": "8gram",
+     "share": 0.933
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:923",
+     "other_bank": "tcmbench",
+     "method": "8gram",
+     "share": 0.949
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:987",
+     "other_bank": "tcmbench",
+     "method": "8gram",
+     "share": 0.967
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:987",
+     "other_bank": "tcmbench",
+     "method": "50char"
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:1106",
+     "other_bank": "tcmbench",
+     "method": "8gram",
+     "share": 0.961
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:1106",
+     "other_bank": "tcmbench",
+     "method": "50char"
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:1885",
+     "other_bank": "tcm_best4sdt",
+     "method": "8gram",
+     "share": 0.735
+    },
+    {
+     "id": "mtcmb:TCM_ED_B:2181",
+     "other_bank": "tcm_best4sdt",
+     "method": "8gram",
+     "share": 0.944
+    },
+    {
+     "id": "tcm_best4sdt:Basic_Knowledge:11",
+     "other_bank": "mtcmb",
+     "method": "8gram",
+     "share": 0.758
+    },
+    {
+     "id": "tcm_best4sdt:Basic_Knowledge:72",
+     "other_bank": "mtcmb",
+     "method": "8gram",
+     "share": 1.0
+    },
+    {
+     "id": "tcm_best4sdt:Basic_Knowledge:73",
+     "other_bank": "mtcmb",
+     "method": "8gram",
+     "share": 1.0
+    },
+    {
+     "id": "tcm_best4sdt:Basic_Knowledge:80",
+     "other_bank": "mtcmb",
+     "method": "8gram",
+     "share": 1.0
+    }
+   ]
+  },
+  "ts_guessing": {
+   "status": "not_run"
+  }
+ }
+}

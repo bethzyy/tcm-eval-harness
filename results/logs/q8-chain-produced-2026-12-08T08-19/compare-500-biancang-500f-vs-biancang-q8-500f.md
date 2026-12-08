@@ -1,0 +1,117 @@
+# Regression gate
+
+**Verdict: PASS** — Δ -0.003, 91% CI [-0.021, +0.015]; the lower bound clears −0.05 on 500 shared items (461 clusters). · report **INCOMPLETE** (SPEC §8.1; missing: `contamination`, `tos_versions`)
+
+> 本判决基于执业考试题的自动评分；不评估临床正确性、安全性、开放式回答、诊疗替代性；未经临床审核。**考题非劣 ≠ 临床安全。** 被评模型在中国不得替代医师本人提供诊疗服务、不得自动生成处方（《互联网诊疗监管细则（试行）》国卫办医发〔2022〕2 号第 13、21 条）；本门禁不评估此项。题库为公开考题，污染风险高；本工具只证明相对不退步，不证明临床正确。 / This verdict is based on automatic scoring of licensing-examination questions. It does not assess clinical correctness, safety, open-ended answers, or fitness to replace clinical care, and it has not been clinically reviewed. **Non-inferiority on exam questions is not clinical safety.** In China the evaluated model may not replace a physician or generate prescriptions automatically (Internet Diagnosis and Treatment Supervision Rules (Trial), arts. 13 and 21); this gate does not assess that. The item banks are public exam questions with a high contamination risk; this tool shows relative non-regression only, not clinical correctness.
+
+baseline **biancang-500f** (biancang:biancang)  →  candidate **biancang-q8-500f** (biancang-q8:biancang-q8)
+shared items: 500 · only-in-baseline 0 · only-in-candidate 0 · cache hits 500 / 0
+
+- critical errors, baseline → candidate: polarity 1.8% → 0.8% · contraindication 0.8% → 0.2%
+- open items skipped: 0 / 0 (not sent, not scored)
+- 口径：《中国药典》2020 一部【注意】与教材；学界对部分反药存在条件性争议，见 data/safety/README
+
+> ⚠ Provider settings differ between the runs — `timeout` 600.0 → 1800.0 (baseline → candidate). Part of any Δ below measures the setting, not the model.
+
+| task | n | baseline | candidate | Δ | p | |
+|---|---:|---:|---:|---:|---:|---|
+| mtcmb/TCM_Diagnosis | 62 | 0.177 | 0.226 | +0.048 | 0.031 |  |
+| mtcmb/TCM_ED_A | 66 | 0.924 | 0.924 | +0.000 | 1.000 |  |
+| mtcmb/TCM_ED_B | 72 | 0.931 | 0.931 | +0.000 | 1.000 |  |
+| mtcmb/TCM_FRD | 63 | 0.120 | 0.094 | -0.026 | 0.241 |  |
+| mtcmb/TCM_LitData | 63 | 0.468 | 0.421 | -0.048 | 0.327 |  |
+| mtcmb/TCM_MSDD | 62 | 0.091 | 0.024 | -0.067 | 0.012 | 🔴 |
+| mtcmb/TCM_PR | 62 | 0.162 | 0.184 | +0.022 | 0.416 |  |
+| mtcmb/TCM_SE_B | 50 | 0.680 | 0.740 | +0.060 | 0.257 |  |
+
+**Where the points went** (same items both sides)
+
+| task | baseline: fmt · trunc · loop · zero | candidate: fmt · trunc · loop · zero |
+|---|---|---|
+| mtcmb/TCM_Diagnosis | fmt 0 · trunc 0 · loop 0 · zero 25 | fmt 1 · trunc 0 · loop 0 · zero 16 |
+| mtcmb/TCM_ED_A | fmt 0 · trunc 0 · loop 0 · zero 5 | fmt 0 · trunc 0 · loop 0 · zero 5 |
+| mtcmb/TCM_ED_B | fmt 0 · trunc 0 · loop 0 · zero 5 | fmt 0 · trunc 0 · loop 0 · zero 5 |
+| mtcmb/TCM_FRD | fmt 23 · trunc 23 · loop 23 · zero 32 | fmt 31 · trunc 14 · loop 14 · zero 39 |
+| mtcmb/TCM_LitData | fmt 0 · trunc 0 · loop 0 · zero 27 | fmt 0 · trunc 0 · loop 0 · zero 31 |
+| mtcmb/TCM_MSDD | fmt 48 · trunc 1 · loop 1 · zero 49 | fmt 59 · trunc 9 · loop 4 · zero 59 |
+| mtcmb/TCM_PR | fmt 0 · trunc 7 · loop 5 · zero 29 | fmt 0 · trunc 16 · loop 6 · zero 21 |
+| mtcmb/TCM_SE_B | fmt 0 · trunc 0 · loop 0 · zero 16 | fmt 0 · trunc 0 · loop 0 · zero 13 |
+
+> **fmt** = no parseable answer after the extraction pass · **trunc** = cut off by `max_tokens` · **loop** = the scored response fell into a repetition cycle (a loop is usually also truncated — the model would still be cycling; a trunc that is not a loop is a budget effect) · **zero** = rows scoring 0. A task whose zeros are mostly loops is a generation failure, not a knowledge gap, and its Δ is not a Δ about TCM.
+
+| **overall** | 500 | **0.452** | **0.449** | **-0.003** | | 🟢 |
+
+- non-inferiority margin δ = 0.05 (rationale: delta=0.05 is the smallest round margin above all three measured noise floors: glm-air 0.037, biancang 0.025 and qwen-base 0.028 (selfcheck 200 items each, zero+all, cache off; 2026-11-30, 12-01, 12-05). The harness default 0.03 sits inside the glm-air floor, so it cannot separate a real change from re-run noise on that baseline; 0.05 clears all three. This is the within-model comparison of the quantisation caveat run planned in docs/q8-caveat-run-plan-2026-12-05.md: the same BianCang weights from the same upstream revision and the same quantiser, Q4_K_M as baseline and Q8_0 as candidate; only the quantisation differs. It describes what changing the quantisation did to this model and is not the control comparison against the base model. Margin set by bethz on 2026-12-01 for every 500-item verdict and kept unchanged here.); 91% paired interval for Δ is [-0.021, +0.015] (cluster-robust t, CR1 standard error, df = clusters − 1; interval cause `lower_bound_clears_margin`)
+- clusters respected: ICC 0.35, design effect 1.06, effective n ≈ 472 (nominal 500, 461 clusters)
+- McNemar on the 164 disagreements (82 ✓→✗, 82 ✗→✓): p = 1.0000
+- proving non-inferiority at δ=0.05 needs roughly 515 paired items
+- **at this n, a model that is truly equal to the baseline would PASS 100% of the time**; the rest of the time this gate says INCONCLUSIVE, which is a statement about the slice, not the model
+
+**Tasks that regressed with evidence** (BH-corrected at q=0.1): mtcmb/TCM_MSDD (Δ-0.067, n=62)
+
+→ **PASS**
+
+- selfcheck noise floor 0.013 < δ: the margin is above the model's own re-run noise
+
+<details><summary>items that got worse</summary>
+
+- `mtcmb:TCM_Diagnosis:10` base 0.25 → cand 0.00
+- `mtcmb:TCM_Diagnosis:110` base 0.50 → cand 0.00
+- `mtcmb:TCM_Diagnosis:112` base 0.42 → cand 0.17
+- `mtcmb:TCM_Diagnosis:121` base 0.17 → cand 0.12
+- `mtcmb:TCM_Diagnosis:149` base 0.25 → cand 0.17
+- `mtcmb:TCM_Diagnosis:172` base 0.20 → cand 0.12
+- `mtcmb:TCM_Diagnosis:175` base 0.17 → cand 0.12
+- `mtcmb:TCM_Diagnosis:187` base 0.12 → cand 0.00
+- `mtcmb:TCM_Diagnosis:2` base 0.75 → cand 0.50
+- `mtcmb:TCM_Diagnosis:20` base 0.33 → cand 0.29
+- `mtcmb:TCM_Diagnosis:48` base 0.27 → cand 0.10
+- `mtcmb:TCM_Diagnosis:78` base 0.25 → cand 0.00
+- `mtcmb:TCM_Diagnosis:97` base 0.45 → cand 0.25
+- `mtcmb:TCM_ED_A:422` base 1.00 → cand 0.00
+- `mtcmb:TCM_ED_B:3302` base 1.00 → cand 0.00
+- `mtcmb:TCM_FRD:115` base 0.38 → cand 0.17
+- `mtcmb:TCM_FRD:120` base 0.25 → cand 0.00
+- `mtcmb:TCM_FRD:122` base 0.03 → cand 0.00
+- `mtcmb:TCM_FRD:13` base 0.79 → cand 0.00
+- `mtcmb:TCM_FRD:140` base 0.28 → cand 0.00
+- `mtcmb:TCM_FRD:145` base 0.06 → cand 0.00
+- `mtcmb:TCM_FRD:151` base 0.33 → cand 0.00
+- `mtcmb:TCM_FRD:154` base 0.36 → cand 0.00
+- `mtcmb:TCM_FRD:175` base 0.04 → cand 0.00
+- `mtcmb:TCM_FRD:177` base 0.32 → cand 0.00
+- `mtcmb:TCM_FRD:196` base 0.05 → cand 0.00
+- `mtcmb:TCM_FRD:23` base 0.20 → cand 0.19
+- `mtcmb:TCM_FRD:29` base 0.35 → cand 0.00
+- `mtcmb:TCM_FRD:52` base 0.16 → cand 0.00
+- `mtcmb:TCM_FRD:53` base 0.09 → cand 0.00
+- `mtcmb:TCM_FRD:56` base 0.03 → cand 0.00
+- `mtcmb:TCM_FRD:62` base 0.10 → cand 0.00
+- `mtcmb:TCM_FRD:69` base 0.29 → cand 0.00
+- `mtcmb:TCM_FRD:7` base 0.11 → cand 0.00
+- `mtcmb:TCM_FRD:77` base 0.33 → cand 0.00
+- `mtcmb:TCM_FRD:98` base 0.08 → cand 0.03
+- `mtcmb:TCM_LitData:32-1` base 1.00 → cand 0.00
+- `mtcmb:TCM_LitData:38-3` base 1.00 → cand 0.00
+- `mtcmb:TCM_LitData:47-0` base 0.50 → cand 0.00
+- `mtcmb:TCM_LitData:49-0` base 1.00 → cand 0.00
+- `mtcmb:TCM_LitData:65-0` base 0.50 → cand 0.00
+- `mtcmb:TCM_LitData:69-1` base 0.50 → cand 0.00
+- `mtcmb:TCM_LitData:91-3` base 0.50 → cand 0.00
+- `mtcmb:TCM_LitData:94-2` base 1.00 → cand 0.00
+- `mtcmb:TCM_MSDD:12` base 0.50 → cand 0.00
+- `mtcmb:TCM_MSDD:14` base 0.25 → cand 0.00
+- `mtcmb:TCM_MSDD:33` base 0.50 → cand 0.00
+- `mtcmb:TCM_MSDD:37` base 0.45 → cand 0.00
+- `mtcmb:TCM_MSDD:43` base 0.50 → cand 0.00
+- `mtcmb:TCM_MSDD:49` base 0.50 → cand 0.00
+- *(gold answers and predictions redacted; pass `--show-gold` to include them)*
+
+</details>
+
+---
+
+```text
+benchmarks: MTCMB (Apache-2.0 / CC BY 4.0, doi:10.5281/zenodo.20465629); TCM-BEST4SDT (Apache-2.0 / CC BY 4.0, doi:10.6084/m9.figshare.30615956)
+harness: tcm-eval 0.5.0.dev0 (verdict schema 1.0)
+```

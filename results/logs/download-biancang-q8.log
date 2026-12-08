@@ -1,0 +1,224 @@
+﻿2026-12-05T22:37:08 start BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf want=8098525504 parts=6 sha256(expected)=b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae
+2026-12-05T22:37:13 round 1 part 0: 1349754251 bytes from 0 via hf-proxy
+2026-12-05T22:37:13 round 1 part 1: 1349754251 bytes from 1349754251 via mirror-direct
+2026-12-05T22:37:13 round 1 part 2: 1349754251 bytes from 2699508502 via hf-proxy
+2026-12-05T22:37:13 round 1 part 3: 1349754251 bytes from 4049262753 via mirror-direct
+2026-12-05T22:37:13 round 1 part 4: 1349754251 bytes from 5399017004 via hf-proxy
+2026-12-05T22:37:13 round 1 part 5: 1349754249 bytes from 6748771255 via mirror-direct
+2026-12-05T22:41:13 first attempt stopped by hand after the route measurement: half the parts were on the 0.09 MB/s proxy route; parts discarded, relaunched with 12 parts on the mirror
+2026-12-05T22:41:15 start BianCang-Qwen2.5-7B-Instruct.Q8_0.gguf want=8098525504 parts=12 sha256(expected)=b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae
+2026-12-05T22:41:15 round 1 part 0: 674877126 bytes from 0 via mirror-direct
+2026-12-05T22:41:15 round 1 part 1: 674877126 bytes from 674877126 via mirror-direct
+2026-12-05T22:41:15 round 1 part 2: 674877126 bytes from 1349754252 via mirror-direct
+2026-12-05T22:41:15 round 1 part 3: 674877126 bytes from 2024631378 via mirror-direct
+2026-12-05T22:41:15 round 1 part 4: 674877126 bytes from 2699508504 via mirror-direct
+2026-12-05T22:41:15 round 1 part 5: 674877126 bytes from 3374385630 via mirror-direct
+2026-12-05T22:41:15 round 1 part 6: 674877126 bytes from 4049262756 via mirror-direct
+2026-12-05T22:41:15 round 1 part 7: 674877126 bytes from 4724139882 via mirror-direct
+2026-12-05T22:41:15 round 1 part 8: 674877126 bytes from 5399017008 via mirror-direct
+2026-12-05T22:41:15 round 1 part 9: 674877126 bytes from 6073894134 via mirror-direct
+2026-12-05T22:41:15 round 1 part 10: 674877126 bytes from 6748771260 via mirror-direct
+2026-12-05T22:41:16 round 1 part 11: 674877118 bytes from 7423648386 via mirror-direct
+2026-12-05T22:46:16    part 0: curl exit , +24407028 of 674877126 bytes, now 24407028/674877126 curl: (28) Operation timed out after 300111 milliseconds with 24407028 out of 674877126 bytes received
+2026-12-05T22:46:16    part 1: curl exit , +26062765 of 674877126 bytes, now 26062765/674877126 curl: (28) Operation timed out after 300010 milliseconds with 26062765 out of 674877126 bytes received
+2026-12-05T22:46:17    part 2: curl exit , +100729144 of 674877126 bytes, now 100729144/674877126 curl: (28) Operation timed out after 300005 milliseconds with 100729144 out of 674877126 bytes received
+2026-12-05T22:46:18    part 3: curl exit , +46887595 of 674877126 bytes, now 46887595/674877126 curl: (28) Operation timed out after 300010 milliseconds with 46887595 out of 674877126 bytes received
+2026-12-05T22:46:19    part 4: curl exit , +56100248 of 674877126 bytes, now 56100248/674877126 curl: (28) Operation timed out after 300044 milliseconds with 56100248 out of 674877126 bytes received
+2026-12-05T22:46:20    part 5: curl exit , +102408590 of 674877126 bytes, now 102408590/674877126 curl: (28) Operation timed out after 300081 milliseconds with 102408590 out of 674877126 bytes received
+2026-12-05T22:46:22    part 6: curl exit , +126983404 of 674877126 bytes, now 126983404/674877126 curl: (28) Operation timed out after 300019 milliseconds with 126983404 out of 674877126 bytes received
+2026-12-05T22:46:22    part 7: curl exit , +75776321 of 674877126 bytes, now 75776321/674877126 curl: (28) Operation timed out after 300006 milliseconds with 75776321 out of 674877126 bytes received
+2026-12-05T22:46:23    part 8: curl exit , +37739776 of 674877126 bytes, now 37739776/674877126 curl: (28) Operation timed out after 300004 milliseconds with 37739776 out of 674877126 bytes received
+2026-12-05T22:46:24    part 9: curl exit , +52686930 of 674877126 bytes, now 52686930/674877126 curl: (28) Operation timed out after 300055 milliseconds with 52686930 out of 674877126 bytes received
+2026-12-05T22:46:25    part 10: curl exit , +97922628 of 674877126 bytes, now 97922628/674877126 curl: (28) Operation timed out after 300025 milliseconds with 97922628 out of 674877126 bytes received
+2026-12-05T22:46:27    part 11: curl exit , +111160459 of 674877118 bytes, now 111160459/674877118 curl: (28) Operation timed out after 300091 milliseconds with 111160459 out of 674877118 bytes received
+2026-12-05T22:46:27 round 2 part 0: 650470098 bytes from 24407028 via mirror-direct
+2026-12-05T22:46:27 round 2 part 1: 648814361 bytes from 700939891 via mirror-direct
+2026-12-05T22:46:27 round 2 part 2: 574147982 bytes from 1450483396 via mirror-direct
+2026-12-05T22:46:27 round 2 part 3: 627989531 bytes from 2071518973 via mirror-direct
+2026-12-05T22:46:27 round 2 part 4: 618776878 bytes from 2755608752 via mirror-direct
+2026-12-05T22:46:27 round 2 part 5: 572468536 bytes from 3476794220 via mirror-direct
+2026-12-05T22:46:27 round 2 part 6: 547893722 bytes from 4176246160 via mirror-direct
+2026-12-05T22:46:27 round 2 part 7: 599100805 bytes from 4799916203 via mirror-direct
+2026-12-05T22:46:27 round 2 part 8: 637137350 bytes from 5436756784 via mirror-direct
+2026-12-05T22:46:27 round 2 part 9: 622190196 bytes from 6126581064 via mirror-direct
+2026-12-05T22:46:27 round 2 part 10: 576954498 bytes from 6846693888 via mirror-direct
+2026-12-05T22:46:27 round 2 part 11: 563716659 bytes from 7534808845 via mirror-direct
+2026-12-05T22:51:27    part 0: curl exit , +59914632 of 650470098 bytes, now 84321660/674877126 curl: (28) Operation timed out after 300006 milliseconds with 59914632 out of 650470098 bytes received
+2026-12-05T22:51:29    part 1: curl exit , +146012562 of 648814361 bytes, now 172075327/674877126 curl: (28) Operation timed out after 300018 milliseconds with 146012562 out of 648814361 bytes received
+2026-12-05T22:51:30    part 2: curl exit , +54116031 of 574147982 bytes, now 154845175/674877126 curl: (28) Operation timed out after 300034 milliseconds with 54116031 out of 574147982 bytes received
+2026-12-05T22:51:30    part 3: curl exit , +46276867 of 627989531 bytes, now 93164462/674877126 curl: (28) Operation timed out after 300000 milliseconds with 46276867 out of 627989531 bytes received
+2026-12-05T22:51:31    part 4: curl exit , +69785747 of 618776878 bytes, now 125885995/674877126 curl: (28) Operation timed out after 300004 milliseconds with 69785747 out of 618776878 bytes received
+2026-12-05T22:51:32    part 5: curl exit , +66207901 of 572468536 bytes, now 168616491/674877126 curl: (28) Operation timed out after 296456 milliseconds with 66207901 out of 572468536 bytes received
+2026-12-05T22:51:33    part 6: curl exit , +115606647 of 547893722 bytes, now 242590051/674877126 curl: (28) Operation timed out after 300015 milliseconds with 115606647 out of 547893722 bytes received
+2026-12-05T22:51:34    part 7: curl exit , +80667163 of 599100805 bytes, now 156443484/674877126 curl: (28) Operation timed out after 300067 milliseconds with 80667163 out of 599100805 bytes received
+2026-12-05T22:51:36    part 8: curl exit , +105961612 of 637137350 bytes, now 143701388/674877126 curl: (28) Operation timed out after 300038 milliseconds with 105961612 out of 637137350 bytes received
+2026-12-05T22:51:37    part 9: curl exit , +69387023 of 622190196 bytes, now 122073953/674877126 curl: (28) Operation timed out after 300006 milliseconds with 69387023 out of 622190196 bytes received
+2026-12-05T22:51:37    part 10: curl exit , +57900594 of 576954498 bytes, now 155823222/674877126 curl: (28) Operation timed out after 300023 milliseconds with 57900594 out of 576954498 bytes received
+2026-12-05T22:51:38    part 11: curl exit , +67446575 of 563716659 bytes, now 178607034/674877118 curl: (28) Operation timed out after 300008 milliseconds with 67446575 out of 563716659 bytes received
+2026-12-05T22:51:38 round 3 part 0: 590555466 bytes from 84321660 via hf-proxy
+2026-12-05T22:51:38 round 3 part 1: 502801799 bytes from 846952453 via mirror-direct
+2026-12-05T22:51:38 round 3 part 2: 520031951 bytes from 1504599427 via hf-proxy
+2026-12-05T22:51:38 round 3 part 3: 581712664 bytes from 2117795840 via mirror-direct
+2026-12-05T22:51:38 round 3 part 4: 548991131 bytes from 2825394499 via hf-proxy
+2026-12-05T22:51:38 round 3 part 5: 506260635 bytes from 3543002121 via mirror-direct
+2026-12-05T22:51:38 round 3 part 6: 432287075 bytes from 4291852807 via hf-proxy
+2026-12-05T22:51:38 round 3 part 7: 518433642 bytes from 4880583366 via mirror-direct
+2026-12-05T22:51:38 round 3 part 8: 531175738 bytes from 5542718396 via hf-proxy
+2026-12-05T22:51:38 round 3 part 9: 552803173 bytes from 6195968087 via mirror-direct
+2026-12-05T22:51:39 round 3 part 10: 519053904 bytes from 6904594482 via hf-proxy
+2026-12-05T22:51:39 round 3 part 11: 496270084 bytes from 7602255420 via mirror-direct
+2026-12-05T22:56:40    part 0: curl exit , +28413911 of 590555466 bytes, now 112735571/674877126 curl: (28) Operation timed out after 300053 milliseconds with 28413911 out of 590555466 bytes received
+2026-12-05T22:56:43    part 1: curl exit , +155993231 of 502801799 bytes, now 328068558/674877126 curl: (28) Operation timed out after 300000 milliseconds with 155993231 out of 502801799 bytes received
+2026-12-05T22:56:44    part 2: curl exit , +31475064 of 520031951 bytes, now 186320239/674877126 curl: (28) Operation timed out after 300418 milliseconds with 31475064 out of 520031951 bytes received
+2026-12-05T22:56:46    part 3: curl exit , +147109418 of 581712664 bytes, now 240273880/674877126 curl: (28) Operation timed out after 300006 milliseconds with 147109418 out of 581712664 bytes received
+2026-12-05T22:56:47    part 4: curl exit , +30612651 of 548991131 bytes, now 156498646/674877126 curl: (28) Operation timed out after 300165 milliseconds with 30612651 out of 548991131 bytes received
+2026-12-05T22:56:49    part 5: curl exit , +130586063 of 506260635 bytes, now 299202554/674877126 curl: (28) Operation timed out after 300002 milliseconds with 130586063 out of 506260635 bytes received
+2026-12-05T22:56:49    part 6: curl exit , +32302141 of 432287075 bytes, now 274892192/674877126 curl: (28) Operation timed out after 300230 milliseconds with 32302141 out of 432287075 bytes received
+2026-12-05T22:56:50    part 7: curl exit , +64011065 of 518433642 bytes, now 220454549/674877126 curl: (28) Operation timed out after 300010 milliseconds with 64011065 out of 518433642 bytes received
+2026-12-05T22:56:51    part 8: curl exit , +27239968 of 531175738 bytes, now 170941356/674877126 curl: (28) Operation timed out after 300173 milliseconds with 27239968 out of 531175738 bytes received
+2026-12-05T22:56:53    part 9: curl exit , +109850591 of 552803173 bytes, now 231924544/674877126 curl: (28) Operation timed out after 300018 milliseconds with 109850591 out of 552803173 bytes received
+2026-12-05T22:56:53    part 10: curl exit , +33351486 of 519053904 bytes, now 189174708/674877126 curl: (28) Operation timed out after 300113 milliseconds with 33351486 out of 519053904 bytes received
+2026-12-05T22:56:55    part 11: curl exit , +150506034 of 496270084 bytes, now 329113068/674877118 curl: (28) Operation timed out after 300001 milliseconds with 150506034 out of 496270084 bytes received
+2026-12-05T22:56:55 round 4 part 0: 562141555 bytes from 112735571 via mirror-direct
+2026-12-05T22:56:55 round 4 part 1: 346808568 bytes from 1002945684 via hf-proxy
+2026-12-05T22:56:55 round 4 part 2: 488556887 bytes from 1536074491 via mirror-direct
+2026-12-05T22:56:55 round 4 part 3: 434603246 bytes from 2264905258 via hf-proxy
+2026-12-05T22:56:55 round 4 part 4: 518378480 bytes from 2856007150 via mirror-direct
+2026-12-05T22:56:55 round 4 part 5: 375674572 bytes from 3673588184 via hf-proxy
+2026-12-05T22:56:55 round 4 part 6: 399984934 bytes from 4324154948 via mirror-direct
+2026-12-05T22:56:56 round 4 part 7: 454422577 bytes from 4944594431 via hf-proxy
+2026-12-05T22:56:56 round 4 part 8: 503935770 bytes from 5569958364 via mirror-direct
+2026-12-05T22:56:56 round 4 part 9: 442952582 bytes from 6305818678 via hf-proxy
+2026-12-05T22:56:56 round 4 part 10: 485702418 bytes from 6937945968 via mirror-direct
+2026-12-05T22:56:56 round 4 part 11: 345764050 bytes from 7752761454 via hf-proxy
+2026-12-05T23:01:58    part 0: curl exit , +129592221 of 562141555 bytes, now 242327792/674877126 curl: (28) Operation timed out after 300012 milliseconds with 129592221 out of 562141555 bytes received
+2026-12-05T23:01:58    part 1: curl exit , +29298848 of 346808568 bytes, now 357367406/674877126 curl: (28) Operation timed out after 300012 milliseconds with 29298848 out of 346808568 bytes received
+2026-12-05T23:02:00    part 2: curl exit , +103175441 of 488556887 bytes, now 289495680/674877126 curl: (28) Operation timed out after 300004 milliseconds with 103175441 out of 488556887 bytes received
+2026-12-05T23:02:00    part 3: curl exit , +36806680 of 434603246 bytes, now 277080560/674877126 curl: (28) Operation timed out after 300004 milliseconds with 36806680 out of 434603246 bytes received
+2026-12-05T23:02:02    part 4: curl exit , +82052518 of 518378480 bytes, now 238551164/674877126 curl: (28) Operation timed out after 300024 milliseconds with 82052518 out of 518378480 bytes received
+2026-12-05T23:02:02    part 5: curl exit , +26575158 of 375674572 bytes, now 325777712/674877126 curl: (28) Operation timed out after 300248 milliseconds with 26575158 out of 375674572 bytes received
+2026-12-05T23:02:05    part 6: curl exit , +155990223 of 399984934 bytes, now 430882415/674877126 curl: (28) Operation timed out after 300014 milliseconds with 155990223 out of 399984934 bytes received
+2026-12-05T23:02:05    part 7: curl exit , +27992336 of 454422577 bytes, now 248446885/674877126 curl: (28) Operation timed out after 300022 milliseconds with 27992336 out of 454422577 bytes received
+2026-12-05T23:02:08    part 8: curl exit , +148191296 of 503935770 bytes, now 319132652/674877126 curl: (28) Operation timed out after 300029 milliseconds with 148191296 out of 503935770 bytes received
+2026-12-05T23:02:08    part 9: curl exit , +25405077 of 442952582 bytes, now 257329621/674877126 curl: (28) Operation timed out after 300020 milliseconds with 25405077 out of 442952582 bytes received
+2026-12-05T23:02:09    part 10: curl exit , +86300553 of 485702418 bytes, now 275475261/674877126 curl: (28) Operation timed out after 300007 milliseconds with 86300553 out of 485702418 bytes received
+2026-12-05T23:02:10    part 11: curl exit , +30646187 of 345764050 bytes, now 359759255/674877118 curl: (28) Operation timed out after 300021 milliseconds with 30646187 out of 345764050 bytes received
+2026-12-05T23:02:10 round 5 part 0: 432549334 bytes from 242327792 via hf-proxy
+2026-12-05T23:02:10 round 5 part 1: 317509720 bytes from 1032244532 via mirror-direct
+2026-12-05T23:02:10 round 5 part 2: 385381446 bytes from 1639249932 via hf-proxy
+2026-12-05T23:02:10 round 5 part 3: 397796566 bytes from 2301711938 via mirror-direct
+2026-12-05T23:02:10 round 5 part 4: 436325962 bytes from 2938059668 via hf-proxy
+2026-12-05T23:02:10 round 5 part 5: 349099414 bytes from 3700163342 via mirror-direct
+2026-12-05T23:02:10 round 5 part 6: 243994711 bytes from 4480145171 via hf-proxy
+2026-12-05T23:02:10 round 5 part 7: 426430241 bytes from 4972586767 via mirror-direct
+2026-12-05T23:02:10 round 5 part 8: 355744474 bytes from 5718149660 via hf-proxy
+2026-12-05T23:02:10 round 5 part 9: 417547505 bytes from 6331223755 via mirror-direct
+2026-12-05T23:02:10 round 5 part 10: 399401865 bytes from 7024246521 via hf-proxy
+2026-12-05T23:02:11 round 5 part 11: 315117863 bytes from 7783407641 via mirror-direct
+2026-12-05T23:07:11    part 0: curl exit , +26879320 of 432549334 bytes, now 269207112/674877126 curl: (28) Operation timed out after 300083 milliseconds with 26879320 out of 432549334 bytes received
+2026-12-05T23:07:12    part 1: curl exit , +92645812 of 317509720 bytes, now 450013218/674877126 curl: (28) Operation timed out after 300026 milliseconds with 92645812 out of 317509720 bytes received
+2026-12-05T23:07:12    part 2: curl exit , +23312701 of 385381446 bytes, now 312808381/674877126 curl: (28) Operation timed out after 296807 milliseconds with 23312701 out of 385381446 bytes received
+2026-12-05T23:07:13    part 3: curl exit , +68754926 of 397796566 bytes, now 345835486/674877126 curl: (28) Operation timed out after 300001 milliseconds with 68754926 out of 397796566 bytes received
+2026-12-05T23:07:13    part 4: curl exit , +25478290 of 436325962 bytes, now 264029454/674877126 curl: (28) Operation timed out after 300019 milliseconds with 25478290 out of 436325962 bytes received
+2026-12-05T23:07:15    part 5: curl exit , +99317463 of 349099414 bytes, now 425095175/674877126 curl: (28) Operation timed out after 300016 milliseconds with 99317463 out of 349099414 bytes received
+2026-12-05T23:07:15    part 6: curl exit , +29602518 of 243994711 bytes, now 460484933/674877126 curl: (28) Operation timed out after 300008 milliseconds with 29602518 out of 243994711 bytes received
+2026-12-05T23:07:17    part 7: curl exit , +126399004 of 426430241 bytes, now 374845889/674877126 curl: (28) Operation timed out after 300024 milliseconds with 126399004 out of 426430241 bytes received
+2026-12-05T23:07:17    part 8: curl exit , +32222039 of 355744474 bytes, now 351354691/674877126 curl: (28) Operation timed out after 300048 milliseconds with 32222039 out of 355744474 bytes received
+2026-12-05T23:07:19    part 9: curl exit , +210565700 of 417547505 bytes, now 467895321/674877126 curl: (28) Operation timed out after 300009 milliseconds with 210565700 out of 417547505 bytes received
+2026-12-05T23:07:20    part 10: curl exit , +43360218 of 399401865 bytes, now 318835479/674877126 curl: (28) Operation timed out after 300091 milliseconds with 43360218 out of 399401865 bytes received
+2026-12-05T23:07:21    part 11: curl exit , +110540637 of 315117863 bytes, now 470299892/674877118 curl: (28) Operation timed out after 300007 milliseconds with 110540637 out of 315117863 bytes received
+2026-12-05T23:07:21 round 6 part 0: 405670014 bytes from 269207112 via mirror-direct
+2026-12-05T23:07:21 round 6 part 1: 224863908 bytes from 1124890344 via hf-proxy
+2026-12-05T23:07:21 round 6 part 2: 362068745 bytes from 1662562633 via mirror-direct
+2026-12-05T23:07:21 round 6 part 3: 329041640 bytes from 2370466864 via hf-proxy
+2026-12-05T23:07:21 round 6 part 4: 410847672 bytes from 2963537958 via mirror-direct
+2026-12-05T23:07:21 round 6 part 5: 249781951 bytes from 3799480805 via hf-proxy
+2026-12-05T23:07:22 round 6 part 6: 214392193 bytes from 4509747689 via mirror-direct
+2026-12-05T23:07:22 round 6 part 7: 300031237 bytes from 5098985771 via hf-proxy
+2026-12-05T23:07:22 round 6 part 8: 323522435 bytes from 5750371699 via mirror-direct
+2026-12-05T23:07:22 round 6 part 9: 206981805 bytes from 6541789455 via hf-proxy
+2026-12-05T23:07:22 round 6 part 10: 356041647 bytes from 7067606739 via mirror-direct
+2026-12-05T23:07:22 round 6 part 11: 204577226 bytes from 7893948278 via hf-proxy
+2026-12-05T23:12:24    part 0: curl exit , +90047642 of 405670014 bytes, now 359254754/674877126 curl: (28) Operation timed out after 300004 milliseconds with 90047642 out of 405670014 bytes received
+2026-12-05T23:12:24    part 1: curl exit , +32247968 of 224863908 bytes, now 482261186/674877126 curl: (28) Operation timed out after 300017 milliseconds with 32247968 out of 224863908 bytes received
+2026-12-05T23:12:25    part 2: curl exit , +62349949 of 362068745 bytes, now 375158330/674877126 curl: (28) Operation timed out after 300001 milliseconds with 62349949 out of 362068745 bytes received
+2026-12-05T23:12:26    part 3: curl exit , +28871110 of 329041640 bytes, now 374706596/674877126 curl: (28) Operation timed out after 300039 milliseconds with 28871110 out of 329041640 bytes received
+2026-12-05T23:12:28    part 4: curl exit , +161749658 of 410847672 bytes, now 425779112/674877126 curl: (28) Operation timed out after 300034 milliseconds with 161749658 out of 410847672 bytes received
+2026-12-05T23:12:29    part 5: curl exit , +30820478 of 249781951 bytes, now 455915653/674877126 curl: (28) Operation timed out after 300053 milliseconds with 30820478 out of 249781951 bytes received
+2026-12-05T23:12:33    part 7: curl exit , +28588094 of 300031237 bytes, now 403433983/674877126 curl: (28) Operation timed out after 300007 milliseconds with 28588094 out of 300031237 bytes received
+2026-12-05T23:12:34    part 8: curl exit , +88374999 of 323522435 bytes, now 439729690/674877126 curl: (28) Operation timed out after 300011 milliseconds with 88374999 out of 323522435 bytes received
+2026-12-05T23:12:35    part 9: curl exit , +24989856 of 206981805 bytes, now 492885177/674877126 curl: (28) Operation timed out after 300008 milliseconds with 24989856 out of 206981805 bytes received
+2026-12-05T23:12:36    part 10: curl exit , +67831348 of 356041647 bytes, now 386666827/674877126 curl: (28) Operation timed out after 300017 milliseconds with 67831348 out of 356041647 bytes received
+2026-12-05T23:12:37    part 11: curl exit , +34293368 of 204577226 bytes, now 504593260/674877118 curl: (28) Operation timed out after 300000 milliseconds with 34293368 out of 204577226 bytes received
+2026-12-05T23:12:37 round 7 part 0: 315622372 bytes from 359254754 via hf-proxy
+2026-12-05T23:12:37 round 7 part 1: 192615940 bytes from 1157138312 via mirror-direct
+2026-12-05T23:12:37 round 7 part 2: 299718796 bytes from 1724912582 via hf-proxy
+2026-12-05T23:12:37 round 7 part 3: 300170530 bytes from 2399337974 via mirror-direct
+2026-12-05T23:12:37 round 7 part 4: 249098014 bytes from 3125287616 via hf-proxy
+2026-12-05T23:12:37 round 7 part 5: 218961473 bytes from 3830301283 via mirror-direct
+2026-12-05T23:12:37 round 7 part 7: 271443143 bytes from 5127573865 via mirror-direct
+2026-12-05T23:12:37 round 7 part 8: 235147436 bytes from 5838746698 via hf-proxy
+2026-12-05T23:12:37 round 7 part 9: 181991949 bytes from 6566779311 via mirror-direct
+2026-12-05T23:12:37 round 7 part 10: 288210299 bytes from 7135438087 via hf-proxy
+2026-12-05T23:12:37 round 7 part 11: 170283858 bytes from 7928241646 via mirror-direct
+2026-12-05T23:17:38    part 0: curl exit , +32050040 of 315622372 bytes, now 391304794/674877126 curl: (28) Operation timed out after 300021 milliseconds with 32050040 out of 315622372 bytes received
+2026-12-05T23:17:39    part 1: curl exit , +114831559 of 192615940 bytes, now 597092745/674877126 curl: (28) Operation timed out after 300281 milliseconds with 114831559 out of 192615940 bytes received
+2026-12-05T23:17:40    part 2: curl exit , +49502072 of 299718796 bytes, now 424660402/674877126 curl: (28) Operation timed out after 300781 milliseconds with 49502072 out of 299718796 bytes received
+2026-12-05T23:17:41    part 3: curl exit , +67449011 of 300170530 bytes, now 442155607/674877126 curl: (28) Operation timed out after 300452 milliseconds with 67449011 out of 300170530 bytes received
+2026-12-05T23:17:41    part 4: curl exit , +36788319 of 249098014 bytes, now 462567431/674877126 curl: (28) Operation timed out after 300560 milliseconds with 36788319 out of 249098014 bytes received
+2026-12-05T23:17:42    part 5: curl exit , +9371037 of 218961473 bytes, now 465286690/674877126 curl: (28) Operation timed out after 300393 milliseconds with 9371037 out of 218961473 bytes received
+2026-12-05T23:17:43    part 7: curl exit , +135695298 of 271443143 bytes, now 539129281/674877126 curl: (28) Operation timed out after 300125 milliseconds with 135695298 out of 271443143 bytes received
+2026-12-05T23:17:44    part 8: curl exit , +32098674 of 235147436 bytes, now 471828364/674877126 curl: (28) Operation timed out after 300337 milliseconds with 32098674 out of 235147436 bytes received
+2026-12-05T23:17:46    part 9: curl exit , +98681168 of 181991949 bytes, now 591566345/674877126 curl: (28) Operation timed out after 300209 milliseconds with 98681168 out of 181991949 bytes received
+2026-12-05T23:17:46    part 10: curl exit , +27627680 of 288210299 bytes, now 414294507/674877126 curl: (28) Operation timed out after 300016 milliseconds with 27627680 out of 288210299 bytes received
+2026-12-05T23:17:47    part 11: curl exit , +85790762 of 170283858 bytes, now 590384022/674877118 curl: (28) Operation timed out after 300021 milliseconds with 85790762 out of 170283858 bytes received
+2026-12-05T23:17:47 round 8 part 0: 283572332 bytes from 391304794 via mirror-direct
+2026-12-05T23:17:48 round 8 part 1: 77784381 bytes from 1271969871 via hf-proxy
+2026-12-05T23:17:48 round 8 part 2: 250216724 bytes from 1774414654 via mirror-direct
+2026-12-05T23:17:48 round 8 part 3: 232721519 bytes from 2466786985 via hf-proxy
+2026-12-05T23:17:48 round 8 part 4: 212309695 bytes from 3162075935 via mirror-direct
+2026-12-05T23:17:48 round 8 part 5: 209590436 bytes from 3839672320 via hf-proxy
+2026-12-05T23:17:48 round 8 part 7: 135747845 bytes from 5263269163 via hf-proxy
+2026-12-05T23:17:48 round 8 part 8: 203048762 bytes from 5870845372 via mirror-direct
+2026-12-05T23:17:48 round 8 part 9: 83310781 bytes from 6665460479 via hf-proxy
+2026-12-05T23:17:48 round 8 part 10: 260582619 bytes from 7163065767 via mirror-direct
+2026-12-05T23:17:48 round 8 part 11: 84493096 bytes from 8014032408 via hf-proxy
+2026-12-05T23:22:51    part 0: curl exit , +188058194 of 283572332 bytes, now 579362988/674877126 curl: (28) Operation timed out after 300031 milliseconds with 188058194 out of 283572332 bytes received
+2026-12-05T23:22:51    part 1: curl exit , +26818323 of 77784381 bytes, now 623911068/674877126 curl: (28) Operation timed out after 300000 milliseconds with 26818323 out of 77784381 bytes received
+2026-12-05T23:22:53    part 2: curl exit , +112295826 of 250216724 bytes, now 536956228/674877126 curl: (28) Operation timed out after 300611 milliseconds with 112295826 out of 250216724 bytes received
+2026-12-05T23:22:54    part 3: curl exit , +39069869 of 232721519 bytes, now 481225476/674877126 curl: (28) Operation timed out after 300025 milliseconds with 39069869 out of 232721519 bytes received
+2026-12-05T23:22:55    part 4: curl exit , +91767605 of 212309695 bytes, now 554335036/674877126 curl: (28) Operation timed out after 300154 milliseconds with 91767605 out of 212309695 bytes received
+2026-12-05T23:22:55    part 5: curl exit , +39749597 of 209590436 bytes, now 505036287/674877126 curl: (28) Operation timed out after 300020 milliseconds with 39749597 out of 209590436 bytes received
+2026-12-05T23:22:56    part 7: curl exit , +22367031 of 135747845 bytes, now 561496312/674877126 curl: (28) Operation timed out after 300015 milliseconds with 22367031 out of 135747845 bytes received
+2026-12-05T23:22:56    part 8: curl exit , +7065227 of 203048762 bytes, now 478893591/674877126 curl: (28) Operation too slow. Less than 20000 bytes/sec transferred the last 40 seconds
+2026-12-05T23:22:56    part 9: curl exit , +27118001 of 83310781 bytes, now 618684346/674877126 curl: (28) Operation timed out after 300007 milliseconds with 27118001 out of 83310781 bytes received
+2026-12-05T23:22:57    part 10: curl exit , +80781186 of 260582619 bytes, now 495075693/674877126 curl: (28) Operation timed out after 300397 milliseconds with 80781186 out of 260582619 bytes received
+2026-12-05T23:22:58    part 11: curl exit , +27316171 of 84493096 bytes, now 617700193/674877118 curl: (28) Operation timed out after 300021 milliseconds with 27316171 out of 84493096 bytes received
+2026-12-05T23:22:58 round 9 part 0: 95514138 bytes from 579362988 via hf-proxy
+2026-12-05T23:22:58 round 9 part 1: 50966058 bytes from 1298788194 via mirror-direct
+2026-12-05T23:22:58 round 9 part 2: 137920898 bytes from 1886710480 via hf-proxy
+2026-12-05T23:22:58 round 9 part 3: 193651650 bytes from 2505856854 via mirror-direct
+2026-12-05T23:22:58 round 9 part 4: 120542090 bytes from 3253843540 via hf-proxy
+2026-12-05T23:22:58 round 9 part 5: 169840839 bytes from 3879421917 via mirror-direct
+2026-12-05T23:22:58 round 9 part 7: 113380814 bytes from 5285636194 via mirror-direct
+2026-12-05T23:22:58 round 9 part 8: 195983535 bytes from 5877910599 via hf-proxy
+2026-12-05T23:22:58 round 9 part 9: 56192780 bytes from 6692578480 via mirror-direct
+2026-12-05T23:22:58 round 9 part 10: 179801433 bytes from 7243846953 via hf-proxy
+2026-12-05T23:22:58 round 9 part 11: 57176925 bytes from 8041348579 via mirror-direct
+2026-12-05T23:27:58    part 0: curl exit , +25946036 of 95514138 bytes, now 605309024/674877126 curl: (28) Operation timed out after 300076 milliseconds with 25946036 out of 95514138 bytes received
+2026-12-05T23:28:00    part 2: curl exit , +41465862 of 137920898 bytes, now 578422090/674877126 curl: (28) Operation timed out after 300005 milliseconds with 41465862 out of 137920898 bytes received
+2026-12-05T23:28:02    part 3: curl exit , +187943774 of 193651650 bytes, now 669169250/674877126 curl: (28) Operation timed out after 300016 milliseconds with 187943774 out of 193651650 bytes received
+2026-12-05T23:28:03    part 4: curl exit , +26022048 of 120542090 bytes, now 580357084/674877126 curl: (28) Operation timed out after 300267 milliseconds with 26022048 out of 120542090 bytes received
+2026-12-05T23:28:07    part 8: curl exit , +44748960 of 195983535 bytes, now 523642551/674877126 curl: (28) Operation timed out after 300001 milliseconds with 44748960 out of 195983535 bytes received
+2026-12-05T23:28:09    part 10: curl exit , +42411253 of 179801433 bytes, now 537486946/674877126 curl: (28) Operation timed out after 300039 milliseconds with 42411253 out of 179801433 bytes received
+2026-12-05T23:28:10 round 10 part 0: 69568102 bytes from 605309024 via mirror-direct
+2026-12-05T23:28:10 round 10 part 2: 96455036 bytes from 1928176342 via mirror-direct
+2026-12-05T23:28:10 round 10 part 3: 5707876 bytes from 2693800628 via hf-proxy
+2026-12-05T23:28:10 round 10 part 4: 94520042 bytes from 3279865588 via mirror-direct
+2026-12-05T23:28:10 round 10 part 8: 151234575 bytes from 5922659559 via mirror-direct
+2026-12-05T23:28:10 round 10 part 10: 137390180 bytes from 7286258206 via mirror-direct
+2026-12-05T23:31:47 assembling
+2026-12-05T23:33:43 assembled size=8098525504 want=8098525504
+2026-12-05T23:34:31 sha256=b8c7fb4098ea64dfc3ed4c37af69a2a681863efa49d755098dabdcd432f4baae
+2026-12-05T23:34:31 SHA256 OK
+2026-12-05T23:34:36 DONE allOk=True size and sha256 match the upstream LFS record
